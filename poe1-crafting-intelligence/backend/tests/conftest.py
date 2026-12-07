@@ -50,7 +50,7 @@ MODS = {
     "ExarchSpeedEldritchImplicit1": dict(_mod("", "searing_exarch_implicit", "ExSpeed", "ExSpeed", 1, [("default", 1000)], "5% increased Movement Speed"), stats=[]),
     "ExarchSpeedEldritchImplicit3": dict(_mod("", "searing_exarch_implicit", "ExSpeed", "ExSpeed", 1, [("default", 1000)], "7% increased Movement Speed"), stats=[]),
     "EaterLifeEldritchImplicit2": dict(_mod("", "eater_of_worlds_implicit", "EaLife", "EaLife", 1, [("default", 1000)], "+20 to maximum Life"), stats=[]),
-    "XMasterItemGenerationCannotChangeOnePrefixes": _mod("of the Order", "suffix", "ItemGenerationCannotChangeOnePrefixes", "X", 1, [("default", 0)], "1 Prefix Modifier cannot be changed", domain="crafted"),
+    "XMasterItemGenerationCannotChangeOnePrefixes": _mod("of the Order", "suffix", "ItemGenerationCannotChangePrefixesCount", "ItemGenerationCannotChangePrefixes", 1, [("default", 0)], "1 Prefix Modifier cannot be changed", domain="crafted"),
 }
 
 BASES = {
@@ -72,6 +72,7 @@ BENCH = [
     {"actions": {"add_explicit_mod": "XItemGenerationCannotRollAttackAffixes"}, "item_classes": ["Ring"], "cost": {}, "master": "Bench"},
     {"actions": {"add_explicit_mod": "XItemGenerationCanHaveMultipleCraftedMods"}, "item_classes": ["Ring"], "cost": {}, "master": "Bench"},
     {"actions": {"add_explicit_mod": "XMasterItemGenerationCannotChangePrefixes"}, "item_classes": ["Ring"], "cost": {}, "master": "Bench"},
+    {"actions": {"add_explicit_mod": "XMasterItemGenerationCannotChangeOnePrefixes"}, "item_classes": ["Ring"], "cost": {}, "master": "Bench"},
 ]
 
 RING = "Metadata/Items/Rings/Ring1"

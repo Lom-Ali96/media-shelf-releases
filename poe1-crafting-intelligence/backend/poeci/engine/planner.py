@@ -17,7 +17,7 @@ Routes:
 A wanted mod marked `bench` is not rolled for: the route keeps a slot open and
 finishes with that bench craft.
 
-Not covered yet (so real best routes can be cheaper): partial locks, Harvest
+Not covered yet (so real best routes can be cheaper): Harvest
 add/remove and swaps as route templates, beastcrafting templates, recombinators,
 fracturing, influence currencies. See docs/MECHANICS_3_30.md.
 """
@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 
 from ..knowledge.gamedata import GameData, Mod
 from .actions import ACTIONS, InvalidAction, apply, assumption
-from .item import ItemState, ItemView, UnsupportedMechanic, _tier_family, tier_index
+from .item import ItemState, ItemView, _tier_family, is_metamod, tier_index
 from .modpool import eligible_pool
 from .recipe import HARVEST, Condition, Recipe, Step, cost_of, run_once
 from .simulate import ModRequirement, Target, wilson_interval
@@ -151,12 +151,10 @@ def describe_step(gd: GameData, s: Step) -> str:
               or " ".join(x for x in (p.get("kind"), p.get("from_element"), "to" if p.get("to_element") else None, p.get("to_element")) if x))
     text = ACTIONS[s.action].name + (f": {detail}" if detail else "")
     if s.until is not None:
-        wanted = ", ".join(r.mod_type for r in s.until.all_of)
-        text += f", repeat until {wanted}" if wanted else ", repeat"
+        text += f", repeat until {s.until.describe()}"
     if s.check is not None:
-        need = ", ".join(r.mod_type for r in s.check.all_of)
         back = f"go back to step {int(s.on_fail[5:]) + 1}" if s.on_fail.startswith("goto:") else "start over"
-        text += f"; if {need} is missing: {back}"
+        text += f"; if not {s.check.describe()}: {back}"
     return text
 
 
@@ -221,7 +219,7 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
         if ess.get("level", 0) > best_ess.get(mtype, (-1,))[0]:
             best_ess[mtype] = (ess.get("level", 0), ename, ess)
     for _, ename, ess in best_ess.values():
-        reforges_rare = ess.get("level", 0) >= 6 or ess.get("type", {}).get("is_corruption_only")
+        reforges_rare = ess.get("level", 0) >= 5 or ess.get("type", {}).get("is_corruption_only")
         per = {ename: 1} if reforges_rare else {ename: 1, "Orb of Scouring": 1}
 
         def ess_try(r, _deadline, ename=ename, per=per):
@@ -229,7 +227,7 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
 
         try:
             res = _run(ess_try, budget_s, max_successes, rng)
-        except (InvalidAction, UnsupportedMechanic):
+        except InvalidAction:
             continue
         how = "" if reforges_rare else " (Orb of Scouring before each one)"
         add({}, res, f"Essence spam: {ename}", [f"{ename} until the other wanted mods appear{how}"], ["essence"])
@@ -303,32 +301,37 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
     for locked, other in (("suffix", "prefix"), ("prefix", "suffix")):
         if not sides[locked] or not sides[other] or len(sides[other]) > max_aff:
             continue
-        group = "ItemGenerationCannotChangeSuffixes" if locked == "suffix" else "ItemGenerationCannotChangePrefixes"
-        opt = next((o for o in gd.bench_options
-                    if (mid := (o.get("actions") or {}).get("add_explicit_mod")) in gd.mods
-                    # by type: the partial locks ("1/2 ... cannot be changed") share the group
-                    and gd.mods[mid].type == group and view.base.item_class in o.get("item_classes", [])), None)
-        if opt is None:
-            continue
-        lock = gd.mods[opt["actions"]["add_explicit_mod"]]
-        recipe = Recipe(f"Lock {locked}es", (
-            Step("chaos", until=Condition(all_of=req(sides[locked]), **{f"min_open_{lock.generation_type}es": 1})),
-            Step("bench_craft", {"mod_id": lock.id}),
-            Step("scouring"),
-            Step("exalted", until=Condition(all_of=req(sides[other]))),  # fails the try once the item is full
-        ), target=Condition(all_of=req(rolled_wants), **bench_room))
+        plural = "Suffixes" if locked == "suffix" else "Prefixes"
+        # full lock, plus the cheaper 1/2-mod lock when that covers exactly the wanted mods
+        # (only certain when the side holds no other mod: the game picks at random)
+        n = len(sides[locked])
+        kinds = [("", {})] + ([(("One", "Two")[n - 1], {f"max_{plural.lower()}": n})] if n <= 2 else [])
+        for word, limit in kinds:
+            lock = next((m for o in gd.bench_options
+                         if (m := gd.mods.get((o.get("actions") or {}).get("add_explicit_mod"))) is not None
+                         and is_metamod(m) and f"CannotChange{word}{plural}" in m.id
+                         and view.base.item_class in o.get("item_classes", [])), None)
+            if lock is None:
+                continue
+            recipe = Recipe(f"Lock {locked}es", (
+                Step("chaos", until=Condition(all_of=req(sides[locked]), **{f"min_open_{lock.generation_type}es": 1}, **limit)),
+                Step("bench_craft", {"mod_id": lock.id}),
+                Step("scouring"),
+                Step("exalted", until=Condition(all_of=req(sides[other]))),  # fails the try once the item is full
+            ), target=Condition(all_of=req(rolled_wants), **bench_room))
 
-        def lock_try(r, deadline, recipe=recipe):
-            return run_once(gd, recipe, rare, r, deadline)
+            def lock_try(r, deadline, recipe=recipe):
+                return run_once(gd, recipe, rare, r, deadline)
 
-        add({"Orb of Alchemy": 1}, _run(lock_try, budget_s, max_successes, rng), f"Lock {locked}es, scour, exalt",
-            ["Orb of Alchemy on the base",
-             f"Chaos Orb until the wanted {locked}es appear (and a {lock.generation_type} slot is free)",
-             f"Bench craft '{lock.text}' ({_fmt(cost_of(gd, 'bench_craft', {'mod_id': lock.id}, rare))})",
-             f"Orb of Scouring: removes all {other}es and the lock, your {locked}es stay",
-             f"Exalted Orb until the wanted {other}es appear",
-             "If the item fills up without them: start again from a fresh Orb of Alchemy"],
-            ["alchemy", "chaos", "bench_craft", "scouring", "exalted"])
+            only = f", no other {locked}" if limit else ""
+            add({"Orb of Alchemy": 1}, _run(lock_try, budget_s, max_successes, rng), (f"Cheap {n}-{locked} lock" if limit else f"Lock {locked}es") + ", scour, exalt",
+                ["Orb of Alchemy on the base",
+                 f"Chaos Orb until the wanted {locked}es appear (and a {lock.generation_type} slot is free{only})",
+                 f"Bench craft '{lock.text}' ({_fmt(cost_of(gd, 'bench_craft', {'mod_id': lock.id}, rare))})",
+                 f"Orb of Scouring: removes all {other}es and the lock, your {locked}es stay",
+                 f"Exalted Orb until the wanted {other}es appear",
+                 "If the item fills up without them: start again from a fresh Orb of Alchemy"],
+                ["alchemy", "chaos", "bench_craft", "scouring", "exalted"])
 
     # 6. Fracture the hardest wanted mod, then Chaos for the rest (EXPERIMENTAL like the orb).
     #    A wrong fracture ruins the base: the try fails and starts again on a new base.

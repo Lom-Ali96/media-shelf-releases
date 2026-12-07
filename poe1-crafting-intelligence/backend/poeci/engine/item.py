@@ -9,12 +9,6 @@ RARITIES = ("normal", "magic", "rare", "unique")
 JEWEL_DOMAINS = {"jewel", "abyss_jewel", "affliction_jewel"}
 
 
-class UnsupportedMechanic(Exception):
-    """Raised when an item uses a mechanic the engine does not model yet.
-
-    The engine refuses rather than silently producing wrong probabilities."""
-
-
 @dataclass(frozen=True)
 class ModInstance:
     mod_id: str
@@ -35,6 +29,7 @@ class ItemState:
     quality: int = 0
     exarch: str | None = None  # Searing Exarch implicit (mod id), from Eldritch Embers
     eater: str | None = None   # Eater of Worlds implicit (mod id), from Eldritch Ichors
+    guarded: frozenset[str] = frozenset()  # mod ids a partial lock protects during one action (set by actions.apply)
 
     def with_(self, **kw) -> "ItemState":
         return replace(self, **kw)
@@ -88,12 +83,14 @@ class ItemView:
     def _has(self, needle: str) -> bool:
         return any(needle in mi.mod_id for mi in self.item.explicits)
 
-    def check_supported(self) -> None:
-        for mi in self.item.explicits:
-            if "CannotChangeOne" in mi.mod_id or "CannotChangeTwo" in mi.mod_id:
-                raise UnsupportedMechanic(
-                    f"{mi.mod_id}: partial prefix/suffix locks are not modelled yet (see CRAFTING_COVERAGE.md)"
-                )
+    def metamods(self) -> list[str]:
+        """Texts of the crafted meta-modifiers (locks, cannot roll ..., multimod) on the item."""
+        return [m.text for _, m in self.mods() if is_metamod(m)]
+
+    def partial_lock(self, gen_type: str) -> int:
+        """How many mods of this side '1/2 Prefix/Suffix Modifiers cannot be changed' protects (0 = no such lock)."""
+        side = "Prefixes" if gen_type == "prefix" else "Suffixes"
+        return 1 if self._has(f"CannotChangeOne{side}") else 2 if self._has(f"CannotChangeTwo{side}") else 0
 
     @property
     def prefixes_locked(self) -> bool:
@@ -117,7 +114,7 @@ class ItemView:
 
     def is_protected(self, mi: ModInstance) -> bool:
         """True if a reroll/removal action must leave this mod alone."""
-        if mi.fractured:
+        if mi.fractured or mi.mod_id in self.item.guarded:
             return True
         m = self.gd.mods[mi.mod_id]
         if m.generation_type == "prefix" and self.prefixes_locked:
@@ -125,6 +122,10 @@ class ItemView:
         if m.generation_type == "suffix" and self.suffixes_locked:
             return True
         return False
+
+
+def is_metamod(m: Mod) -> bool:
+    return m.domain == "crafted" and m.type.startswith("ItemGeneration")
 
 
 def tier_index(gd: GameData, base: Base, mod: Mod, extra_tags: set[str] | None = None) -> tuple[int, int]:

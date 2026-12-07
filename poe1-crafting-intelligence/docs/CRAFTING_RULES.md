@@ -35,11 +35,15 @@ Mods of the same `type` and affix type that can spawn on the base, ordered by re
 | Annulment | remove one removable mod, chosen uniformly | — |
 | Scouring | remove all unprotected mods; normal if none remain | rarity with fractured mods is unverified |
 | Divine | reroll values of non-fractured mods | — |
-| Essence | forced mod + rare reforge. Lower essences: normal items only, item-level cap. Shrieking/Deafening/corruption-only: normal or rare | `rare_mod_count` |
+| Essence | forced mod + rare reforge. Lower essences: normal items only, item-level cap. Screaming and better, corruption-only: normal or rare. Refused with a meta-modifier | `rare_mod_count` |
 | Fossil | experimental: weight × (tag weight / 100) per matching mod tag | `rare_mod_count` |
 | Bench add | only options present in this patch's bench data for this item class; open slot; no group clash; 1 crafted mod (3 with multimod) | — |
 | Bench remove crafted | remove all crafted mods | — |
 
 **Protected mods:** fractured mods, prefixes while "Prefix Modifiers cannot be changed" is present, and suffixes likewise.
 
-**Refused:** corrupted items, unreleased or legacy bases, and partial locks ("1/2 Prefix Modifiers cannot be changed", new 3.30 bench crafts for 1/2 Divine), which raise `UnsupportedMechanic` until it is sourced which mod a partial lock protects.
+**Refused:** corrupted items and unreleased or legacy bases.
+
+**Partial locks** ("1/2 Prefix Modifiers cannot be changed"): the protected mods are drawn at random from that side for each action.
+
+How mechanics affect each other, with sources: `backend/poeci/knowledge/interactions.json` (shown in the Coverage tab).

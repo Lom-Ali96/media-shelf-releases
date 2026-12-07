@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Overlay (`poeci/overlay.py`, `engine/advisor.py`, `/api/overlay`): an always-on-top window that starts with the app, shows itself while Path of Exile is open, lists the wanted rolls, and after Ctrl+Alt+C shows hits, misses, open affixes and the next recipe step. It never sends input to the game.
+- Guide library: 45 recipes to simulate (was 10) and 16 written summaries (was 7), from Maxroll, Exiled Bench and pohx; 12 more pohx links.
+- Recipes can start from a fractured base (`ModType:tier:fractured`) and wait for or check item states (`suffixes full`, `open prefix`, `suffixes locked`, ...).
+- Coverage tab: rules for how mechanics affect each other (`knowledge/interactions.json`, `GET /api/mechanics`) and the game's own text for every currency.
+- Partial locks (1/2 mods) are modelled, offered on the bench, and have their own planner route.
+- **Corrections:** essences and fossils are refused on items with a meta-modifier (the engine wrongly rerolled through locks); Wild Bristle Matron adds a random meta-modifier, not a chosen one; Screaming essences reforge rares; Divine Orbs keep locked values; Harvest swaps no longer change locked or fractured mods; Lynx/Wolf only add when the other side is fully locked. The earlier cost for pohx's Elder RF helmet was too low because of the Matron error.
+- Alteration odds match three published Craft of Exile averages within 1% (new tests).
+
 - Route Planner (`engine/planner.py`, `POST /api/plan`, *Route Planner* tab): ranks Chaos spam, Essence spam (strongest essence per wanted mod) and Alteration → Regal → Exalt by expected cost (Wald's identity over independent tries), with an optional final bench craft priced from the bench data. Unhit targets report a 95% minimum. Item Analyzer has a *Plan routes for this item* button.
 - poe.ninja adapter moved to the live `/poe1/api/economy/...` endpoints (the old ones return 404); an unknown league is reported instead of silently saving nothing.
 - ROI: trade-site search links with the wanted mods pre-filled (`market/trade.py`; stat ids from the public static list `/api/trade/data/stats`, cached per game version), sale price entry, profit/ROI per route, and an ROI board of saved crafts (`saved_plans` table, `GET/POST /api/plans`, `DELETE /api/plans/{key}`).

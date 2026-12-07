@@ -18,6 +18,7 @@ backend/poeci/
 │   ├── assumptions.json       numbers NOT in game files, with source/status
 │   └── coverage.py            coverage dashboard data
 ├── engine/      Crafting Rules Engine + Simulation Engine
+│   ├── advisor.py             one copied item vs the goal: hits, misses, next step (overlay)
 │   ├── item.py                ItemState (immutable), ItemView, tiers, spawn-weight rule, metamods
 │   ├── modpool.py             eligible pool + exact probabilities (cached hot path)
 │   ├── actions.py             each currency = pure function (gd, item, rng) -> item

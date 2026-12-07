@@ -68,6 +68,7 @@ def test_planner_offers_harvest_and_lock_routes(gd):
     wants = [Want("IncreasedLife", 3), Want("FireResistance", 2)]
     names = [r.name for r in plan_routes(gd, RING, 84, wants, budget_s=0.1)]
     assert "Harvest reforge: fire (experimental)" in names
+    assert "Cheap 1-prefix lock, scour, exalt" in names
     assert "Lock prefixes, scour, exalt" in names and "Lock suffixes, scour, exalt" not in names  # no suffix lock in test data
 
 

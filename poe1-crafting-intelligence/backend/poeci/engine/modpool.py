@@ -40,7 +40,6 @@ def eligible_pool(
       * optional weight_fn (fossils etc.)
     """
     view = ItemView(gd, item)
-    view.check_supported()
     tags = frozenset(view.tags())
     taken = view.groups()
     open_types = tuple(g for g in gen_types if view.open_slots(g) > 0)

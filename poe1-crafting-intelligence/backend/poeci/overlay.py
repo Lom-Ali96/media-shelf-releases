@@ -1,0 +1,154 @@
+"""Small always-on-top window for crafting: lists the rolls you want, and after Ctrl+Alt+C on an
+item in game it shows which of them the item has and what to do next.
+
+It starts with the app, shows itself while Path of Exile is open (or when you click 'Show in
+overlay') and closes when the app is closed.
+
+To know that the game is open it only looks for a window titled "Path of Exile". It only reads the clipboard after it changed (you copied something), ignores everything that is
+not a Path of Exile item, and talks only to this app on your own PC. It never sends keys or
+clicks to the game and never reads the game's memory or screen.
+
+Windows only."""
+from __future__ import annotations
+
+import ctypes
+import json
+import os
+import sys
+import tkinter as tk
+import urllib.error
+import urllib.request
+
+URL = f"http://127.0.0.1:{os.environ.get('POECI_PORT', '8765')}"
+BG, FG, MUTED = "#14110d", "#e6dccb", "#9c8f7a"
+GAME_TITLE = "Path of Exile"
+COLOURS = {"done": "#7ccf7c", "bench": "#e8d45b", "go on": "#e8a33c", "hit": "#7ccf7c", "low tier": "#e8a33c", "missing": "#e06a5b"}
+MARKS = {"wanted": "•", "hit": "✓", "low tier": "↓", "missing": "✗", "bench": "⚒"}
+
+
+def is_item(text: str) -> bool:
+    return text.startswith("Item Class:") and "Rarity:" in text
+
+
+def call(path: str, body: dict | None = None) -> dict:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(URL + path, data, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.load(r)
+
+
+class Overlay:
+    def __init__(self) -> None:
+        self.root = root = tk.Tk()
+        root.title("PoE crafting check")
+        root.configure(bg=BG)
+        root.attributes("-topmost", True, "-alpha", 0.93)
+        root.geometry("+40+200")
+        root.resizable(False, False)
+        self.goal = self._label(FG, 9, "bold")
+        self.verdict = self._label(FG, 14, "bold")
+        self.mods = tk.Frame(root, bg=BG)
+        self.mods.pack(fill="x")
+        self.next = self._label(FG, 10)
+        self.info = self._label(MUTED, 8)
+        self.seq = self._sequence()  # what was copied before the start is not read
+        self.shown_goal, self.offline = None, 0
+        self.requested = "--show" in sys.argv  # opened with the button: show it even without the game
+        root.withdraw()
+        self.watch()
+        self.poll()
+
+    def _label(self, colour: str, size: int, style: str = "normal", parent=None) -> tk.Label:
+        lb = tk.Label(parent or self.root, bg=BG, fg=colour, font=("Segoe UI", size, style), justify="left", anchor="w", wraplength=340)
+        lb.pack(fill="x", padx=10, pady=2)
+        return lb
+
+    @staticmethod
+    def _sequence() -> int:
+        return ctypes.windll.user32.GetClipboardSequenceNumber()
+
+    @staticmethod
+    def _game_open() -> bool:
+        return bool(ctypes.windll.user32.FindWindowW(None, GAME_TITLE))
+
+    def watch(self) -> None:
+        """Every 2 seconds: take over a new goal, show or hide, quit when the app is gone."""
+        try:
+            goal = call("/api/overlay")
+            self.offline = 0
+            if goal != self.shown_goal:
+                self.requested = self.requested or self.shown_goal is not None  # set while we run: the user clicked
+                self.shown_goal = goal
+                self.show_goal(goal)
+        except urllib.error.HTTPError:  # the app runs, but the saved goal no longer fits the game data
+            self.offline = 0
+            self.verdict.config(text="Set your goal again in the app")
+        except (OSError, ValueError):
+            self.offline += 1
+            if self.offline > 5:
+                self.root.destroy()
+                return
+        visible = self.root.state() != "withdrawn"
+        if (self.requested or self._game_open()) != visible:
+            self.root.withdraw() if visible else self.root.deiconify()
+        self.root.after(2000, self.watch)
+
+    def show_goal(self, goal: dict) -> None:
+        self.show_mods(goal["mods"])
+        if goal["wants"]:
+            self.goal.config(text=f"Goal: {goal['name']}")
+            self.verdict.config(text="Rolls you want", fg=FG)
+            self.next.config(text=goal["first_step"])
+            self.info.config(text="Hover your item and press Ctrl+Alt+C to check it.")
+        else:
+            self.goal.config(text="PoE Crafting")
+            self.verdict.config(text="No goal yet", fg=FG)
+            self.next.config(text="In the app, open Route Planner or Recipes and click 'Show in overlay'.")
+
+    def poll(self) -> None:
+        seq = self._sequence()
+        if self.root.state() == "withdrawn":
+            self.seq = seq  # hidden: copied text is not read
+        elif seq != self.seq:
+            try:
+                text = self.root.clipboard_get()
+                self.seq = seq
+                if is_item(text):
+                    self.check(text)
+            except tk.TclError:  # no text, or another program holds the clipboard for a moment
+                if seq == getattr(self, "failed", None):
+                    self.seq = seq
+                self.failed = seq
+        self.root.after(250, self.poll)
+
+    def check(self, text: str) -> None:
+        self.show_mods([])
+        self.info.config(text="")
+        try:
+            r = call("/api/overlay/check", {"text": text})
+        except urllib.error.HTTPError as e:
+            self.verdict.config(text="Cannot check this item", fg=COLOURS["missing"])
+            self.next.config(text=json.load(e).get("detail", str(e)))
+            return
+        except (OSError, ValueError):
+            self.verdict.config(text="App not reachable", fg=COLOURS["missing"])
+            self.next.config(text="Start PoE Crafting first, then copy the item again.")
+            return
+        self.goal.config(text=f"Goal: {r['name']}")
+        hits = sum(m["state"] == "hit" for m in r["mods"])
+        titles = {"done": "DONE, STOP!", "bench": "BENCH IT", "go on": f"{hits} of {len(r['mods'])} mods"}
+        self.verdict.config(text=titles[r["verdict"]], fg=COLOURS[r["verdict"]])
+        self.show_mods(r["mods"])
+        self.next.config(text=r["next"])
+        self.info.config(text=f"{r['base']} · open: {r['open_prefixes']} prefix, {r['open_suffixes']} suffix" + (f"\n{r['warning']}" if r["warning"] else ""))
+
+    def show_mods(self, mods: list[dict]) -> None:
+        for w in self.mods.winfo_children():
+            w.destroy()
+        for m in mods:
+            self._label(COLOURS.get(m["state"], FG), 10, parent=self.mods).config(
+                text=f"{MARKS[m['state']]} {m['text'].replace(chr(10), ' / ')}" + (" (tier too low)" if m["state"] == "low tier" else ""))
+
+
+if __name__ == "__main__":
+    Overlay().root.mainloop()

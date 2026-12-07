@@ -2,9 +2,12 @@
 
 These pin facts that are visible in-game, so a data or engine regression after a
 patch shows up as a failing test instead of a silently wrong recommendation."""
+import random
+
 import pytest
 
-from poeci.engine.item import ItemState, tier_index
+from poeci.engine.actions import apply, assumption
+from poeci.engine.item import ItemState, ModInstance, tier_index
 from poeci.engine.modpool import eligible_pool
 from poeci.parsing.clipboard import ItemParser
 
@@ -111,7 +114,7 @@ def test_every_guide_recipe_fits_the_game_data(real_gd):
     import json
     from pathlib import Path
 
-    from poeci.engine.recipe import recipe_from_json
+    from poeci.engine.recipe import recipe_from_json, start_item
     from poeci.engine.simulate import ModRequirement
 
     guides = json.loads((Path(__file__).parents[1] / "poeci" / "knowledge" / "guides.json").read_text(encoding="utf-8"))
@@ -123,4 +126,19 @@ def test_every_guide_recipe_fits_the_game_data(real_gd):
         essence_types = {real_gd.mods[real_gd.essences_by_name[s["params"]["essence_name"]][1]["mods"][b.item_class]].type
                          for s in r["steps"] if s["action"] == "essence"}
         assert all(w["mod_type"] in pool | essence_types for w in r["wants"]), r["name"]
-        recipe_from_json(r["name"], r["steps"], [ModRequirement(w["mod_type"], w["max_tier"]) for w in r["wants"]])
+        reqs = [ModRequirement(w["mod_type"], w["max_tier"]) for w in r["wants"]]
+        start = start_item(real_gd, b.id, r["item_level"], frozenset(r["influences"]), [q for q, w in zip(reqs, r["wants"]) if w.get("fractured")])
+        first = recipe_from_json(r["name"], r["steps"], reqs).steps[0]
+        apply(real_gd, start, first.action, random.Random(1), **first.params)  # the route can be started
+
+
+@pytest.mark.parametrize("base,ilvl,text,published", [
+    ("Spine Bow", 86, "2 additional Arrows", 780), ("Turquoise Amulet", 75, "all Skill Gems", 2220), ("Turquoise Amulet", 86, "all Skill Gems", 2510)])
+def test_alteration_odds_match_published_numbers(real_gd, base, ilvl, text, published):
+    """Average Alterations published by exiledbench.com (from Craft of Exile, Nov 2026), computed exactly here."""
+    item = ItemState(real_gd.bases_by_name[base].id, ilvl, "magic")
+    pool = eligible_pool(real_gd, item)
+    counts = assumption("magic_mod_count")["value"]
+    hit = lambda p: sum(e.probability for e in p if text in e.mod.text)  # noqa: E731
+    second = sum(e.probability * hit(eligible_pool(real_gd, item.with_(explicits=(ModInstance(e.mod.id),)))) for e in pool if text not in e.mod.text)
+    assert 1 / (hit(pool) + counts["2"] / sum(counts.values()) * second) == pytest.approx(published, rel=0.01)

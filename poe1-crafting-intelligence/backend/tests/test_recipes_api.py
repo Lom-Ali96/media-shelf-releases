@@ -77,9 +77,8 @@ def test_collected_ideas_price_groups(gd, conn):
 def test_check_and_goto_in_recipe_json_and_matron(gd):
     import random
 
-    from poeci.engine.actions import apply
-    from poeci.engine.item import ItemState, ModInstance
-    from poeci.engine.recipe import run_once
+    from poeci.engine.item import ItemState
+    from poeci.engine.recipe import run_once, start_item
 
     from .conftest import RING
 
@@ -91,8 +90,10 @@ def test_check_and_goto_in_recipe_json_and_matron(gd):
     assert ok and used["Chaos Orb"] >= 1
     with pytest.raises(InvalidAction):
         recipe_from_json("x", [{"action": "chaos", "check": ["Nope"]}], wants)
-    locked = apply(gd, ItemState(RING, 84, "rare", (ModInstance("Life3"),)), "beast_metamod", random.Random(1),
-                   mod_id="XMasterItemGenerationCannotChangePrefixes")
-    assert locked.explicits[-1].crafted
-    with pytest.raises(InvalidAction, match="meta-modifier"):
-        apply(gd, ItemState(RING, 84, "rare"), "beast_metamod", random.Random(1), mod_id="CraftedCold")
+    # item states work like mods, and a recipe can start from a fractured base
+    rec = recipe_from_json("x", [{"action": "exalted", "repeat": "until_mods", "mods": ["suffixes full"]}], wants)
+    start = start_item(gd, RING, 84, frozenset(), [ModRequirement("IncreasedLife", 1)])
+    assert start.rarity == "rare" and [(m.mod_id, m.fractured) for m in start.explicits] == [("Life3", True)]
+    assert run_once(gd, rec, start, random.Random(1)) is not None
+    with pytest.raises(InvalidAction, match="cannot roll"):
+        start_item(gd, RING, 84, frozenset(), [ModRequirement("LocalPhys", 1)])

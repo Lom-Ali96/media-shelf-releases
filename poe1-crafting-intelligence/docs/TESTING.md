@@ -18,6 +18,7 @@ Run all tests:
 | `test_trade_roi.py` | Trade link building (worst-tier minimums, "reduced" sign, eDPS filter), stat-list cache per game version, ROI board, analyzer bench list and "find similar" |
 | `test_pob.py` | Path of Building codes: decoding, `{range}`/`{crafted}`/implicits, active item set, assumed item level, refused inputs (links, garbage, broken XML, decompression bomb) |
 | `test_realdata.py::test_mod_pools_match_craft_of_exile` | The 30 Craft of Exile reference cases (skipped until `data/craftofexile_poec_data.json` exists) |
+| `test_overlay.py` | Overlay verdicts, next-step advice, goal and check API. The window itself was tried by hand with a fake clipboard |
 | `test_recipe.py` | Harvest/beast actions, recipe engine (until, check, goto, restart, validation), costs, Harvest and lock routes in the planner |
 | `test_recipes_api.py` | Step suggestions from text, recipe validation, simulate + compare, recipe library, collected ideas and their price groups |
 | `test_influence_eldritch.py` | Influence Exalted Orbs, Eldritch currencies, dominance (incl. refused ties), Eldritch Exalted/Annulment, parser recognition of Eldritch implicits |

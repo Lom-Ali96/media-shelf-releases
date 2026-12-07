@@ -22,11 +22,25 @@ from pathlib import Path
 
 from ..knowledge.gamedata import GameData
 from .actions import ACTIONS, InvalidAction, apply, missing_params
-from .item import ItemState, ItemView, UnsupportedMechanic
+from .item import ItemState, ItemView, ModInstance, _tier_family
+from .modpool import eligible_pool
 from .simulate import ModRequirement, Target
 
 HARVEST = json.loads((Path(__file__).parents[1] / "knowledge" / "harvest_crafts.json").read_text(encoding="utf-8"))
 MAX_JUMPS = 10_000  # guards a goto loop that can never end
+
+
+# Item states a step can wait for or check, next to wanted mod types.
+STATES = {
+    "prefixes full": lambda v: v.open_slots("prefix") == 0,
+    "suffixes full": lambda v: v.open_slots("suffix") == 0,
+    "open prefix": lambda v: v.open_slots("prefix") > 0,
+    "open suffix": lambda v: v.open_slots("suffix") > 0,
+    "prefixes locked": lambda v: v.prefixes_locked,
+    "suffixes locked": lambda v: v.suffixes_locked,
+    "no crafted mod": lambda v: not any(mi.crafted for mi in v.item.explicits),
+    "at least 4 mods": lambda v: len(v.item.explicits) >= 4,
+}
 
 
 @dataclass(frozen=True)
@@ -37,6 +51,9 @@ class Condition:
     min_open_suffixes: int = 0
     min_mods: int = 0
     fractured: tuple[str, ...] = ()  # mod types that must be fractured
+    max_prefixes: int = 9
+    max_suffixes: int = 9
+    states: tuple[str, ...] = ()  # keys of STATES
 
     def met(self, gd: GameData, item: ItemState) -> bool:
         if len(item.explicits) < self.min_mods:
@@ -53,7 +70,16 @@ class Condition:
             v = ItemView(gd, item)
             if v.open_slots("prefix") < self.min_open_prefixes or v.open_slots("suffix") < self.min_open_suffixes:
                 return False
+        if self.states or min(self.max_prefixes, self.max_suffixes) < 9:
+            v = ItemView(gd, item)
+            if v.count("prefix") > self.max_prefixes or v.count("suffix") > self.max_suffixes:
+                return False
+            return all(STATES[s](v) for s in self.states)
         return True
+
+    def describe(self) -> str:
+        return ", ".join([r.mod_type for r in self.all_of] + [f"'{s}'" for s in self.states]
+                         + [f"fractured {t}" for t in self.fractured])
 
 
 @dataclass(frozen=True)
@@ -61,7 +87,7 @@ class Step:
     action: str
     params: dict = field(default_factory=dict, hash=False)
     until: Condition | None = None
-    max_repeats: int = 5000
+    max_repeats: int = 100_000
     check: Condition | None = None
     on_fail: str = "restart"  # "restart" or "goto:N"
     label: str = ""
@@ -99,8 +125,6 @@ def cost_of(gd: GameData, action: str, params: dict, item: ItemState) -> dict[st
     if action == "remove_crafted":
         opt = next((o for o in gd.bench_options if (o.get("actions") or {}).get("remove_crafted_mods")), None)
         return _names(gd, (opt or {}).get("cost"))
-    if action == "influence_exalt":
-        return {f"{params['influence'].title()}'s Exalted Orb": 1}
     if action == "influence_exalt":
         return {f"{params['influence'].title()}'s Exalted Orb": 1}
     if action == "eldritch_currency":
@@ -146,7 +170,7 @@ def run_once(gd: GameData, recipe: Recipe, start: ItemState, rng: random.Random,
                     item = apply(gd, item, s.action, rng, **s.params)
                 else:
                     return False, used  # gave up on this step
-        except (InvalidAction, UnsupportedMechanic):
+        except InvalidAction:
             return False, used  # the action became impossible on this item: the try fails
         if s.check is not None and not s.check.met(gd, item):
             if s.on_fail.startswith("goto:"):
@@ -171,9 +195,35 @@ def validate(recipe: Recipe) -> None:
                 raise InvalidAction(f"step {n + 1}: on_fail must be 'restart' or 'goto:<step index, starting at 0>'")
 
 
+def start_item(gd: GameData, base_id: str, item_level: int, influences: frozenset[str],
+               fractured: list[ModRequirement]) -> ItemState:
+    """A clean base, or a rare that already carries the given fractured mods (worst accepted tier)."""
+    item = ItemState(base_id, item_level, influences=influences)
+    if not fractured:
+        return item
+    view, mods = ItemView(gd, item), []
+    tags = frozenset(view.tags())
+    pool = {e.mod.type: e.mod for e in eligible_pool(gd, item.with_(rarity="rare"))}
+    for w in fractured:
+        if w.mod_type not in pool:
+            raise InvalidAction(f"fractured {w.mod_type} cannot roll on {view.base.name} at item level {item_level}")
+        # eligible_pool also holds every lower tier, so the family is never empty here
+        family = _tier_family(gd, view.base, pool[w.mod_type], tags)
+        mod = gd.mods[family[min(w.max_tier, len(family)) - 1]]
+        mods.append(ModInstance(mod.id, tuple(lo for _, lo, _hi in mod.stats), fractured=True))
+    return item.with_(rarity="rare", explicits=tuple(mods))
+
+
+def _condition(n: int, names: list[str], by_type: dict[str, ModRequirement]) -> Condition:
+    unknown = [m for m in names if m not in by_type and m not in STATES]
+    if unknown or not names:
+        raise InvalidAction(f"step {n + 1}: use wanted mod types or one of: {', '.join(STATES)} (got {', '.join(unknown) or 'none'})")
+    return Condition(all_of=tuple(by_type[m] for m in names if m in by_type), states=tuple(m for m in names if m in STATES))
+
+
 def recipe_from_json(name: str, steps: list[dict], wants: list[ModRequirement]) -> Recipe:
     """Steps as stored/edited in the UI: {action, params, repeat: once|until_wanted|until_mods,
-    mods: [mod types for until_mods], check: [mod types that must be present afterwards],
+    mods: [wanted mod types and/or STATES for until_mods], check: [the same, needed afterwards],
     on_fail: 'restart' or 'goto:N' (N = step number, starting at 1, as shown in the UI)}.
     The target is every wanted mod."""
     by_type = {w.mod_type: w for w in wants}
@@ -183,20 +233,14 @@ def recipe_from_json(name: str, steps: list[dict], wants: list[ModRequirement]) 
         if repeat == "until_wanted":
             until = Condition(all_of=tuple(wants))
         elif repeat == "until_mods":
-            missing = [m for m in s.get("mods", []) if m not in by_type]
-            if missing or not s.get("mods"):
-                raise InvalidAction(f"step {n + 1}: 'until these mods' needs wanted mod types, got {missing or 'none'}")
-            until = Condition(all_of=tuple(by_type[m] for m in s["mods"]))
+            until = _condition(n, s.get("mods") or [], by_type)
         elif repeat == "once":
             until = None
         else:
             raise InvalidAction(f"step {n + 1}: unknown repeat {repeat!r}")
         check, on_fail = None, "restart"
         if s.get("check"):
-            unknown = [m for m in s["check"] if m not in by_type]
-            if unknown:
-                raise InvalidAction(f"step {n + 1}: the check needs wanted mod types, got {unknown}")
-            check = Condition(all_of=tuple(by_type[m] for m in s["check"]))
+            check = _condition(n, s["check"], by_type)
             target = str(s.get("on_fail") or "restart")
             if target.startswith("goto:") and target[5:].isdigit():
                 on_fail = f"goto:{int(target[5:]) - 1}"  # UI numbers steps from 1

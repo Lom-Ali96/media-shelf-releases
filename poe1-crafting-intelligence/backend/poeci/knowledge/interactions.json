@@ -1,0 +1,270 @@
+{
+ "_source": "How crafting mechanics affect each other. 'game' = official item text from the imported game data, 'several' = independent guides agree, 'one' = a single guide or tool says so. Read 2026-12-07; own wording. 'engine' says whether the simulator follows the rule.",
+ "links": {
+  "Craft of Exile metamods": "https://www.craftofexile.com/metamods",
+  "Craft of Exile tricks": "https://www.craftofexile.com/advanced",
+  "Maxroll metacrafting": "https://maxroll.gg/poe/crafting/metacrafting",
+  "Maxroll Eldritch": "https://maxroll.gg/poe/crafting/eldritch-crafting",
+  "Maxroll double influence": "https://maxroll.gg/poe/crafting/double-influence-crafting",
+  "Exiled Bench locks (3.30)": "https://www.exiledbench.com/blog/metacrafting-locking-prefixes-suffixes",
+  "Exiled Bench influence": "https://www.exiledbench.com/blog/crafting-influenced-items-guide",
+  "Exiled Bench 3.30 changes": "https://www.exiledbench.com/blog/poe-3-30-crafting-changes",
+  "pohx RF helmet": "https://www.pohx.net/crafts/advanced-endgame-rf-helmet"
+ },
+ "rules": [
+  {
+   "topic": "Locks",
+   "text": "Chaos, Scouring, Annulment, Divine, Harvest reforges and the 'remove' part of Harvest add/remove leave a locked side alone.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Craft of Exile metamods",
+    "Maxroll metacrafting"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "A prefix lock sits in a suffix slot (and the other way round), so a Chaos or Scouring that rerolls the other side also removes the lock.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Maxroll metacrafting",
+    "Exiled Bench locks (3.30)"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "A lock does not stop new mods from being added to an open slot on the locked side.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Maxroll metacrafting"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "The 1-mod (1 Divine) and 2-mod (2 Divine) locks are certain only if that side holds no more mods than the lock covers. Otherwise the game picks the protected mods at random on each use.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Exiled Bench locks (3.30)"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "Essences and fossils cannot be used at all on an item with a meta-modifier.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Craft of Exile metamods",
+    "Maxroll metacrafting"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "Awakener's Orb and Fracturing Orb ignore locks. Eldritch Chaos is reported to ignore them as well.",
+   "proof": "one",
+   "engine": null,
+   "links": [
+    "Maxroll metacrafting",
+    "Craft of Exile metamods"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "Harvest resistance swaps do not work on a locked suffix side.",
+   "proof": "one",
+   "engine": true,
+   "links": [
+    "Craft of Exile metamods"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "Farric Lynx and Wolf only add a mod when the side they would remove from is fully locked.",
+   "proof": "one",
+   "engine": true,
+   "links": [
+    "Craft of Exile metamods"
+   ]
+  },
+  {
+   "topic": "Locks",
+   "text": "Wild Bristle Matron adds a random meta-modifier. Fill the suffixes and leave a prefix open to force a suffix lock (full, 1- or 2-mod).",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "pohx RF helmet"
+   ]
+  },
+  {
+   "topic": "Cannot roll Attack / Caster",
+   "text": "Blocks new mods with that tag. On a Chaos or reforge it only works together with a suffix lock: otherwise the reforge removes it first.",
+   "proof": "one",
+   "engine": true,
+   "links": [
+    "Craft of Exile metamods"
+   ]
+  },
+  {
+   "topic": "Cannot roll Attack / Caster",
+   "text": "Since 3.30 it no longer protects attack or caster mods from Annulment. Older guides still use that trick.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Exiled Bench 3.30 changes"
+   ]
+  },
+  {
+   "topic": "Crafted mods",
+   "text": "One crafted mod per item, or three with 'Can have up to 3 Crafted Modifiers' (which is one of the three).",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Exiled Bench locks (3.30)"
+   ]
+  },
+  {
+   "topic": "Crafted mods",
+   "text": "Mods of the same group block each other. Crafting a cheap mod first keeps its whole group from being rolled by the next Exalted Orb.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Craft of Exile tricks"
+   ]
+  },
+  {
+   "topic": "Fractured mods",
+   "text": "A fractured mod is never changed or removed, and it uses up its slot.",
+   "proof": "game",
+   "engine": true,
+   "links": []
+  },
+  {
+   "topic": "Fractured mods",
+   "text": "A Fracturing Orb needs a rare with at least 4 mods, not influenced and not already fractured.",
+   "proof": "game",
+   "engine": true,
+   "links": []
+  },
+  {
+   "topic": "Fractured mods",
+   "text": "Fractured items cannot be imprinted.",
+   "proof": "game",
+   "engine": null,
+   "links": []
+  },
+  {
+   "topic": "Essences",
+   "text": "Screaming, Shrieking, Deafening and the corrupted essences also reforge rares. Lower ones need a normal item.",
+   "proof": "game",
+   "engine": true,
+   "links": []
+  },
+  {
+   "topic": "Eldritch",
+   "text": "An Ember or Ichor adds an implicit of exactly its own tier to a body armour, boots, gloves or helmet and replaces every other implicit except the other Eldritch one.",
+   "proof": "game",
+   "engine": true,
+   "links": [
+    "Maxroll Eldritch"
+   ]
+  },
+  {
+   "topic": "Eldritch",
+   "text": "The higher-tier implicit is dominant. Exarch: Eldritch currency changes prefixes. Eater: suffixes. Equal tiers: neither works.",
+   "proof": "several",
+   "engine": true,
+   "links": [
+    "Maxroll Eldritch"
+   ]
+  },
+  {
+   "topic": "Eldritch",
+   "text": "Influenced items cannot get Eldritch implicits. Fractured items can.",
+   "proof": "one",
+   "engine": true,
+   "links": [
+    "Maxroll Eldritch"
+   ]
+  },
+  {
+   "topic": "Influence",
+   "text": "Awakener's Orb destroys the first item and reforges the second as a rare with both influences. The second item keeps its base and item level.",
+   "proof": "game",
+   "engine": null,
+   "links": [
+    "Exiled Bench influence"
+   ]
+  },
+  {
+   "topic": "Influence",
+   "text": "Use a donor with only one influence mod: one influence mod from each item is carried over.",
+   "proof": "one",
+   "engine": null,
+   "links": [
+    "Maxroll double influence"
+   ]
+  },
+  {
+   "topic": "Influence",
+   "text": "Orb of Dominance needs at least two influence mods: one is removed and another upgraded. With exactly two it is a 50/50. Top-tier mods become elevated.",
+   "proof": "several",
+   "engine": null,
+   "links": [
+    "Exiled Bench influence"
+   ]
+  },
+  {
+   "topic": "Veiled",
+   "text": "Veiled Chaos reforges like a Chaos Orb and adds a veiled mod. Veiled Exalted removes one random mod and adds a veiled one. Both respect locks.",
+   "proof": "one",
+   "engine": null,
+   "links": []
+  },
+  {
+   "topic": "Recombinator",
+   "text": "3.30: the result takes the item level of the chosen base. With 1-3 prefixes (or suffixes) across both items you get fewer on average than before.",
+   "proof": "one",
+   "engine": null,
+   "links": [
+    "Exiled Bench 3.30 changes"
+   ]
+  },
+  {
+   "topic": "Beasts",
+   "text": "Farric Lynx and Wolf mods are limited by the beast's level, not the item's item level.",
+   "proof": "one",
+   "engine": false,
+   "links": [
+    "Craft of Exile tricks"
+   ]
+  }
+ ],
+ "tricks": [
+  {
+   "text": "Item level as a filter: a base with a lower item level has fewer competing mods (item level 4 wand, item level 50 bow).",
+   "link": "Craft of Exile tricks"
+  },
+  {
+   "text": "Block before you Exalt: craft a cheap mod of a group you do not want, Exalt, then remove the crafted mod.",
+   "link": "Craft of Exile tricks"
+  },
+  {
+   "text": "Keep one side: lock it, Orb of Scouring, then Exalt or craft the other side. When only one or two mods are on that side, the 1- or 2-Divine lock is enough.",
+   "link": "Exiled Bench locks (3.30)"
+  },
+  {
+   "text": "Remove one bad mod: lock the side you want to keep, then an Orb of Annulment can only hit the other side (or the lock itself).",
+   "link": "Maxroll metacrafting"
+  },
+  {
+   "text": "Narrow the tag: suffix lock plus Harvest reforge chaos, or 'Cannot roll Attack' plus Harvest add physical on an amulet, leaves only one mod that can roll.",
+   "link": "Maxroll metacrafting"
+  },
+  {
+   "text": "Fill before a Matron: full suffixes and one open prefix leave only suffix locks as results.",
+   "link": "pohx RF helmet"
+  }
+ ]
+}

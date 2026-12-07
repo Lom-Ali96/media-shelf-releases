@@ -143,6 +143,8 @@
         <label>Add a mod type <input id="planAddType" placeholder="IncreasedLife" size="26" title="Mod types are shown in Mod Pool and Item Analyzer."></label>
         <label>&nbsp;<button class="primary" id="planAdd">Add</button></label>
         <label>&nbsp;<button class="primary" id="planGo">Plan routes</button></label>
+        <label>&nbsp;<button id="planOverlay" title="Opens a small window above the game. Press Ctrl+Alt+C on your item in game and it shows which wanted mods are there.">Show in overlay</button></label>
+        <span id="planOverlayMsg" class="small muted" role="status"></span>
       </div>
       <div class="small muted">Tip: analyse an item in the Item Analyzer and click <b>Plan routes for this item</b>. Raise "worst tier ok" to make a route realistic; tick <b>bench</b> for a mod you will finish with the crafting bench. Takes a few seconds per route.</div>
     </div>
@@ -190,11 +192,14 @@
         <label>Wanted mods (ModType:worst tier, comma separated) <input id="rxWants" size="60" placeholder="LocalLightningDamageTwoHand:3, CriticalStrikeMultiplier:2"></label>
         <label>&nbsp;<button id="rxFromPlan" title="Copy the wanted mods from the Route Planner">Use Route Planner mods</button></label>
       </div>
+      <p class="muted">Start from a fractured base: write <code>ModType:tier:fractured</code>. Steps can wait for or check wanted mods and these item states: <span id="rxStateHelp"></span>.</p>
+      <datalist id="rxStates"></datalist>
       <table id="rxSteps"></table>
       <div class="row" style="margin-top:8px">
         <button id="rxAdd">+ Add step</button>
         <button class="primary" id="rxSim">Simulate and compare</button>
         <button class="primary" id="rxSave">Save to library</button>
+        <button id="rxOverlay" title="Opens a small window above the game. Press Ctrl+Alt+C on your item in game and it shows the wanted mods and the next step.">Show in overlay</button>
         <span id="rxStatus" class="small muted"></span>
       </div>
     </div>
@@ -247,6 +252,10 @@
   </section>
 
   <section id="coverage">
+    <div class="card"><h2>How crafting mechanics affect each other</h2>
+      <p class="muted">Search for a currency or word, e.g. lock, essence, Annulment, Eldritch. "Simulator" shows whether this app follows the rule.</p>
+      <div class="row"><input id="mxSearch" size="34" placeholder="search rules and currency texts" aria-label="Search rules and currency texts"></div>
+      <div id="mxOut" class="small"></div></div>
     <div class="card"><h2>Crafting coverage</h2><div id="covGrid" class="grid"></div><p id="covNote" class="small muted"></p></div>
     <div class="card"><h2>Mechanics registry</h2><div class="scroll"><table id="covTable"></table></div></div>
   </section>
@@ -313,6 +322,9 @@ let actionsList = [];
 async function loadActions() {
   const as = await api("/api/actions");
   actionsList = as;
+  const states = await api("/api/recipe_states");
+  $("rxStates").innerHTML = states.map(s => `<option value="${esc(s)}">`).join("");
+  $("rxStateHelp").textContent = states.join(", ");
   $("simAction").innerHTML = as.map(a => `<option value="${a.id}" ${a.id === "chaos" ? "selected" : ""}>${esc(a.name)}${a.status === "experimental" ? " (experimental)" : ""}</option>`).join("");
 }
 
@@ -491,6 +503,14 @@ function renderWants() {
   $("planWants").querySelectorAll("input").forEach(el => el.onchange = () => { const w = planWants[+el.dataset.i]; w[el.dataset.f] = el.type === "checkbox" ? el.checked : +el.value; });
   $("planWants").querySelectorAll("[data-del]").forEach(el => el.onclick = () => { planWants.splice(+el.dataset.del, 1); renderWants(); });
 }
+async function showOverlay(body, msg) {
+  try {
+    const r = await api("/api/overlay", {method: "POST", body: JSON.stringify(body)});
+    msg.textContent = r.opened ? " Goal set: the overlay shows it in a moment. In game, hover your item and press Ctrl+Alt+C. Use Windowed Fullscreen so it stays visible." : " Goal saved. The overlay window needs Windows.";
+  } catch (e) { msg.innerHTML = ` <span class="bad">${esc(e.message)}</span>`; }
+}
+$("planOverlay").onclick = () => { const b = planBody(); showOverlay({name: b.base, ...b}, $("planOverlayMsg")); };
+$("rxOverlay").onclick = () => { const b = rxBody(); showOverlay(b, $("rxStatus")); };
 $("planAdd").onclick = () => { const t = $("planAddType").value.trim(); if (t) { planWants.push({mod_type: t, max_tier: 99, bench: false, on: true}); $("planAddType").value = ""; renderWants(); } };
 let divineChaos = null;
 const money = (c) => c == null ? null : `${num(c, 0)} c` + (divineChaos ? ` <span class="muted">(${num(c / divineChaos, 2)} div)</span>` : "");
@@ -561,9 +581,8 @@ function renderRx() {
   $("rxSteps").innerHTML = `<tr><th>#</th><th>Action</th><th>Details</th><th>Repeat</th><th>Found in text</th><th></th></tr>` +
     rxSteps.map((s, i) => {
       let detail = "";
-      if (s.action === "bench_craft" || s.action === "beast_metamod") {
-        const opts = s.action === "beast_metamod" ? benchOpts.list.filter(o => /cannot|Crafted Modifiers/i.test(o.text)) : benchOpts.list;
-        detail = `<select data-i="${i}" data-f="bench" style="max-width:320px"><option value="">${s.action === "beast_metamod" ? "choose a meta-modifier…" : "choose a bench craft…"}</option>${opts.map(o =>
+      if (s.action === "bench_craft") {
+        detail = `<select data-i="${i}" data-f="bench" style="max-width:320px"><option value="">choose a bench craft…</option>${benchOpts.list.map(o =>
           `<option value="${esc(o.mod_id)}" ${o.mod_id === (s.params || {}).mod_id ? "selected" : ""}>${esc(o.affix)}: ${esc(o.text.split("\n").join(" / "))}</option>`).join("")}</select>`;
       } else if (PARAM_ACTIONS[s.action]) {
         detail = `<input data-i="${i}" data-f="param" size="26" placeholder="${esc(PARAM_ACTIONS[s.action])}" value="${esc(paramText(s))}">`;
@@ -571,9 +590,9 @@ function renderRx() {
       return `<tr><td>${i + 1}</td><td><select data-i="${i}" data-f="action">${actionOpts(s.action)}</select></td><td>${detail}</td>
         <td><select data-i="${i}" data-f="repeat"><option value="once" ${s.repeat === "once" ? "selected" : ""}>once</option>
           <option value="until_wanted" ${s.repeat === "until_wanted" ? "selected" : ""}>until all wanted mods</option>
-          <option value="until_mods" ${s.repeat === "until_mods" ? "selected" : ""}>until these mods:</option></select>
-          ${s.repeat === "until_mods" ? `<input data-i="${i}" data-f="mods" size="24" placeholder="ModType, ModType" value="${esc((s.mods || []).join(", "))}">` : ""}
-          <div class="muted">then check <input data-i="${i}" data-f="check" size="18" placeholder="(optional) ModType" value="${esc((s.check || []).join(", "))}">
+          <option value="until_mods" ${s.repeat === "until_mods" ? "selected" : ""}>until (mods or states):</option></select>
+          ${s.repeat === "until_mods" ? `<input data-i="${i}" data-f="mods" size="24" list="rxStates" placeholder="ModType, suffixes full" value="${esc((s.mods || []).join(", "))}">` : ""}
+          <div class="muted">then check <input data-i="${i}" data-f="check" size="18" list="rxStates" placeholder="(optional) ModType or state" value="${esc((s.check || []).join(", "))}">
             if missing <select data-i="${i}" data-f="onfail"><option value="restart">start over</option>${rxSteps.map((_, k) =>
               `<option value="goto:${k + 1}" ${s.on_fail === `goto:${k + 1}` ? "selected" : ""}>go back to step ${k + 1}</option>`).join("")}</select></div></td>
         <td class="muted">${esc(s.matched || "")}</td>
@@ -596,7 +615,8 @@ function renderRx() {
     renderRx();
   });
 }
-const parseWants = (text) => text.split(",").map(x => x.trim()).filter(Boolean).map(x => { const [t, tier] = x.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99}; });
+const parseWants = (text) => text.split(",").map(x => x.trim()).filter(Boolean).map(x => { const [t, tier, frac] = x.split(":").map(y => y.trim()); return {mod_type: t.trim(), max_tier: tier ? +tier : 99, fractured: frac === "fractured"}; });
+const wantsText = (wants) => wants.map(w => `${w.mod_type}:${w.max_tier}${w.fractured ? ":fractured" : ""}`).join(", ");
 const rxBody = () => ({name: $("rxName").value || "My recipe", base: $("rxBase").value.trim(), item_level: +$("rxIlvl").value,
   influences: $("rxInfl").value.split(",").map(x => x.trim()).filter(Boolean), wants: parseWants($("rxWants").value),
   steps: rxSteps.map(({action, params, repeat, mods, check, on_fail}) => ({action, params: params || {}, repeat, mods: mods || [], check: check || [], on_fail: on_fail || "restart"})),
@@ -654,7 +674,7 @@ async function loadRecipes() {
     $("rxLibrary").querySelectorAll("[data-open]").forEach(b => b.onclick = async () => {
       const d = rows.find(x => x.id === +b.dataset.open);
       $("rxName").value = d.name; $("rxBase").value = d.base; $("rxIlvl").value = d.item_level; $("rxInfl").value = d.influences.join(", ");
-      $("rxWants").value = d.wants.map(w => `${w.mod_type}:${w.max_tier}`).join(", ");
+      $("rxWants").value = wantsText(d.wants);
       $("rxUrl").value = d.source_url || ""; $("rxText").value = d.source_text || "";
       rxSteps = d.steps; await loadBenchOpts(); renderRx();
     });
@@ -691,7 +711,7 @@ function renderGuides() {
   $("gdOut").querySelectorAll("[data-gload]").forEach(b => b.onclick = async () => {
     const r = guideData.recipes[+b.dataset.gload];
     $("rxName").value = r.name; $("rxBase").value = r.base; $("rxIlvl").value = r.item_level; $("rxInfl").value = r.influences.join(", ");
-    $("rxWants").value = r.wants.map(w => `${w.mod_type}:${w.max_tier}`).join(", ");
+    $("rxWants").value = wantsText(r.wants);
     $("rxUrl").value = r.url; $("rxText").value = "";
     rxSteps = r.steps.map(s => ({...s, matched: "from the guide"}));
     await loadBenchOpts(); renderRx();
@@ -833,7 +853,7 @@ function shareText(r, i) {
   ];
   const others = r.routes.filter((_, k) => k !== i);
   if (others.length) lines.push("", "**Other methods I compared:**", ...others.map(x => `- ${x.name}: ${costOf(x)}`));
-  lines.push("", `*Monte Carlo estimate from the game's mod weights (RePoE data ${r.game_version}), prices from poe.ninja${r.prices_as_of ? " (" + String(r.prices_as_of).slice(0, 10) + ")" : ""}. Harvest, beasts and metamod tricks were not considered. Is there a cheaper or safer route?*`);
+  lines.push("", `*Monte Carlo estimate from the game's mod weights (RePoE data ${r.game_version}), prices from poe.ninja${r.prices_as_of ? " (" + String(r.prices_as_of).slice(0, 10) + ")" : ""}. Beasts, Eldritch and veiled crafts are not compared. Is there a cheaper or safer route?*`);
   return lines.join("\n");
 }
 $("planGo").onclick = async () => {
@@ -872,7 +892,7 @@ $("planGo").onclick = async () => {
           <div class="row" style="margin-top:6px"><button data-copy="${i}" title="Copies this route as text you can paste into Reddit or Discord to ask if it is optimal">Copy for Reddit</button></div>
         </div>`;
       }).join("") +
-      '<p class="muted">Only standard methods are compared (Chaos, Essences, Fossils (experimental), Alteration/Regal/Exalt, bench). Harvest, beasts and metamod tricks are not included yet, so a cheaper route may exist. Costs are expected values: you can be luckier or unluckier.</p>';
+      '<p class="muted">Standard methods, Harvest reforges, bench locks and fracturing are compared; beasts, Eldritch and veiled crafts are not, so a cheaper route may exist. Costs are expected values: you can be luckier or unluckier.</p>';
     $("planOut").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
       const text = shareText(r, +b.dataset.copy);
       try { await navigator.clipboard.writeText(text); b.textContent = "Copied ✓"; }
@@ -894,7 +914,8 @@ $("planGo").onclick = async () => {
 };
 
 $("simGo").onclick = async () => {
-  const target = $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99}; });
+  const target = $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99, fractured: frac === "fractured"}; });
+const wantsText = (wants) => wants.map(w => `${w.mod_type}:${w.max_tier}${w.fractured ? ":fractured" : ""}`).join(", ");
   const params = {};
   if ($("simAction").value === "essence") params.essence_name = $("simEssence").value;
   if ($("simAction").value === "fossil") params.fossil_names = $("simFossils").value.split(",").map(s => s.trim()).filter(Boolean);
@@ -928,7 +949,24 @@ $("simGo").onclick = async () => {
 };
 
 const pillFor = (s) => ({implemented_verified: "ok", implemented_partially_verified: "part", experimental: "exp"}[s] || "no");
+let mechanics = null;
+function renderMechanics() {
+  if (!mechanics) return;
+  const q = $("mxSearch").value.trim().toLowerCase(), hit = (...f) => !q || f.join(" ").toLowerCase().includes(q);
+  const link = (n) => `<a href="${esc(mechanics.links[n])}" target="_blank" rel="noopener">${esc(n)}</a>`;
+  const proof = {game: ["ok", "game text"], several: ["ok", "several sources"], one: ["part", "one source"]};
+  const rules = mechanics.rules.filter(r => hit(r.topic, r.text)), tricks = mechanics.tricks.filter(t => hit(t.text));
+  const currency = mechanics.currency.filter(c => hit(c.name, c.text));
+  $("mxOut").innerHTML = `<table><tr><th>Topic</th><th>Rule</th><th>Proof</th><th>Simulator</th></tr>${rules.map(r => `<tr><td>${esc(r.topic)}</td>
+      <td>${esc(r.text)}</td><td><span class="pill ${proof[r.proof][0]}">${proof[r.proof][1]}</span> ${r.links.map(link).join(", ")}</td>
+      <td>${r.engine ? "yes" : r.engine === false ? "no" : "craft not built yet"}</td></tr>`).join("")}</table>
+    ${tricks.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">Tricks</h3><ul>${tricks.map(t => `<li>${esc(t.text)} <span class="muted">(${link(t.link)})</span></li>`).join("")}</ul>` : ""}
+    <details ${q ? "open" : ""}><summary><b>What each currency does, in the game's own words (${currency.length})</b></summary>
+      <table><tr><th>Currency</th><th>Game text</th><th>Simulator</th></tr>${currency.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.text)}</td><td>${c.modelled ? "yes" : "–"}</td></tr>`).join("")}</table></details>`;
+}
+$("mxSearch").oninput = renderMechanics;
 async function loadCoverage() {
+  api("/api/mechanics").then(m => { mechanics = m; renderMechanics(); }).catch(e => { $("mxOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; });
   const c = await api("/api/coverage");
   $("covGrid").innerHTML = Object.entries(c.by_status).map(([k, v]) => kv(k.replace(/_/g, " "), v)).join("") +
     (c.game_data ? Object.entries(c.game_data).map(([k, v]) => kv(k.replace(/_/g, " "), esc(v))).join("") : "");

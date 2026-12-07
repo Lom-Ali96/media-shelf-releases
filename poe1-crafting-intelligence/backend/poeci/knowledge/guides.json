@@ -1,5 +1,5 @@
 {
- "_source": "Guide index from Craft of Exile (craftofexile.com/json/data/poec_guides.json, read 2026-11-27): titles, authors and links only. Recipes and notes are our own paraphrase of the written guides, with links to the originals; videos are linked, not summarised.",
+ "_source": "Guide index from Craft of Exile (craftofexile.com/json/data/poec_guides.json, read 2026-11-27) and pohx.net (2026-12-07): titles, authors and links only. Recipes and notes are our own paraphrase of written guides (poe-vault, pohx.net, Maxroll, Exiled Bench; read 2026-11-27 and 2026-12-07), with links to the originals; videos are linked, not summarised.",
  "index": [
   {
    "title": "Mastering basic metacrafting with fractured bases",
@@ -796,6 +796,174 @@
     "metamods",
     "harvest"
    ]
+  },
+  {
+   "title": "Recombinator sceptre",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/recomb-sceptre",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Totem shield with Awakener's Orb",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/awakener-s-orb-totem-shield",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "30% reservation shield",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/30-reservation-shield",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Endgame boots",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-endgame-boots",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Endgame shield",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-endgame-shield",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Elevated Fire Trap helmet",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-elevated-ft-helmet",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Min-max Fire Trap helmet (recombinator)",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-minmax-recomb-ft-helmet",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Endgame RF helmet",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-endgame-rf-helmet",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Min-max RF helmet (recombinator)",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-minmax-recomb-rf-helmet",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Double-veiled mittens",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-double-veiled-mittens",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "Fractured +2 amulet",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-fractured-2-amulet",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
+  },
+  {
+   "title": "+2 amulet (recombinator)",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/advanced-recomb-2-amulet",
+   "type": "article",
+   "date": "2026-12-07",
+   "league": "covens",
+   "patch": "3.30",
+   "category": "rf",
+   "tags": [
+    "endgame",
+    "rf"
+   ]
   }
  ],
  "recipes": [
@@ -821,6 +989,12 @@
     }
    ],
    "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
     {
      "action": "fossil",
      "params": {
@@ -860,6 +1034,12 @@
    ],
    "steps": [
     {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
+    {
      "action": "fossil",
      "params": {
       "fossil_names": [
@@ -892,6 +1072,12 @@
     }
    ],
    "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
     {
      "action": "fossil",
      "params": {
@@ -930,6 +1116,12 @@
     }
    ],
    "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
     {
      "action": "fossil",
      "params": {
@@ -970,6 +1162,12 @@
    ],
    "steps": [
     {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
+    {
      "action": "fossil",
      "params": {
       "fossil_names": [
@@ -1008,6 +1206,12 @@
     }
    ],
    "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
     {
      "action": "fossil",
      "params": {
@@ -1051,6 +1255,12 @@
     }
    ],
    "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
     {
      "action": "fossil",
      "params": {
@@ -1111,12 +1321,37 @@
      ]
     },
     {
+     "action": "beast_suffix_for_prefix",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "suffixes full"
+     ],
+     "check": [
+      "BurningDamageSupported",
+      "open prefix"
+     ],
+     "on_fail": "restart"
+    },
+    {
+     "action": "remove_crafted",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "no crafted mod"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
      "action": "beast_metamod",
-     "params": {
-      "mod_id": "DexMasterItemGenerationCannotChangeSuffixesB"
-     },
+     "params": {},
      "repeat": "once",
-     "mods": []
+     "mods": [],
+     "check": [
+      "suffixes locked"
+     ],
+     "on_fail": "goto:3"
     },
     {
      "action": "harvest_reforge",
@@ -1128,15 +1363,15 @@
      "check": [
       "IncreasedLife"
      ],
-     "on_fail": "goto:2"
+     "on_fail": "goto:3"
     }
    ],
    "notes": [
     "Base: item level 82+ Elder pure-armour helmet.",
-    "Essence of Horror until any tier of Burning Damage (bench a prefix and exalt open suffixes so each Horror counts).",
-    "If life is low: Wild Bristle Matron for 'Suffixes Cannot Be Changed', then Harvest reforge life; repeat both until life (guide: about 3.3% brick chance per repeat, settle for 70+ life).",
-    "The guide first uses Farric Lynx Alpha to fill the suffixes; add that step if your item has an open suffix.",
-    "The guide says the new 3.30 meta-crafts may make the bench lock cheaper than the beast: compare both."
+    "Essence of Horror until any tier of Burning Damage.",
+    "Farric Lynx Alpha until the suffixes are full, with a prefix open: then a Wild Bristle Matron can only give a suffix lock (full, 1- or 2-mod).",
+    "No full lock: remove the crafted mod and use another Matron (pohx: about 3 on average). Then Harvest reforge life; repeat both until life.",
+    "The Matron's odds are assumed equal. The bench lock (4 Divine + 4 Blessed) is certain: compare both at today's beast price."
    ]
   },
   {
@@ -1168,6 +1403,12 @@
     }
    ],
    "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
     {
      "action": "fossil",
      "params": {
@@ -1225,6 +1466,1648 @@
     "Reforge life, fire or chaos; at least two wanted mods to be worth using.",
     "Other useful suffixes: fire or global DoT multiplier, chaos resistance. The author suggests buying jewels instead."
    ]
+  },
+  {
+   "name": "Hunter life belt (Pristine fossil)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/hunter-stygian-belt",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Stygian Vise",
+   "item_level": 84,
+   "influences": [
+    "hunter"
+   ],
+   "wants": [
+    {
+     "mod_type": "IncreasedLife",
+     "max_tier": 4,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "MaximumLifeIncreasePercent",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
+    {
+     "action": "fossil",
+     "params": {
+      "fossil_names": [
+       "Pristine Fossil"
+      ]
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "IncreasedLife",
+      "MaximumLifeIncreasePercent"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Put 4 Fertile Catalysts on the white belt first.",
+    "Then: suffix side with a prefix lock and a Veiled Orb (not modelled), finish with a bench resistance.",
+    "The guide's 1/46 was for the old, smaller life tiers."
+   ]
+  },
+  {
+   "name": "+2 arrows physical bow",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/omni-ts-bow",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Spine Bow",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "AdditionalArrows",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+     "max_tier": 4,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Contempt"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreasedPhysicalDamagePercentAndAccuracyRating"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: about 1/150 per essence.",
+    "Then: Annul to one open prefix and suffix, prefix lock, Veiled Orb, unveil % physical (not modelled), bench + Exalt the suffixes."
+   ]
+  },
+  {
+   "name": "Shock-avoid ES boots",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/poison-spark-boots",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Sorcerer Boots",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "ColdResistance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "FireResistance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Torment"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "FireResistance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Any second top resistance is fine (Harvest swaps the element), which is why the guide says 1/35 and this stricter target is rarer.",
+    "Then: suffix lock, Veiled Chaos, unveil movement speed (not modelled), bench life, Eldritch implicits."
+   ]
+  },
+  {
+   "name": "Physical DoT starter wand (Jagged fossil)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/corrupting-fever-wand",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Driftwood Wand",
+   "item_level": 4,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalIncreasePhysicalSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "PhysicalDamageOverTimeMultiplier",
+     "max_tier": 5,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
+    {
+     "action": "fossil",
+     "params": {
+      "fossil_names": [
+       "Jagged Fossil"
+      ]
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalIncreasePhysicalSpellSkillGemLevel",
+      "PhysicalDamageOverTimeMultiplier"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "The low item level is the trick: almost no other mods can roll. Buy the wand from Nessa in Act 1 on a level 2 character.",
+    "Guide odds: 1/17.",
+    "Finish: bench spell damage (needs an open prefix)."
+   ]
+  },
+  {
+   "name": "Physical DoT endgame wand",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/corrupting-fever-wand",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Imbued Wand",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalIncreasePhysicalSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "PhysicalDamageOverTimeMultiplier",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Woe"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "PhysicalDamageOverTimeMultiplier"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/133 (it also accepts the general damage over time multiplier).",
+    "Finish: free one prefix and two suffixes, bench 'Can have up to 3 Crafted Modifiers' plus two crafted mods."
+   ]
+  },
+  {
+   "name": "Physical two-hand axe, starter",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/boneshatter-juggernaut-axe",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Despot Axe",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalPhysicalDamagePercent",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+     "max_tier": 5,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Contempt"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreasedPhysicalDamagePercentAndAccuracyRating"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Finish: Annul down to three mods, bench 'Can have up to 3 Crafted Modifiers' plus double damage and attack speed."
+   ]
+  },
+  {
+   "name": "Physical two-hand axe, endgame",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/boneshatter-juggernaut-axe",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Despot Axe",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalIncreasedAttackSpeed",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Contempt"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreasedAttackSpeed"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: about 1/61.",
+    "Then: two open suffixes and one open prefix, prefix lock, Veiled Orb for % physical (not modelled)."
+   ]
+  },
+  {
+   "name": "Ignite boots (Envy)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/crafting-boots-for-ignite-builds",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Dragonscale Boots",
+   "item_level": 85,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "ChanceToSuppressSpells",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "IncreasedLife",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Envy"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "IncreasedLife"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide: about 10 essences for a tier 2 life roll of its patch.",
+    "Then: suffix lock, Veiled Orb, unveil (not modelled), Eldritch implicits."
+   ]
+  },
+  {
+   "name": "Fire DoT sceptre (Misery)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/crafting-a-detonate-dead-oscillating-sceptre",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Oscillating Sceptre",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalDamageOverTimeMultiplier",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Shrieking Essence of Misery"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalDamageOverTimeMultiplier"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Guide: about 72 essences when a tier 2 fire multiplier also counts; only the general one is simulated here.",
+    "Finish: Annul to one open suffix and two open prefixes, bench 'Can have up to 3 Crafted Modifiers' plus fire damage and fire as extra chaos."
+   ]
+  },
+  {
+   "name": "Boneshatter gloves (Greed)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/crafting-gloves-for-boneshatter-builds",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Dragonscale Gauntlets",
+   "item_level": 85,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "ChanceToSuppressSpells",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "FireResistance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Greed"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "FireResistance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Any top elemental resistance is fine (Harvest swaps it), so the real cost is about a third.",
+    "Then: suffix lock, Veiled Chaos, unveil (not modelled), Eldritch implicits with an Orb of Conflict."
+   ]
+  },
+  {
+   "name": "Toxic Rain starter bow (+1 gems)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/toxic-rain-pathfinder-leaguestart-bow",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Short Bow",
+   "item_level": 50,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalIncreasedAttackSpeed",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "LocalIncreaseSocketedGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Shrieking Essence of Dread"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreasedAttackSpeed"
+     ],
+     "check": []
+    },
+    {
+     "action": "annulment",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "open prefix",
+      "open suffix"
+     ],
+     "check": [
+      "LocalIncreasedAttackSpeed"
+     ],
+     "on_fail": "restart"
+    },
+    {
+     "action": "bench_craft",
+     "params": {
+      "mod_id": "IntMasterItemGenerationCannotRollAttackAffixes"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "exalted",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [
+      "LocalIncreaseSocketedGemLevel"
+     ],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Base: a 6-linked item level 50 Short Bow from the divination card The Porcupine. The low item level keeps bad mods out.",
+    "Trick: with 'Cannot roll Attack Modifiers' the Exalted Orb can hardly hit anything but +1 gems.",
+    "Guide: about 13 essences for the attack speed.",
+    "Finish: replace the crafted mod with chaos damage over time multiplier."
+   ]
+  },
+  {
+   "name": "Explosive Arrow starter bow (+1 gems)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/crafting-a-bow-for-explosive-arrow-ballista-elementalist",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Short Bow",
+   "item_level": 50,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalIncreasedAttackSpeed",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "LocalIncreaseSocketedGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Shrieking Essence of Dread"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreasedAttackSpeed"
+     ],
+     "check": []
+    },
+    {
+     "action": "annulment",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "open prefix",
+      "open suffix"
+     ],
+     "check": [
+      "LocalIncreasedAttackSpeed"
+     ],
+     "on_fail": "restart"
+    },
+    {
+     "action": "bench_craft",
+     "params": {
+      "mod_id": "IntMasterItemGenerationCannotRollAttackAffixes"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "exalted",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [
+      "LocalIncreaseSocketedGemLevel"
+     ],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Base: a 6-linked item level 50 Short Bow from the divination card The Porcupine. The low item level keeps bad mods out.",
+    "Trick: with 'Cannot roll Attack Modifiers' the Exalted Orb can hardly hit anything but +1 gems.",
+    "Guide: about 13 essences for the attack speed.",
+    "Finish: replace the crafted mod with fire damage over time multiplier."
+   ]
+  },
+  {
+   "name": "Explosive Arrow endgame bow (+2/+1 gems)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/crafting-a-bow-for-explosive-arrow-ballista-elementalist",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Thicket Bow",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalDamageOverTimeMultiplier",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalIncreaseSocketedBowGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "LocalIncreaseSocketedGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Wrath"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreaseSocketedBowGemLevel"
+     ],
+     "check": []
+    },
+    {
+     "action": "annulment",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "open prefix",
+      "open suffix"
+     ],
+     "check": [
+      "LocalIncreaseSocketedBowGemLevel"
+     ],
+     "on_fail": "restart"
+    },
+    {
+     "action": "bench_craft",
+     "params": {
+      "mod_id": "IntMasterItemGenerationCannotRollAttackAffixes"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "exalted",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [
+      "LocalIncreaseSocketedGemLevel"
+     ],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/51 for +2 bow gems.",
+    "Then: prefix lock, Veiled Orb for a suffix (not modelled), bench attack speed."
+   ]
+  },
+  {
+   "name": "Strength and life belt (Zeal)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/hexblast-mines-saboteur-belt",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Heavy Belt",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "Strength",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "IncreasedLife",
+     "max_tier": 4,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Zeal"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "IncreasedLife"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: about 1/15 with that patch's life tiers.",
+    "Finish: bench a resistance."
+   ]
+  },
+  {
+   "name": "Spell crit spirit shield (Greed)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/hexblast-mines-saboteur-shield",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Titanium Spirit Shield",
+   "item_level": 76,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "WeaponSpellDamage",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "SpellCriticalStrikeChance",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Greed"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "SpellCriticalStrikeChance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/31.",
+    "Finish: bench energy shield, Exalt open suffixes for a resistance."
+   ]
+  },
+  {
+   "name": "Crit spell wand, starter (Woe)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/hexblast-mines-saboteur-wand",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Prophecy Wand",
+   "item_level": 76,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalCriticalStrikeChance",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "SpellCriticalStrikeChance",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Shrieking Essence of Woe"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "SpellCriticalStrikeChance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/38.",
+    "Finish: bench mine throwing speed."
+   ]
+  },
+  {
+   "name": "+2 chaos spell wand (3 fossils)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/hexblast-mines-saboteur-wand",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Prophecy Wand",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalCriticalStrikeChance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "GlobalIncreaseSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "GlobalIncreaseChaosSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "fossil",
+     "params": {
+      "fossil_names": [
+       "Corroded Fossil",
+       "Metallic Fossil",
+       "Shuddering Fossil"
+      ]
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalIncreaseSpellSkillGemLevel",
+      "GlobalIncreaseChaosSpellSkillGemLevel"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/6 (3.24 weights).",
+    "Finish: multimod with spell damage and mine throwing speed."
+   ]
+  },
+  {
+   "name": "Elder RF helmet (Horror, then Exalt)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/righteous-fire-juggernaut-helmet",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Eternal Burgonet",
+   "item_level": 86,
+   "influences": [
+    "elder"
+   ],
+   "wants": [
+    {
+     "mod_type": "BurningDamageSupported",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "AreaDamageSupported",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Essence of Horror"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "BurningDamageSupported",
+      "open prefix"
+     ],
+     "check": []
+    },
+    {
+     "action": "exalted",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "AreaDamageSupported"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Essence of Horror also gives 'Socketed Gems deal 30% more Elemental Damage'.",
+    "Guide odds: 1/19 per Exalt. It saves a failed item with a suffix lock and an Orb of Scouring; here a full item counts as a failed try."
+   ]
+  },
+  {
+   "name": "Cold physical bow (Contempt)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/ice-shot-deadeye-bow",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Spine Bow",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalPhysicalDamagePercent",
+     "max_tier": 4,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalColdDamageTwoHand",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Contempt"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalColdDamageTwoHand"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/46.",
+    "Finish: multimod with attack speed and critical strike chance."
+   ]
+  },
+  {
+   "name": "Critical quiver with extra arrow (Torment)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/lightning-arrow-deadeye-quiver",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Broadhead Arrow Quiver",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "CriticalStrikeMultiplierWithBows",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "AdditionalArrows",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Torment"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "AdditionalArrows"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/147.",
+    "Then: bench 'Cannot roll Attack Modifiers', Exalt twice for life and bow damage, bench attack speed."
+   ]
+  },
+  {
+   "name": "Fire caster wand (Dread)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/fireball-deadeye-wand",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Imbued Wand",
+   "item_level": 73,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalIncreaseFireSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalCriticalStrikeChance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Dread"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalCriticalStrikeChance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: about 1/120.",
+    "Then: suffix lock and Harvest reforge speed, Veiled Chaos under a suffix lock (not modelled)."
+   ]
+  },
+  {
+   "name": "+1 spell dagger (4 fossils)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/explosive-trap-saboteur-weapon",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Platinum Kris",
+   "item_level": 73,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "CriticalStrikeMultiplier",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "GlobalIncreaseSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "fossil",
+     "params": {
+      "fossil_names": [
+       "Aetheric Fossil",
+       "Corroded Fossil",
+       "Shuddering Fossil",
+       "Metallic Fossil"
+      ]
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalIncreaseSpellSkillGemLevel"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/4 to 1/5 (3.24 weights).",
+    "Then: Annul the rest, multimod + 'Cannot roll Attack', Harvest add fire for a guaranteed +1 fire gems."
+   ]
+  },
+  {
+   "name": "Elemental attack ring (Scorn)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/omni-nimis-kinetic-blast-ring",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Amethyst Ring",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "IncreasedWeaponElementalDamagePercent",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "Dexterity",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Scorn"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "Dexterity"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Guide odds: 1/21 when any attribute counts.",
+    "Then: third attribute by Exalt or Farric Lynx Alpha, suffix lock, Veiled Orb (not modelled)."
+   ]
+  },
+  {
+   "name": "Ailment-avoid evasion boots (Loathing)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/elemental-avoidance-boots",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Slink Boots",
+   "item_level": 85,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "ChanceToSuppressSpells",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "ChaosResistance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Loathing"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "ChaosResistance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "The guide accepts any strong third suffix (attribute, resistance); one is simulated.",
+    "Then: suffix lock, Veiled Orb (not modelled), bench life, Eldritch implicits."
+   ]
+  },
+  {
+   "name": "Lightning caster sceptre (Torment)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/poison-spark-sceptre",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Oscillating Sceptre",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalIncreaseLightningSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Torment"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalIncreaseLightningSpellSkillGemLevel"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Guide odds: about 1/180 when +1 to all spells also counts.",
+    "Then: prefix lock and veiled mods (not modelled), multimod finish."
+   ]
+  },
+  {
+   "name": "Two-resistance ring (Rage)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/explosive-trap-saboteur-ring",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Sapphire Ring",
+   "item_level": 72,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "FireResistance",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "LightningResistance",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Rage"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "FireResistance",
+      "LightningResistance"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "The guide uses a ring with a synthesised curse-on-hit implicit (not modelled, does not change these odds).",
+    "Any two good resistances are fine."
+   ]
+  },
+  {
+   "name": "+2 arrows Spine Bow (Alteration)",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/two-additional-arrows-spine-bow",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "base": "Spine Bow",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "AdditionalArrows",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "transmutation",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "alteration",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "AdditionalArrows"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Guide odds: about 780 Alterations (Craft of Exile).",
+    "Orb of Transmutation first. Use an Orb of Augmentation whenever the item has only one mod: it is cheaper than this Alteration-only simulation.",
+    "Then Regal Orb and Exalts, or sell the magic item."
+   ]
+  },
+  {
+   "name": "+1 all skill gems amulet (Alteration)",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/plus-one-skill-gems-amulet",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "base": "Turquoise Amulet",
+   "item_level": 75,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "transmutation",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "alteration",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalSkillGemLevel"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Guide odds: about 2,220 Alterations at item level 75; higher item levels add competing mods.",
+    "Orb of Transmutation first. Use an Orb of Augmentation whenever the item has only one mod: it is cheaper than this Alteration-only simulation.",
+    "Then Regal Orb and Exalts, or sell the magic item."
+   ]
+  },
+  {
+   "name": "+1 all spell gems wand (Alteration)",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/plus-one-gem-levels-wand",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "base": "Imbued Wand",
+   "item_level": 59,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "GlobalIncreaseSpellSkillGemLevel",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "transmutation",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "alteration",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "GlobalIncreaseSpellSkillGemLevel"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "The prefix needs item level 55; a low item level keeps the pool small.",
+    "Orb of Transmutation first. Use an Orb of Augmentation whenever the item has only one mod: it is cheaper than this Alteration-only simulation.",
+    "Then Regal Orb and Exalts, or sell the magic item."
+   ]
+  },
+  {
+   "name": "Tailwind boots (Alteration)",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/roll-tailwind-boots-with-alteration-augmentation",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "base": "Two-Toned Boots",
+   "item_level": 86,
+   "influences": [
+    "hunter"
+   ],
+   "wants": [
+    {
+     "mod_type": "TailwindOnCriticalStrike",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "transmutation",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "alteration",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "TailwindOnCriticalStrike"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Tailwind needs item level 75; take 86 if the boots should also get 35% movement speed.",
+    "Orb of Transmutation first. Use an Orb of Augmentation whenever the item has only one mod: it is cheaper than this Alteration-only simulation.",
+    "Then Regal Orb and Exalts, or sell the magic item."
+   ]
+  },
+  {
+   "name": "Explode body armour (Alteration)",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/explode-chest-crafting-guide",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "base": "Astral Plate",
+   "item_level": 86,
+   "influences": [
+    "crusader"
+   ],
+   "wants": [
+    {
+     "mod_type": "EnemiesExplodeOnDeathPhysicalChance",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "transmutation",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "alteration",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "EnemiesExplodeOnDeathPhysicalChance"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "The top explode tier needs item level 85.",
+    "Orb of Transmutation first. Use an Orb of Augmentation whenever the item has only one mod: it is cheaper than this Alteration-only simulation.",
+    "Then Regal Orb and Exalts, or sell the magic item."
+   ]
+  },
+  {
+   "name": "Chaos resistance ring (Harvest)",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/harvest-crafting-explained",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "base": "Amethyst Ring",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "ChaosResistance",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "IncreasedLife",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "harvest_reforge",
+     "params": {
+      "tag": "chaos"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "ChaosResistance",
+      "IncreasedLife"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "The Harvest craft guarantees a chaos mod, not its tier.",
+    "Finish: bench an elemental resistance if a suffix is open."
+   ]
+  },
+  {
+   "name": "Elder fire trap helmet (Harvest fire)",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/elder-ft-helmet",
+   "status": "current",
+   "patch_note": "pohx.net, updated November-December 2026 (3.30)",
+   "base": "Archdemon Crown",
+   "item_level": 86,
+   "influences": [
+    "elder"
+   ],
+   "wants": [
+    {
+     "mod_type": "BurningDamageSupported",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "AreaDamageSupported",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "harvest_reforge",
+     "params": {
+      "tag": "fire"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "BurningDamageSupported",
+      "AreaDamageSupported"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Base: item level 82+ Elder Archdemon Crown or a pure armour helmet.",
+    "The guide stops at Burning Damage alone and tries an Exalted Orb for Concentrated Effect (Farric Lynx Alpha or Annulment makes room)."
+   ]
+  },
+  {
+   "name": "Elemental bow, starter (Hatred)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/lightning-arrow-builds-elemental-bow",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Spine Bow",
+   "item_level": 82,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalFireDamageTwoHand",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalLightningDamageTwoHand",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Hatred"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalLightningDamageTwoHand"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Any flat element can be the fractured one; use the cheapest essence (Anger, Hatred, Wrath) of another element.",
+    "Then: prefix lock, Veiled Orb for a suffix (not modelled), bench attack speed or crit."
+   ]
+  },
+  {
+   "name": "Elemental bow, endgame with +2 arrows (Hatred)",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/lightning-arrow-builds-elemental-bow",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "base": "Spine Bow",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "AdditionalArrows",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalLightningDamageTwoHand",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Hatred"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalLightningDamageTwoHand"
+     ],
+     "check": []
+    }
+   ],
+   "notes": [
+    "Start item: a base you buy with that mod already fractured (its price is not included).",
+    "Then: prefix lock and Harvest add fire until tier 3 or better (guide: about 7 tries), prefix lock and Veiled Orb for a suffix (not modelled)."
+   ]
   }
  ],
  "notes_only": [
@@ -1240,7 +3123,7 @@
     "Bench-craft life, area/damage, damage during flask.",
     "Lesser Eldritch Ember until Ignite spread (or fire DoT multi), then Lesser Eldritch Ichor until % damage per 100 strength."
    ],
-   "why_not_simulated": "starts from a fractured base you buy: paste that item in the Simulator or a Recipe to plan from it"
+   "why_not_simulated": "the guide leaves the exact mods open; to simulate yours, write the base's mod as ModType:tier:fractured in the recipe editor"
   },
   {
    "name": "RF boots (fractured base, essences, Eldritch)",
@@ -1319,6 +3202,132 @@
     "Two of three: exalt for the last one."
    ],
    "why_not_simulated": "cluster jewels are not modelled yet"
+  },
+  {
+   "name": "RF cogwork ring (fracture, essences, locks)",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/rf-cogwork-ring",
+   "status": "current",
+   "patch_note": "pohx.net, updated November-December 2026 (3.30)",
+   "summary": [
+    "Essence of Delirium and Annulments until +18% damage over time multiplier and three other mods, then Fracturing Orb.",
+    "Deafening Essence of Anger until a tier 2 or better elemental resistance; swap it to fire with Harvest.",
+    "Annul what is not needed, then suffix lock and Harvest reforge chaos.",
+    "Suffix lock again and Harvest reforge life (prefixes fill up about 10% of the time), then finish on the bench."
+   ],
+   "why_not_simulated": "cogwork rings are a special base with their own rules"
+  },
+  {
+   "name": "Totem shield (Shaper, Pristine or Harvest life)",
+   "author": "pohx",
+   "url": "https://www.pohx.net/crafts/totem-shield",
+   "status": "current",
+   "patch_note": "pohx.net, updated November-December 2026 (3.30)",
+   "summary": [
+    "Shaper pure armour shield, item level 84+.",
+    "Pristine Fossil or Harvest reforge life until life recovery on block.",
+    "Farric Lynx Alpha until the suffixes are full.",
+    "Lock the suffixes (bench, or about 3 Wild Bristle Matrons).",
+    "Harvest: reforge with an influence modifier (5,000 Primal + 1 Sacred lifeforce).",
+    "Bench-craft the last mod."
+   ],
+   "why_not_simulated": "the Harvest influence reforge is not modelled"
+  },
+  {
+   "name": "Tailwind + Onslaught + Elusive boots",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/double-elevated-tailwind-onslaught-elusive-boots",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "summary": [
+    "Hunter boots item level 86+: Alteration for Tailwind with an empty prefix. Redeemer donor boots item level 80+: Alteration for top Onslaught.",
+    "On each: suffix lock, Craicic Croaker imprint, Regal, Harvest reforge for a second influence mod, Orb of Dominance (50/50). Wrong one: restore the imprint.",
+    "Awakener's Orb: Redeemer boots first, Hunter boots second.",
+    "Suffix lock, Harvest reforge critical for Elusive, Veiled Exalted Orb for movement speed, bench life."
+   ],
+   "why_not_simulated": "needs imprint, Orb of Dominance, Awakener's Orb and veiled mods"
+  },
+  {
+   "name": "Necrotic Armour with three defence prefixes",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/necrotic-armour-recombinator-eldritch-crafting",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "summary": [
+    "Alteration-roll magic donors (item level 86+) for each of the three evasion/energy shield prefixes.",
+    "Recombine A+B, A+C, then both results for all three.",
+    "Eldritch Ichor so the Eater is dominant, Eldritch Chaos for spell suppression on the suffix side.",
+    "Eldritch Annulment for a bad suffix; bench-block an unwanted mod group before an Eldritch Exalted Orb."
+   ],
+   "why_not_simulated": "needs recombinators and Eldritch Chaos"
+  },
+  {
+   "name": "Physical axe with three prefixes",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/physical-axe-recombinator-crafting",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "summary": [
+    "Two bases of the same type (Despot or Vaal Axe), item level 83+, no influence or fracture.",
+    "Alteration-roll donors with a top flat, % or hybrid physical prefix each.",
+    "Recombine flat+%, flat+hybrid, then both results.",
+    "Bench attack speed, or prefix lock and Harvest reforge speed."
+   ],
+   "why_not_simulated": "needs recombinators"
+  },
+  {
+   "name": "Large bow cluster: Feed the Fury, Fuel the Fight, Martial Prowess",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/large-attack-cluster-three-notables",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "summary": [
+    "8-passive Large Cluster Jewel with a bow enchant, item level 50-67.",
+    "Alteration and Augmentation until Feed the Fury and Martial Prowess.",
+    "Regal, then one Exalted Orb for Fuel the Fight. Missed: Scour, Transmute, repeat."
+   ],
+   "why_not_simulated": "cluster jewels are not modelled"
+  },
+  {
+   "name": "Medium chaos DoT cluster: Wicked Pall, Flow of Life",
+   "author": "Exiled Bench",
+   "url": "https://www.exiledbench.com/blog/medium-cluster-jewel-alt-regal-crafting",
+   "status": "current",
+   "patch_note": "Exiled Bench, updated November 2026 (3.30)",
+   "summary": [
+    "Medium Cluster Jewel with the chaos damage over time enchant, 4-5 passives, item level 68-83.",
+    "Alteration and Augmentation until Wicked Pall, then Regal.",
+    "Up to two Exalted Orbs for Flow of Life. Missed: Scour, Transmute, repeat."
+   ],
+   "why_not_simulated": "cluster jewels are not modelled"
+  },
+  {
+   "name": "Double-influence Boom Mace",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/shockwave-strength-stack-slayer-boom-mace",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "summary": [
+    "Alteration for the Shaper crit support mod (1/111) and, on a second mace, the Elder area per strength mod (1/115).",
+    "Regal, keep only one influence mod on each, then Awakener's Orb.",
+    "Suffix lock and Harvest reforge speed until 17% attack speed (about 50%).",
+    "Suffix lock, Veiled Orb, unveil chaos penetration, Exalt the last prefix."
+   ],
+   "why_not_simulated": "needs Awakener's Orb and veiled mods"
+  },
+  {
+   "name": "+2 physical DoT amulet",
+   "author": "spicysushi (Maxroll)",
+   "url": "https://maxroll.gg/poe/crafting/corrupting-fever-amulet",
+   "status": "older",
+   "patch_note": "Maxroll, updated March 2024 (3.24): check that the mods still exist in your patch; tiers were matched to today's game data by value",
+   "summary": [
+    "Item level 84+ amulet: Alteration until +1 to all skill gems, Annul the suffix, prefix lock, imprint, Regal.",
+    "Veiled Orb for a prefix, unveil life.",
+    "Multimod + prefix lock + 'Cannot roll Attack Modifiers', then Harvest add physical: guaranteed +1 physical gems.",
+    "Hunter's Exalted Orb for the physical multiplier suffix, bench and Exalt the rest."
+   ],
+   "why_not_simulated": "needs imprint and veiled mods"
   }
  ]
 }

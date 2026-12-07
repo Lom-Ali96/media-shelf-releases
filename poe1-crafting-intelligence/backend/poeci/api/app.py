@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,11 +13,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from ..engine.actions import ACTIONS, InvalidAction
-from ..engine.item import ItemState, ItemView, UnsupportedMechanic, tier_index
+from ..engine.actions import ACTIONS, INFLUENCES, InvalidAction, apply
+from ..engine.advisor import check_item
+from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
-from ..engine.planner import BenchCraft, Want, plan_routes, simulate_recipe, worst_accepted_mods
-from ..engine.recipe import cost_of, recipe_from_json
+from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
+from ..engine.recipe import STATES, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
 from ..knowledge import importer
 from ..knowledge.coverage import coverage_report
@@ -29,6 +32,7 @@ from ..updates import versions
 WEB = Path(__file__).parents[1] / "web" / "index.html"
 IDEAS = Path(__file__).parents[1] / "knowledge" / "craft_ideas.json"
 GUIDES = Path(__file__).parents[1] / "knowledge" / "guides.json"
+INTERACTIONS = Path(__file__).parents[1] / "knowledge" / "interactions.json"
 
 
 class SettingsIn(BaseModel):
@@ -61,6 +65,7 @@ class WantIn(BaseModel):
     mod_type: str
     max_tier: int = 99
     bench: bool = False
+    fractured: bool = False  # recipes only: the base already has this mod, fractured
 
 class PlanIn(BaseModel):
     base: str
@@ -99,6 +104,15 @@ class RecipeIn(BaseModel):
     compare: bool = True
     budget_s: float = Field(2.0, ge=0.2, le=3.0)
 
+class OverlayIn(BaseModel):
+    name: str = Field("My craft", max_length=200)
+    base: str
+    item_level: int = Field(84, ge=1, le=100)
+    influences: list[str] = Field(default_factory=list)
+    wants: list[WantIn] = Field(min_length=1)
+    steps: list[RecipeStepIn] = Field(default_factory=list, max_length=40)
+    requested_at: str = ""  # set by the server, so that the same goal clicked again still opens the window
+
 class CollectIn(BaseModel):
     text: str = Field(max_length=20_000)
     price_chaos: float | None = Field(None, gt=0)
@@ -122,9 +136,10 @@ class OverrideIn(BaseModel):
 class State:
     gd: GameData | None = None
     conn = None
+    overlay: subprocess.Popen | None = None
 
 
-def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
+def create_app(game_data: GameData | None = None, conn=None, overlay: bool = False) -> FastAPI:
     app = FastAPI(title="PoE1 Crafting Intelligence", version=versions.ENGINE_VERSION)
     st = State()
     st.conn = conn or db.connect()
@@ -138,6 +153,16 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
         if st.gd is None:
             raise HTTPException(503, "No game data imported. Run: python -m poeci.knowledge.importer")
         return st.gd
+
+    def open_overlay(*args: str) -> bool:
+        if sys.platform != "win32":
+            return False
+        if st.overlay is None or st.overlay.poll() is not None:
+            st.overlay = subprocess.Popen([sys.executable, "-m", "poeci.overlay", *args], creationflags=subprocess.CREATE_NO_WINDOW)
+        return True
+
+    if overlay:
+        open_overlay()
 
     def league() -> str:
         return db.get_setting(st.conn, "league", "") or ""
@@ -170,6 +195,17 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
     @app.get("/api/coverage")
     def coverage():
         return coverage_report(st.gd)
+
+    @app.get("/api/mechanics")
+    def mechanics():
+        """How mechanics affect each other (researched) and what each currency does (the game's own text)."""
+        g = gd()
+        modelled = {a.currency for a in ACTIONS.values()} | {f"{i.title()}'s Exalted Orb" for i in INFLUENCES} | set(g.fossils_by_name)
+        texts = sorted({(b.name, b.description) for b in g.bases.values()
+                        if b.item_class in ("StackableCurrency", "DelveSocketableCurrency") and b.release_state == "released"
+                        and b.description and " Essence of " not in b.name})
+        return {**json.loads(INTERACTIONS.read_text(encoding="utf-8")),
+                "currency": [{"name": n, "text": t, "modelled": n in modelled or "Eldritch Ember" in n or "Eldritch Ichor" in n} for n, t in texts]}
 
     # ------------------------------------------------------------ knowledge
     @app.get("/api/bases")
@@ -233,6 +269,56 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
             resp["bench_options"] = _bench_options(g, state, st.conn, league())
         return resp
 
+    # ------------------------------------------------------------ overlay (poeci/overlay.py)
+    def overlay_goal() -> dict | None:
+        saved = db.get_setting(st.conn, "overlay_goal")
+        return json.loads(saved) if saved else None
+
+    def overlay_parts(goal: dict):
+        wants = [Want(w["mod_type"], w["max_tier"], w["bench"]) for w in goal["wants"]]
+        reqs = [ModRequirement(w.mod_type, w.max_tier) for w in wants]
+        return wants, recipe_from_json(goal["name"], goal["steps"], reqs) if goal["steps"] else None
+
+    @app.get("/api/overlay")
+    def overlay_show():
+        goal = overlay_goal()
+        if goal is None:
+            return {"wants": [], "mods": [], "first_step": ""}
+        g, b = gd(), _base(goal["base"])
+        wants, recipe = overlay_parts(goal)
+        texts = worst_accepted_mods(g, ItemState(b.id, goal["item_level"], influences=frozenset(i.lower() for i in goal["influences"])), wants)
+        return {**goal, "mods": [{"state": "bench" if w.bench else "wanted",
+                                  "text": (texts[w.mod_type].text if w.mod_type in texts else w.mod_type) + ("" if w.bench else " or better")} for w in wants],
+                "first_step": f"Step 1: {describe_step(g, recipe.steps[0])}" if recipe else ""}
+
+    @app.post("/api/overlay")
+    def overlay_set(body: OverlayIn):
+        """Set the craft the overlay checks copied items against, and open the window."""
+        _base(body.base)
+        try:
+            overlay_parts(body.model_dump())
+        except InvalidAction as e:
+            raise HTTPException(422, str(e))
+        body.requested_at = datetime.now(timezone.utc).isoformat()
+        db.set_setting(st.conn, "overlay_goal", body.model_dump_json())
+        return {"opened": open_overlay("--show")}
+
+    @app.post("/api/overlay/check")
+    def overlay_check(body: ParseIn):
+        g = gd()
+        goal = overlay_goal()
+        if goal is None:
+            raise HTTPException(422, "No goal set. In the app, open Route Planner or Recipes and click 'Show in overlay'.")
+        parsed = ItemParser(g).parse(body.text)
+        if parsed.base_id not in g.bases or not g.bases[parsed.base_id].craftable or parsed.rarity == "Unique":
+            raise HTTPException(422, "This item cannot be crafted with currency (or its base is unknown).")
+        state = parsed.to_item_state()
+        if state is None:
+            raise HTTPException(422, "Not every mod could be identified. Copy with Ctrl+Alt+C (not Ctrl+C).")
+        wants, recipe = overlay_parts(goal)
+        warning = "" if g.bases[state.base_id].name == goal["base"] else f"Your goal is set for {goal['base']}."
+        return {"name": goal["name"], "warning": warning, **check_item(g, state, wants, recipe)}
+
     @app.post("/api/items/trade_link")
     def item_trade_link(body: ParseIn):
         """Search link for items like this one: same base, its rolled mods at their tier or better."""
@@ -292,7 +378,7 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
         try:
             res = simulate_repeat_until(g, start, body.action, target, runs=body.runs, max_attempts=body.max_attempts,
                                         seed=body.seed, params=body.params)
-        except (InvalidAction, UnsupportedMechanic) as e:
+        except InvalidAction as e:
             raise HTTPException(422, str(e))
         out = asdict(res)
         info = ACTIONS[body.action]
@@ -327,7 +413,7 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
         infl = frozenset(i.lower() for i in body.influences)
         try:
             routes = plan_routes(g, b.id, body.item_level, wants, influences=infl, seed=body.seed, budget_s=body.budget_s)
-        except (InvalidAction, UnsupportedMechanic) as e:
+        except InvalidAction as e:
             raise HTTPException(422, str(e))
         lg = league()
         out = _price_routes(st.conn, lg, routes)
@@ -377,8 +463,7 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
         out = []
         for o in g.bench_options:
             mid = (o.get("actions") or {}).get("add_explicit_mod")
-            # partial locks ('1/2 ... cannot be changed') are not modelled yet, so they are not offered
-            if mid in g.mods and b.item_class in o.get("item_classes", []) and not g.mods[mid].type.endswith("Count"):
+            if mid in g.mods and b.item_class in o.get("item_classes", []):
                 m = g.mods[mid]
                 out.append({"mod_id": mid, "text": m.text, "affix": m.generation_type,
                             "cost": cost_of(g, "bench_craft", {"mod_id": mid}, ItemState(b.id, 1))})
@@ -392,18 +477,21 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
         reqs = [ModRequirement(w.mod_type, w.max_tier) for w in body.wants]
         try:
             recipe = recipe_from_json(body.name, [s.model_dump() for s in body.steps], reqs)
-            route = simulate_recipe(g, ItemState(b.id, body.item_level, influences=infl), recipe, budget_s=body.budget_s)
-        except (InvalidAction, UnsupportedMechanic) as e:
+            start = start_item(g, b.id, body.item_level, infl, [r for r, w in zip(reqs, body.wants) if w.fractured])
+            route = simulate_recipe(g, start, recipe, budget_s=body.budget_s)
+        except InvalidAction as e:
             raise HTTPException(422, str(e))
         out = {"recipe": _price_routes(st.conn, league(), [route])[0], "app_best": None, "app_routes": 0}
-        if body.compare:
+        if body.compare and start.explicits:
+            out["compare_error"] = "The app's own routes start from an empty base, so they are not compared with a fractured start item."
+        elif body.compare:
             try:
                 routes = plan_routes(g, b.id, body.item_level, [Want(w.mod_type, w.max_tier, w.bench) for w in body.wants],
                                      influences=infl, budget_s=body.budget_s)
                 priced = _price_routes(st.conn, league(), routes)
                 priced.sort(key=lambda d: (d["expected_chaos"] is None, d["expected_chaos"] or d["at_least_chaos"] or float("inf")))
                 out.update(app_best=priced[0] if priced else None, app_routes=len(priced))
-            except (InvalidAction, UnsupportedMechanic) as e:
+            except InvalidAction as e:
                 out["compare_error"] = str(e)
         divine = poeninja.price_of(st.conn, league(), "Divine Orb") if league() else None
         out["divine_chaos"] = divine["chaos_value"] if divine else None
@@ -555,6 +643,10 @@ def create_app(game_data: GameData | None = None, conn=None) -> FastAPI:
         st.conn.commit()
         return {"deleted": key}
 
+    @app.get("/api/recipe_states")
+    def recipe_states():
+        return list(STATES)
+
     @app.get("/api/actions")
     def actions():
         return [{"id": a.id, "name": a.name, "currency": a.currency, "status": a.status, "assumptions": a.assumptions}
@@ -646,7 +738,7 @@ def _bench_options(g: GameData, item: ItemState, conn, lg: str) -> list[dict]:
             continue
         try:
             ACTIONS["bench_craft"].fn(g, item, random.Random(0), mod_id=mid)
-        except (InvalidAction, UnsupportedMechanic):
+        except InvalidAction:
             continue
         seen.add(g.mods[mid].text)
         cost = {(g.bases[k].name if k in g.bases else k): v for k, v in (o.get("cost") or {}).items()}
@@ -664,8 +756,8 @@ NOT_MODELLED = [
     ("Orb of Dominance / elevated mods", "not built yet"),
     ("Veiled Chaos/Exalted Orb, unveiling", "veiled mod pools and unveil choices not built yet"),
     ("Recombinators", "community odds disagree (docs/RESOURCES.md)"),
-    ("Partial locks ('1/2 ... cannot be changed')", "which mod is protected is not documented"),
     ("Beastcrafts: imprint (Craicic Croaker), influence beasts", "outcome rules not built yet"),
+    ("Foulborn orbs, Ducats, Memory Strands, Hinekora's Lock, tainted currency, Reflecting Mist", "outcome odds not published; their game texts are in the Coverage tab"),
     ("Gwennen coin-flip crafting (3.30 league)", "option list not published"),
 ]
 
@@ -682,12 +774,10 @@ def _valid_actions(g: GameData, item: ItemState) -> list[dict]:
         "harvest_add_remove": [{"tag": t} for t in ("life", "fire", "cold", "lightning", "attack", "caster", "speed", "critical", "defences", "chaos", "physical")],
         "harvest_swap": [{"kind": k, "from_element": a, "to_element": b} for k in ("resistance", "damage")
                          for a in ("fire", "cold", "lightning") for b in ("fire", "cold", "lightning") if a != b],
-        "influence_exalt": [{"influence": i} for i in ("shaper", "elder", "crusader", "hunter", "redeemer", "warlord")],
+        "influence_exalt": [{"influence": i} for i in INFLUENCES],
         "eldritch_currency": [{"side": s, "tier": t} for s in ("exarch", "eater") for t in (1, 4)],
         "bench_craft": [{"mod_id": (o.get("actions") or {}).get("add_explicit_mod")} for o in g.bench_options
                         if (o.get("actions") or {}).get("add_explicit_mod") in g.mods],
-        "beast_metamod": [{"mod_id": m.id} for m in g.mods.values()
-                          if m.domain == "crafted" and m.type.startswith("ItemGeneration") and not m.type.endswith("Count")],
     }
     out = []
     for a in ACTIONS.values():
@@ -695,11 +785,11 @@ def _valid_actions(g: GameData, item: ItemState) -> list[dict]:
         reason = None
         for params in options:
             try:
-                a.fn(g, item, random.Random(0), **params)
+                apply(g, item, a.id, random.Random(0), **params)
                 out.append({"id": a.id, "name": a.name, "valid": True, "state": "choice" if a.id in sample_params else "now",
                             "experimental": a.status == "experimental"})
                 break
-            except (InvalidAction, UnsupportedMechanic, KeyError) as e:
+            except (InvalidAction, KeyError) as e:
                 reason = reason or str(e)
         else:
             out.append({"id": a.id, "name": a.name, "valid": False, "state": "no", "reason": reason,

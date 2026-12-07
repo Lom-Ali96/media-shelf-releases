@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable
 
 from ..knowledge.gamedata import GameData, Mod
-from .item import JEWEL_DOMAINS, ItemState, ItemView, ModInstance, _tier_family, spawn_weight, tier_index
+from .item import JEWEL_DOMAINS, ItemState, ItemView, ModInstance, _tier_family, is_metamod, spawn_weight, tier_index
 from .modpool import WeightFn, eligible_pool
 
 _ASSUMPTIONS = json.loads((Path(__file__).parents[1] / "knowledge" / "assumptions.json").read_text())
@@ -80,7 +80,6 @@ def _require(cond: bool, reason: str):
 def _common_checks(view: ItemView):
     _require(view.base.craftable, f"{view.base.name} cannot be crafted with currency")
     _require(not view.item.corrupted, "item is corrupted")
-    view.check_supported()
 
 
 # ---------------------------------------------------------------- actions
@@ -118,14 +117,15 @@ def regal(gd, item, rng, **_):
     return out or item.with_(rarity="rare")
 
 
-def _reforge_rare(gd, item, rng, forced: tuple[ModInstance, ...] = (), weight_fn=None, count: int | None = None,
-                  keep_locked: bool = True):
-    """Reroll a rare. Fractured mods always stay; mods protected by a prefix/suffix lock stay only
-    when `keep_locked` (Chaos, Harvest). Essences and fossils ignore the locks (Maxroll crafting
-    resources, read 2026-11-26), so they pass keep_locked=False."""
+def _no_metamods(view: ItemView, what: str):
+    # Craft of Exile's metamod table and Maxroll's essence guide agree: the game refuses the item.
+    _require(not view.metamods(), f"{what} cannot be used on an item with a meta-modifier ({'; '.join(view.metamods())})")
+
+
+def _reforge_rare(gd, item, rng, forced: tuple[ModInstance, ...] = (), weight_fn=None, count: int | None = None):
+    """Reroll a rare; fractured and locked mods stay."""
     v = ItemView(gd, item)
-    kept = tuple(mi for mi in item.explicits if (v.is_protected(mi) if keep_locked else mi.fractured)) + forced
-    base_item = item.with_(rarity="rare", explicits=kept)
+    base_item = item.with_(rarity="rare", explicits=tuple(mi for mi in item.explicits if v.is_protected(mi)) + forced)
     return fill_to(gd, base_item, count or _count_from(rng, _rare_count_name(v)), rng, weight_fn)
 
 
@@ -177,7 +177,7 @@ def divine(gd, item, rng, **_):
     _common_checks(v)
     _require(bool(item.explicits), "no explicit modifiers")
     new = tuple(
-        mi if mi.fractured else ModInstance(mi.mod_id, roll_values(gd.mods[mi.mod_id], rng), mi.fractured, mi.crafted)
+        mi if v.is_protected(mi) else ModInstance(mi.mod_id, roll_values(gd.mods[mi.mod_id], rng), mi.fractured, mi.crafted)
         for mi in item.explicits
     )
     return item.with_(explicits=new)
@@ -186,18 +186,19 @@ def divine(gd, item, rng, **_):
 def essence(gd, item, rng, *, essence_name: str, **_):
     v = ItemView(gd, item)
     _common_checks(v)
+    _no_metamods(v, "Essences")
     _require(essence_name in gd.essences_by_name, f"unknown essence {essence_name!r}")
     _, ess = gd.essences_by_name[essence_name]
     mod_id = (ess.get("mods") or {}).get(v.base.item_class)
     _require(mod_id is not None, f"{essence_name} has no modifier for {v.base.item_class}")
     restriction = ess.get("item_level_restriction")
     _require(restriction is None or item.item_level <= restriction, f"{essence_name} only works on items up to item level {restriction}")
-    # Shrieking (level 6), Deafening (7) and corruption-only essences can reforge rares.
-    can_reforge = ess.get("level", 0) >= 6 or ess.get("type", {}).get("is_corruption_only")
+    # Level 5+ (Screaming, Shrieking, Deafening) and corruption-only: the game text says "or reforges a rare item".
+    can_reforge = ess.get("level", 0) >= 5 or ess.get("type", {}).get("is_corruption_only")
     _require(item.rarity == "normal" or (item.rarity == "rare" and can_reforge),
-             "this essence needs a normal item (Shrieking/Deafening also work on rares)")
+             "this essence needs a normal item (Screaming and better also work on rares)")
     forced = (_instance(gd.mods[mod_id], rng),)
-    return _reforge_rare(gd, item.with_(explicits=()) if item.rarity == "normal" else item, rng, forced, keep_locked=False)
+    return _reforge_rare(gd, item.with_(explicits=()) if item.rarity == "normal" else item, rng, forced)
 
 
 def fossil_weight_fn(gd: GameData, fossil_names: list[str]) -> WeightFn:
@@ -220,9 +221,10 @@ def fossil_weight_fn(gd: GameData, fossil_names: list[str]) -> WeightFn:
 def fossil(gd, item, rng, *, fossil_names: list[str], **_):
     v = ItemView(gd, item)
     _common_checks(v)
+    _no_metamods(v, "Fossils")
     _require(1 <= len(fossil_names) <= 4, "a resonator holds 1 to 4 fossils")
     _require(item.rarity in ("normal", "rare"), "fossils need a normal or rare item")
-    return _reforge_rare(gd, item, rng, weight_fn=fossil_weight_fn(gd, fossil_names), keep_locked=False)
+    return _reforge_rare(gd, item, rng, weight_fn=fossil_weight_fn(gd, fossil_names))
 
 
 def bench_craft(gd, item, rng, *, mod_id: str, **_):
@@ -317,7 +319,7 @@ def harvest_swap(gd, item, rng, *, kind: str, from_element: str, to_element: str
     marker = "Resist" if kind == "resistance" else "Damage"
     tags = v.tags()
     for i, (mi, m) in enumerate(v.mods()):
-        if mi.crafted or src not in m.type or marker not in m.type or any(e in m.type for e in _ELEMENTS if e != src):
+        if mi.crafted or v.is_protected(mi) or src not in m.type or marker not in m.type or any(e in m.type for e in _ELEMENTS if e != src):
             continue  # hybrids (two elements) are not swappable
         target_type = m.type.replace(src, dst, 1)
         twin = next((x for x in gd.affix_mods_by_domain.get(v.base.domain, [])
@@ -356,7 +358,13 @@ def _beast_swap(gd, item, rng, remove: str, add: str):
     v = ItemView(gd, item)
     _common_checks(v)
     _require(item.rarity == "rare", "this beastcraft only works on rare items")
-    out = _add_tagged(gd, _remove_random(item, v, rng, remove), rng, None, gen_types=(add,))
+    # When a lock protects everything on the side it would remove from, the craft only adds
+    # (Craft of Exile's metamod table).
+    locked = v.partial_lock(remove) or (v.prefixes_locked if remove == "prefix" else v.suffixes_locked)
+    on_side = [mi for mi, m in v.mods() if m.generation_type == remove]
+    if not (locked and all(v.is_protected(mi) for mi in on_side)):
+        item = _remove_random(item, v, rng, remove)
+    out = _add_tagged(gd, item, rng, None, gen_types=(add,))
     _require(out is not None, f"no {add} can be added")
     return out
 
@@ -371,13 +379,26 @@ def beast_prefix_for_suffix(gd, item, rng, **_):
     return _beast_swap(gd, item, rng, "suffix", "prefix")
 
 
-def beast_metamod(gd, item, rng, *, mod_id: str, **_):
-    """Wild Bristle Matron: add a crafted meta-modifier of your choice to a non-unique item.
-    pohx's 3.30 RF helmet guide (pohx.net/crafts/elder-rf-helmet, Nov 2026) uses it to add
-    'Suffixes Cannot Be Changed'; it is placed like the bench craft (slot, crafted-mod limit)."""
-    _require(mod_id in gd.mods and gd.mods[mod_id].type.startswith("ItemGeneration")
-             and not gd.mods[mod_id].type.endswith("Count"), "choose a meta-modifier (lock, multimod, cannot roll ...)")
-    return bench_craft(gd, item, rng, mod_id=mod_id)
+def beast_metamod(gd, item, rng, **_):
+    """Wild Bristle Matron: add a RANDOM crafted meta-modifier that fits the item (free slot,
+    group, crafted-mod limit). pohx (advanced RF helmet, 2026): fill the suffixes and leave a
+    prefix open to force a suffix lock. Equal odds are an assumption (assumptions.json)."""
+    fits = []
+    for mod_id in _metamod_ids(gd):
+        try:
+            fits.append(bench_craft(gd, item, rng, mod_id=mod_id))
+        except InvalidAction:
+            pass
+    _require(bool(fits), "no meta-modifier fits (free a prefix or suffix and remove crafted modifiers)")
+    return rng.choice(fits)
+
+
+def _metamod_ids(gd: GameData) -> list[str]:
+    cache = gd.__dict__.setdefault("_metamod_ids", None)
+    if cache is None:
+        ids = {(o.get("actions") or {}).get("add_explicit_mod") for o in gd.bench_options}
+        cache = gd.__dict__["_metamod_ids"] = sorted(i for i in ids if i in gd.mods and is_metamod(gd.mods[i]))
+    return cache
 
 
 # ------------------------------------------------------------ influence (EXPERIMENTAL)
@@ -405,8 +426,8 @@ def influence_exalt(gd, item, rng, *, influence: str, **_):
 # Rules from Maxroll (crafting resources + Eldritch guide, read 2026-11-26): six implicit
 # tiers; Embers give a Searing Exarch implicit, Ichors an Eater of Worlds implicit; the side
 # with the higher tier is dominant and decides whether Eldritch Exalted/Annulment act on
-# prefixes (Exarch) or suffixes (Eater); not on Shaper/Elder/conqueror items. That a currency
-# rolls exactly its own tier is an assumption (assumptions.json: eldritch_currency_tier).
+# prefixes (Exarch) or suffixes (Eater); not on Shaper/Elder/conqueror items. Each currency adds
+# an implicit of its own tier (game text: "Adds a Lesser Searing Exarch implicit modifier").
 ELDRITCH_TIERS = {1: "Lesser", 2: "Greater", 3: "Grand", 4: "Exceptional", 5: "Exquisite", 6: "Perfect"}
 ELDRITCH_SIDES = {"exarch": "searing_exarch_implicit", "eater": "eater_of_worlds_implicit"}
 
@@ -419,7 +440,7 @@ def eldritch_tier(mod_id: str | None) -> int:
 def dominant_side(item: ItemState) -> str | None:
     ex, ea = eldritch_tier(item.exarch), eldritch_tier(item.eater)
     if ex == ea:
-        return None  # a tie is not documented: refuse rather than guess
+        return None  # equal tiers: neither side is dominant (Maxroll, Exiled Bench)
     return "exarch" if ex > ea else "eater"
 
 
@@ -499,13 +520,12 @@ ACTIONS: dict[str, ActionInfo] = {
         ActionInfo("fracturing", "Fracturing Orb", fracturing, "Fracturing Orb", ("fracture_excludes_crafted",), status="experimental"),
         ActionInfo("influence_exalt", "Influence Exalted Orb (Shaper's, Elder's, Crusader's, Hunter's, Redeemer's, Warlord's)",
                    influence_exalt, None, status="experimental"),
-        ActionInfo("eldritch_currency", "Eldritch Ember / Ichor (Lesser to Exceptional)", eldritch_currency, None,
-                   ("eldritch_currency_tier",), status="experimental"),
+        ActionInfo("eldritch_currency", "Eldritch Ember / Ichor (Lesser to Exceptional)", eldritch_currency, None, status="experimental"),
         ActionInfo("eldritch_exalted", "Eldritch Exalted Orb", eldritch_exalted, "Eldritch Exalted Orb", status="experimental"),
         ActionInfo("eldritch_annulment", "Eldritch Orb of Annulment", eldritch_annulment, "Eldritch Orb of Annulment", status="experimental"),
         ActionInfo("beast_suffix_for_prefix", "Beastcraft (Farric Lynx Alpha): add a suffix, remove a random prefix", beast_suffix_for_prefix, "Farric Lynx Alpha", status="experimental"),
         ActionInfo("beast_prefix_for_suffix", "Beastcraft (Farric Wolf Alpha): add a prefix, remove a random suffix", beast_prefix_for_suffix, "Farric Wolf Alpha", status="experimental"),
-        ActionInfo("beast_metamod", "Beastcraft (Wild Bristle Matron): add a meta-modifier", beast_metamod, "Wild Bristle Matron", status="experimental"),
+        ActionInfo("beast_metamod", "Beastcraft (Wild Bristle Matron): add a random meta-modifier", beast_metamod, "Wild Bristle Matron", ("matron_equal_odds",), status="experimental"),
     ]
 }
 
@@ -515,7 +535,20 @@ def apply(gd: GameData, item: ItemState, action_id: str, rng: random.Random, **p
         raise InvalidAction(f"unknown or unsupported action {action_id!r}")
     if missing := missing_params(action_id, params):
         raise InvalidAction(f"{ACTIONS[action_id].name}: missing {', '.join(missing)}")
-    return ACTIONS[action_id].fn(gd, item, rng, **params)
+    return ACTIONS[action_id].fn(gd, _guard(gd, item, rng), rng, **params).with_(guarded=frozenset())
+
+
+def _guard(gd: GameData, item: ItemState, rng: random.Random) -> ItemState:
+    """'1/2 Prefix/Suffix Modifiers cannot be changed': if the side has more mods than the lock
+    covers, the game picks the protected ones at random each time a currency is used (GGG's
+    Covens of Umbra FAQ via expcarry; Exiled Bench checked it in game)."""
+    v = ItemView(gd, item)
+    ids: set[str] = set()
+    for gen in ("prefix", "suffix"):
+        if n := v.partial_lock(gen):
+            side = [mi.mod_id for mi, m in v.mods() if m.generation_type == gen]
+            ids.update(rng.sample(side, min(n, len(side))))
+    return item.with_(guarded=frozenset(ids)) if ids else item
 
 
 def missing_params(action_id: str, params: dict) -> list[str]:

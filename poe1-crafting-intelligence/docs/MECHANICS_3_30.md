@@ -45,10 +45,10 @@ Researched 2026-11-26 for the "all crafting possibilities" goal. Every statement
 | # | Mechanic | Data available? | Open questions before building |
 |---|---|---|---|
 | 1 | ✅ **Multi-step recipes** (do X until Y, then Z; branch on result): `engine/recipe.py` | n/a (engine work) | none |
-| 2 | ✅ full locks: planner route *Lock …, scour, exalt*. ⬜ partial locks | ✅ bench data with costs | Which mod a partial lock protects (chosen by the player or random) |
+| 2 | ✅ full locks: planner route *Lock …, scour, exalt*. ✅ partial locks (random pick) | ✅ bench data with costs | Answered: random on each use |
 | 3 | ✅ Harvest tag reforges (experimental, planner route + Simulator). ✅ more likely (×90 from an outdated report, flagged). ⬜ less likely | ✅ craft list + costs | How "more/less likely" changes the weights (multiplier) must be sourced |
 | 4 | ✅ Harvest add/remove and resistance/damage swaps (experimental actions; swap keeps the tier number) | ✅ list + costs | Swap = "similar tier" rule |
-| 5 | ✅ Lynx/Wolf beastcrafts (experimental actions). ⬜ metamod beast, imprint | ✅ list | Beast prices: poe.ninja Beast category (fetched by default) |
+| 5 | ✅ Lynx/Wolf beastcrafts (experimental actions). ✅ metamod beast (random). ⬜ imprint | ✅ list | Beast prices: poe.ninja Beast category (fetched by default) |
 | 6 | **Recombinators** | ⚠️ rules only | Outcome odds are community-measured; need a source |
 | 7 | ✅ Fracturing Orb (experimental; planner route *Fracture, then Chaos*). ✅ influence Exalted Orbs, Eldritch Embers/Ichors + Eldritch Exalted/Annulment (experimental). ⬜ Eldritch Chaos, Orb of Conflict, Awakener's Orb, Orb of Dominance, veiled/unveil, double corruption | partly (mods in data) | Odds mostly unpublished; whether crafted mods can be fractured |
 | – | Gwennen coin flip | ❌ no data | Wait until the option list is published |

@@ -40,7 +40,7 @@ Collected 2026-11-26. For each source: what it gives, how it can be used, and ho
 
 | Source | What it gives | Used |
 |---|---|---|
-| [Maxroll crafting resources](https://maxroll.gg/poe/resources/crafting-resources) (updated 2026-11-13) | Rules: essences and fossils ignore prefix/suffix locks, Harvest reforges respect them; attack/caster metamods; Eldritch dominance; Awakener's Orb; Orb of Dominance; veiled-exalt tricks | ✅ essence/fossil lock rule now in the engine |
+| [Maxroll crafting resources](https://maxroll.gg/poe/resources/crafting-resources) (updated 2026-11-13) | Rules: essences and fossils cannot be used with a meta-modifier (our first reading, "ignore locks", was wrong), Harvest reforges respect them; attack/caster metamods; Eldritch dominance; Awakener's Orb; Orb of Dominance; veiled-exalt tricks | ✅ essence/fossil lock rule now in the engine |
 | [Maxroll Eldritch implicits](https://maxroll.gg/poe/crafting/eldritch-implicits) | Six tiers (Lesser…Perfect), Embers/Ichors up to Exceptional, Orb of Conflict (one implicit up, the other down; 50/50 at equal tiers) | recorded; Eldritch not modelled yet |
 | Maxroll [Harvest](https://maxroll.gg/poe/crafting/harvest-crafting-guide) and [fossil](https://maxroll.gg/poe/crafting/fossils-resonators) guides | Practical use | not read in full |
 
@@ -53,6 +53,8 @@ Collected 2026-11-26. For each source: what it gives, how it can be used, and ho
 
 ## 7. Not reachable automatically
 
+- **Read for the guide library (2026-12-07):** [Maxroll crafting](https://maxroll.gg/poe/category/crafting) (33 articles, mostly March 2024), [Exiled Bench](https://www.exiledbench.com/blog) (21 articles, 3.30), [pohx crafts](https://www.pohx.net/crafts/) (3.30), [Craft of Exile tricks](https://www.craftofexile.com/advanced).
+- **Reddit** refuses automated reading. Paste a post into the Recipes tab instead.
 - **poewiki.net** blocks automated reading (bot protection). Read it in your browser.
 - **Reddit** refuses automated reading; Claude in Chrome (your browser) can read posts when connected, and the app takes pasted text.
 
@@ -60,7 +62,6 @@ Collected 2026-11-26. For each source: what it gives, how it can be used, and ho
 
 | Question | Best next source |
 |---|---|
-| Which mod does a partial lock ("1 Prefix Modifier cannot be changed") protect? | an in-game test (cheap), then patch hotfix notes |
 | Transmutation/Alteration: 1 or 2 mods, real split | community data collection (none found); an in-game sample of ~200 alts would settle it |
 | Rare jewel: 3 or 4 mods | same |
 | Harvest "more likely": ×90 (Craft of Exile, old) or ×10 (Maxroll, unsourced)? | poe-dat-viewer Harvest tables, or an in-game sample |

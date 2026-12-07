@@ -3,7 +3,7 @@ import random
 import pytest
 
 from poeci.engine.actions import InvalidAction, apply
-from poeci.engine.item import ItemState, ItemView, ModInstance, UnsupportedMechanic, tier_index
+from poeci.engine.item import ItemState, ItemView, ModInstance, tier_index
 from poeci.engine.modpool import eligible_pool
 
 from .conftest import RING
@@ -97,23 +97,52 @@ def test_prefix_lock_keeps_prefixes_through_chaos_and_scour(gd):
     assert out.explicits == (ModInstance("Life3"),) and out.rarity == "rare"
 
 
-def test_essences_and_fossils_ignore_locks_but_keep_fractured(gd):
+def test_essences_and_fossils_are_refused_with_a_metamod_but_keep_fractured(gd):
     rng = random.Random(4)
-    locked = ItemState(RING, 84, "rare", (ModInstance("Phys1"), ModInstance("XMasterItemGenerationCannotChangePrefixes", crafted=True)))
-    kept_by_essence = sum(ModInstance("Phys1") in apply(gd, locked, "essence", rng, essence_name="Deafening Essence of Test").explicits
-                          for _ in range(100))
-    kept_by_fossil = sum(ModInstance("Phys1") in apply(gd, locked, "fossil", rng, fossil_names=["Scorched Fossil"]).explicits
-                         for _ in range(100))
-    assert kept_by_essence < 100 and kept_by_fossil < 100  # the lock does not protect the prefix
+    for meta in ("XMasterItemGenerationCannotChangePrefixes", "XMasterItemGenerationCannotChangeOnePrefixes", "XItemGenerationCannotRollAttackAffixes"):
+        locked = ItemState(RING, 84, "rare", (ModInstance("Phys1"), ModInstance(meta, crafted=True)))
+        with pytest.raises(InvalidAction, match="meta-modifier"):
+            apply(gd, locked, "essence", rng, essence_name="Deafening Essence of Test")
+        with pytest.raises(InvalidAction, match="meta-modifier"):
+            apply(gd, locked, "fossil", rng, fossil_names=["Scorched Fossil"])
     fractured = ItemState(RING, 84, "rare", (ModInstance("Phys1", fractured=True),))
     assert all(ModInstance("Phys1", fractured=True) in apply(gd, fractured, "fossil", rng, fossil_names=["Scorched Fossil"]).explicits
                for _ in range(30))
 
 
-def test_partial_lock_is_refused_not_guessed(gd):
-    item = ItemState(RING, 84, "rare", (ModInstance("XMasterItemGenerationCannotChangeOnePrefixes", crafted=True),))
-    with pytest.raises(UnsupportedMechanic):
-        eligible_pool(gd, item)
+def test_partial_lock_protects_a_random_mod_of_its_side_once(gd):
+    rng = random.Random(7)
+    lock = ModInstance("XMasterItemGenerationCannotChangeOnePrefixes", crafted=True)
+    one = ItemState(RING, 84, "rare", (ModInstance("Life3"), ModInstance("Cold1"), lock))
+    assert apply(gd, one, "scouring", rng).explicits == (ModInstance("Life3"),)  # suffixes and the lock go
+    two = one.with_(explicits=(ModInstance("Life3"), ModInstance("Phys1"), lock))
+    left = [apply(gd, two, "scouring", rng).explicits for _ in range(400)]
+    assert all(len(e) == 1 for e in left)
+    assert 150 < sum(e[0].mod_id == "Life3" for e in left) < 250  # either one, at random
+    assert apply(gd, two, "exalted", rng).guarded == frozenset()  # only for the one action
+
+
+def test_matron_adds_any_fitting_metamod_at_random(gd):
+    rng = random.Random(8)
+    item = ItemState(RING, 84, "rare", (ModInstance("Life3"),))
+    got = {apply(gd, item, "beast_metamod", rng).explicits[-1].mod_id for _ in range(200)}
+    assert got == {"XItemGenerationCannotRollAttackAffixes", "XItemGenerationCanHaveMultipleCraftedMods",
+                   "XMasterItemGenerationCannotChangePrefixes", "XMasterItemGenerationCannotChangeOnePrefixes"}
+    full = item.with_(explicits=(ModInstance("Fire1"), ModInstance("Cold1"), ModInstance("Str1")))
+    with pytest.raises(InvalidAction, match="no meta-modifier fits"):
+        apply(gd, full, "beast_metamod", rng)
+
+
+def test_locks_stop_divines_swaps_and_the_lynx_removal(gd):
+    rng = random.Random(9)
+    lock = ModInstance("XMasterItemGenerationCannotChangePrefixes", crafted=True)
+    item = ItemState(RING, 84, "rare", (ModInstance("Life3", (1,)), lock))
+    assert ModInstance("Life3", (1,)) in apply(gd, item, "divine", rng).explicits
+    out = apply(gd, item, "beast_suffix_for_prefix", rng)  # only adds: every prefix is locked
+    assert ModInstance("Life3", (1,)) in out.explicits and len(out.explicits) == 3
+    with pytest.raises(InvalidAction):  # a fractured resistance cannot be swapped
+        apply(gd, ItemState(RING, 84, "rare", (ModInstance("Fire1", fractured=True),)), "harvest_swap", rng,
+              kind="resistance", from_element="fire", to_element="cold")
 
 
 def test_bench_craft_limits(gd):

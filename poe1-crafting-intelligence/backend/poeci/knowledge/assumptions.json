@@ -52,11 +52,11 @@
     "source": "poedb.tw/us/Fracturing_Orb says only 'a random modifier' on a rare with at least 4 modifiers, not on influenced or fractured items. Whether crafted mods can be picked is not stated.",
     "last_reviewed": "2026-11-26"
   },
-  "eldritch_currency_tier": {
-    "value": "own tier",
-    "applies_to": "Lesser/Greater/Grand/Exceptional Eldritch Ember or Ichor: rolls an implicit of exactly its own tier (1-4), weighted by the implicit's spawn weight for the base",
+  "matron_equal_odds": {
+    "value": "uniform",
+    "applies_to": "Wild Bristle Matron: every meta-modifier that fits the item now (free slot, crafted limit) is equally likely, including the 1- and 2-mod locks",
     "status": "placeholder_unverified",
-    "source": "Maxroll Eldritch guide (read 2026-11-26) says Embers/Ichors reach tiers 1-4; whether a currency can also roll lower tiers is not stated. Game data tags 'no_tier_N_eldritch_implicit' suggest per-tier blocking.",
-    "last_reviewed": "2026-11-26"
+    "source": "pohx.net (advanced RF helmet, read 2026-12-07) says the meta-modifier is random and that a suffix lock takes about 3 Matrons when only a prefix is open, which fits three equally likely locks. The odds are not published.",
+    "last_reviewed": "2026-12-07"
   }
 }

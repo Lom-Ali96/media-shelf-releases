@@ -87,6 +87,7 @@ class Base:
     drop_level: int
     release_state: str
     attack_time_ms: int | None = None  # weapons only
+    description: str = ""  # the game's own text (currency)
 
     @property
     def craftable(self) -> bool:
@@ -109,6 +110,7 @@ class GameData:
                 drop_level=int(v.get("drop_level") or 0),
                 release_state=v.get("release_state") or "",
                 attack_time_ms=(v.get("properties") or {}).get("attack_time"),
+                description=(v.get("properties") or {}).get("description") or "",
             )
             for k, v in raw["base_items.json"].items()
         }
