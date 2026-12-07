@@ -18,7 +18,7 @@
   - HTTP 429 handling;
   - an honest User-Agent with no personal data.
 - Schema drift: unexpected shapes raise `MarketError` and are shown in the UI; cached data stays usable.
-- **First-run check on your PC:** Settings → Fetch prices. If a category errors, copy the error text into an issue or chat so the adapter can be adjusted. poe.ninja docs say "breaking changes can happen without notice".
+- **First-run check on your PC:** Settings → Update game data and prices now. If a category errors, copy the error text into an issue or chat so the adapter can be adjusted. poe.ninja docs say "breaking changes can happen without notice".
 - Scarab categories were removed from the adapter because Scarabs were removed in 3.30.
 
 ## Official trade site (links only)

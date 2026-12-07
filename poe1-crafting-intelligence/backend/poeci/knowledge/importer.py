@@ -16,6 +16,7 @@ from pathlib import Path
 import httpx
 
 from .. import config
+from .gamedata import GameData
 
 
 def fetch_remote_version(client: httpx.Client | None = None) -> str:
@@ -86,6 +87,20 @@ def import_snapshot(force: bool = False, progress=print) -> Path:
         tmp.rename(target)
         progress(f"Imported game data {version} -> {target}")
         return target
+
+
+def install_latest() -> GameData:
+    """Download the newest snapshot and load it. Data the app cannot read is put aside, so that the next
+    start uses the previous snapshot instead of failing."""
+    path = import_snapshot(progress=lambda _msg: None)
+    try:
+        gd = GameData.from_dir(path)
+        if not (gd.craftable_bases and gd.affix_mods_by_domain.get("item") and gd.bench_options and gd.essences):
+            raise ValueError("bases, modifiers, bench options or essences are missing")
+        return gd
+    except Exception:
+        (path / "manifest.json").rename(path / "manifest.unusable.json")
+        raise
 
 
 if __name__ == "__main__":  # python -m poeci.knowledge.importer

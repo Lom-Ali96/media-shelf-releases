@@ -46,4 +46,4 @@ Mods of the same `type` and affix type that can spawn on the base, ordered by re
 
 **Partial locks** ("1/2 Prefix Modifiers cannot be changed"): the protected mods are drawn at random from that side for each action.
 
-How mechanics affect each other, with sources: `backend/poeci/knowledge/interactions.json` (shown in the Coverage tab).
+How mechanics affect each other, with sources: `backend/poeci/knowledge/interactions.json` (shown in the All Crafts tab).

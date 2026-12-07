@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+- Route Planner: lists player recipes for similar items (library and saved) and simulates their steps on your base and wanted mods, ranked with the app's own routes.
+- All Crafts tab (was Coverage): `knowledge/catalogue.py`, `craft_catalogue.json`, `GET /api/catalogue`. All 782 bench options, essences, fossils, currency, 73 Harvest crafts, 78 beast recipes, the 10 runes (without recipes), each priced where possible and marked simulated or not.
+- Automatic updates of game data and prices at start and every 6 hours (`POST /api/updates/run` replaces `/api/updates/check`).
+- Fix: the Simulator tab's Run button did nothing (a leftover variable from the recipe editor).
 - Overlay (`poeci/overlay.py`, `engine/advisor.py`, `/api/overlay`): an always-on-top window that starts with the app, shows itself while Path of Exile is open, lists the wanted rolls, and after Ctrl+Alt+C shows hits, misses, open affixes and the next recipe step. It never sends input to the game.
 - Guide library: 45 recipes to simulate (was 10) and 16 written summaries (was 7), from Maxroll, Exiled Bench and pohx; 12 more pohx links.
 - Recipes can start from a fractured base (`ModType:tier:fractured`) and wait for or check item states (`suffixes full`, `open prefix`, `suffixes locked`, ...).
-- Coverage tab: rules for how mechanics affect each other (`knowledge/interactions.json`, `GET /api/mechanics`) and the game's own text for every currency.
+- Rules for how mechanics affect each other (`knowledge/interactions.json`, `GET /api/mechanics`).
 - Partial locks (1/2 mods) are modelled, offered on the bench, and have their own planner route.
 - **Corrections:** essences and fossils are refused on items with a meta-modifier (the engine wrongly rerolled through locks); Wild Bristle Matron adds a random meta-modifier, not a chosen one; Screaming essences reforge rares; Divine Orbs keep locked values; Harvest swaps no longer change locked or fractured mods; Lynx/Wolf only add when the other side is fully locked. The earlier cost for pohx's Elder RF helmet was too low because of the Matron error.
 - Alteration odds match three published Craft of Exile averages within 1% (new tests).

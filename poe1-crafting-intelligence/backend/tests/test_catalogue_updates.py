@@ -1,0 +1,95 @@
+import shutil
+
+import pytest
+from fastapi.testclient import TestClient
+
+from poeci.api import app as app_module
+from poeci.api.app import create_app
+from poeci.engine.actions import ACTIONS
+from poeci.knowledge import catalogue, importer
+from poeci.knowledge.gamedata import GameData
+
+RECIPE = {"name": "Ring from Reddit", "base": "Test Ring", "item_level": 84, "source_url": "https://example.org/post",
+          "wants": [{"mod_type": "FireResistance", "max_tier": 2}],
+          "steps": [{"action": "alchemy"}, {"action": "chaos", "repeat": "until_wanted"}]}
+
+
+def test_hand_kept_lists_are_complete():
+    assert len(catalogue.LISTS["beasts"]) == 78 and len(catalogue.LISTS["harvest"]) == 73
+    engines = {r["engine"] for r in catalogue.LISTS["beasts"] + catalogue.LISTS["harvest"]} - {None}
+    assert engines <= set(ACTIONS)
+
+
+def test_harvest_costs_match_the_simulator():
+    from poeci.engine.recipe import HARVEST
+    names = HARVEST["_lifeforce"]
+    for table, prefix in (("reforge", "Reforge a Rare item with random modifiers, including"), ("add_remove", "Add a new")):
+        simulated = sorted(str(sorted((names[k], v) for k, v in c.items())) for c in HARVEST[table].values())
+        listed = sorted(str(sorted(r["cost"].items())) for r in catalogue.LISTS["harvest"] if r["text"].startswith(prefix))
+        assert simulated == listed
+
+
+def test_every_bench_option_is_listed(real_gd):
+    rows = catalogue.rows(real_gd)
+    assert sum(r["group"] == "Bench" for r in rows) == len(real_gd.bench_options)
+    assert all(r["text"] for r in rows)
+    ring = catalogue.rows(real_gd, "Ring")
+    assert 0 < sum(r["group"] == "Bench" for r in ring) < len(real_gd.bench_options)
+    assert any(r["group"] == "Essence" and r["cost"] == {"Deafening Essence of Greed": 1} and "Life" in r["text"] for r in ring)
+
+
+def test_catalogue_warns_after_a_patch(gd, conn, monkeypatch):
+    c = TestClient(create_app(gd, conn))
+    assert c.get("/api/catalogue").json()["hand_kept_lists_current"]
+    monkeypatch.setitem(catalogue.LISTS, "reviewed_for_patch", "3.29")
+    assert not c.get("/api/catalogue").json()["hand_kept_lists_current"]
+
+
+def test_plan_tries_player_recipes_on_the_users_item(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    c.post("/api/recipes", json=RECIPE)
+    c.post("/api/recipes", json={**RECIPE, "name": "Other mods", "wants": [{"mod_type": "Strength"}]})
+    c.post("/api/recipes", json={**RECIPE, "name": "Fractured", "wants": [{"mod_type": "FireResistance", "fractured": True}, {"mod_type": "Strength"}]})
+    body = {"base": "Test Ring", "wants": [{"mod_type": "FireResistance"}, {"mod_type": "ColdResistance", "bench": True}], "budget_s": 0.2}
+    r = c.post("/api/plan", json=body).json()
+    tried = {s["name"]: s["tried"] for s in r["similar_recipes"]}
+    assert tried == {"Ring from Reddit": True, "Fractured": False}
+    route = next(x for x in r["routes"] if x["name"].startswith("Player recipe: Ring from Reddit"))
+    assert route["successes"] > 0 and "Cold Resistance" in route["steps"][-1]
+
+
+@pytest.fixture()
+def market(monkeypatch):
+    monkeypatch.setattr(app_module.poeninja.PoeNinja, "fetch", lambda self, league, category, *a, **k: 1)
+
+
+def test_update_installs_new_data_and_reports_problems(gd, conn, market, monkeypatch):
+    c = TestClient(create_app(gd, conn))
+    c.post("/api/settings", json={"league": "Covens"})
+    monkeypatch.setattr(importer, "fetch_remote_version", lambda client=None: gd.version)
+    assert c.post("/api/updates/run").json()["problems"] == []
+
+    class Newer:
+        version = "3.31.0.1"
+        summary = staticmethod(dict)
+    monkeypatch.setattr(importer, "fetch_remote_version", lambda client=None: "3.31.0.1")
+    monkeypatch.setattr(importer, "install_latest", Newer)
+    assert "installed game data 3.31.0.1" in c.post("/api/updates/run").json()["done"]
+    s = c.get("/api/status").json()
+    assert s["imported_game_data"] == "3.31.0.1" and not s["rules_verified_for_current_data"]
+
+    def offline(client=None):
+        raise OSError("offline")
+    monkeypatch.setattr(importer, "fetch_remote_version", offline)
+    assert c.post("/api/updates/run").json()["problems"] == ["could not reach the game-data source"]
+
+
+def test_unreadable_new_data_is_put_aside(snapshot_dir, tmp_path, monkeypatch):
+    monkeypatch.setattr(importer.config, "SNAPSHOT_DIR", tmp_path)
+    shutil.copytree(snapshot_dir, tmp_path / "3.30.0.1")
+    shutil.copytree(snapshot_dir, tmp_path / "3.31.0.1")
+    (tmp_path / "3.31.0.1" / "mods.json").write_text("{}")
+    monkeypatch.setattr(importer, "import_snapshot", lambda **k: tmp_path / "3.31.0.1")
+    with pytest.raises(ValueError):
+        importer.install_latest()
+    assert GameData.from_dir(importer.latest_snapshot()).version == "3.30.0.1"

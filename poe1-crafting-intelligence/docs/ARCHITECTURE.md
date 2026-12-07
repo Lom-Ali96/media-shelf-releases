@@ -14,6 +14,7 @@ backend/poeci/
 ├── knowledge/   Game Knowledge Engine
 │   ├── importer.py            download + version RePoE snapshots (data/snapshots/<ver>/)
 │   ├── gamedata.py            typed, indexed read-only view (Mod, Base, GameData)
+│   ├── catalogue.py + craft_catalogue.json  all crafts in one list (bench, Harvest, beasts, ...)
 │   ├── mechanics_registry.json  every known mechanic + status  (coverage source of truth)
 │   ├── assumptions.json       numbers NOT in game files, with source/status
 │   └── coverage.py            coverage dashboard data
@@ -60,7 +61,8 @@ simulate_repeat_until(gd, start, action, target, runs, seed) -> SimulationResult
 PoeNinja(conn).fetch(league, category) -> snapshot_id                # cached, rate-limited
 price_of(conn, league, name) -> {chaos_value, source, as_of, is_listing_price}
 
-# Update
+# Update (POST /api/updates/run; also a background thread at start and every 6 hours)
+importer.install_latest() -> GameData                                # unreadable data is put aside, the old snapshot stays in use
 versions.status(conn, imported_version) -> {rules_verified_for_current_data, warnings, ...}
 ```
 

@@ -5,7 +5,9 @@ import hashlib
 import json
 import subprocess
 import sys
-from dataclasses import asdict
+import threading
+import time
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,9 +20,9 @@ from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
-from ..engine.recipe import STATES, cost_of, recipe_from_json, start_item
+from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
-from ..knowledge import importer
+from ..knowledge import catalogue, importer
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -124,7 +126,7 @@ class IdeaResultIn(BaseModel):
     best_cost_chaos: float | None = Field(None, ge=0)
 
 class FetchIn(BaseModel):
-    categories: list[str] = Field(default_factory=lambda: ["Currency", "Essence", "Fossil", "Resonator", "Beast"])
+    categories: list[str] = Field(default_factory=lambda: list(MARKET_CATEGORIES))
     force: bool = False
 
 class OverrideIn(BaseModel):
@@ -133,13 +135,18 @@ class OverrideIn(BaseModel):
     note: str | None = None
 
 
+MARKET_CATEGORIES = ["Currency", "Essence", "Fossil", "Resonator", "Beast"]
+UPDATE_EVERY_S = 6 * 3600
+
+
 class State:
     gd: GameData | None = None
     conn = None
     overlay: subprocess.Popen | None = None
+    last_update: dict | None = None  # result of the newest automatic or manual update since the app started
 
 
-def create_app(game_data: GameData | None = None, conn=None, overlay: bool = False) -> FastAPI:
+def create_app(game_data: GameData | None = None, conn=None, overlay: bool = False, auto_update: bool = False) -> FastAPI:
     app = FastAPI(title="PoE1 Crafting Intelligence", version=versions.ENGINE_VERSION)
     st = State()
     st.conn = conn or db.connect()
@@ -176,16 +183,47 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def status():
         s = versions.status(st.conn, st.gd.version if st.gd else None)
         s["league"] = league() or None
+        s["last_update"] = st.last_update
         if not s["league"]:
             s["warnings"].append("No league selected (Settings). Market prices are per league.")
         if st.gd:
             s["game_data"] = st.gd.summary()
         return s
 
-    @app.post("/api/updates/check")
-    def check_updates():
-        remote = versions.check_remote(st.conn)
-        return {"remote_game_data": remote, "status": status()}
+    update_lock = threading.Lock()
+
+    @app.post("/api/updates/run")
+    def run_update():
+        """Install newer game data if there is any, and refresh the prices. Problems are reported, never fatal."""
+        with update_lock:
+            done, problems = [], []
+            remote = versions.check_remote(st.conn)
+            if remote is None:
+                problems.append("could not reach the game-data source")
+            elif st.gd is None or versions.is_newer(remote, st.gd.version):
+                try:
+                    st.gd = importer.install_latest()
+                    done.append(f"installed game data {st.gd.version}")
+                except Exception as e:  # noqa: BLE001 - the old data stays in use
+                    problems.append(f"new game data {remote} could not be installed: {e}")
+            else:
+                done.append("game data is the newest version")
+            if league():
+                prices = market_fetch(FetchIn())
+                done += [f"prices checked: {', '.join(prices['snapshots'])}"] if prices["snapshots"] else []
+                problems += [f"{c} prices: {e}" for c, e in prices["errors"].items()]
+            else:
+                problems.append("no prices: choose a league in Settings")
+            st.last_update = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "done": done, "problems": problems}
+            return st.last_update
+
+    def update_loop():
+        while True:
+            try:
+                run_update()
+            except Exception as e:  # noqa: BLE001 - the app must keep working without updates
+                st.last_update = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "done": [], "problems": [str(e)]}
+            time.sleep(UPDATE_EVERY_S)
 
     @app.post("/api/settings")
     def save_settings(body: SettingsIn):
@@ -198,14 +236,21 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
 
     @app.get("/api/mechanics")
     def mechanics():
-        """How mechanics affect each other (researched) and what each currency does (the game's own text)."""
-        g = gd()
-        modelled = {a.currency for a in ACTIONS.values()} | {f"{i.title()}'s Exalted Orb" for i in INFLUENCES} | set(g.fossils_by_name)
-        texts = sorted({(b.name, b.description) for b in g.bases.values()
-                        if b.item_class in ("StackableCurrency", "DelveSocketableCurrency") and b.release_state == "released"
-                        and b.description and " Essence of " not in b.name})
-        return {**json.loads(INTERACTIONS.read_text(encoding="utf-8")),
-                "currency": [{"name": n, "text": t, "modelled": n in modelled or "Eldritch Ember" in n or "Eldritch Ichor" in n} for n, t in texts]}
+        """How mechanics affect each other (researched, with sources)."""
+        return json.loads(INTERACTIONS.read_text(encoding="utf-8"))
+
+    @app.get("/api/catalogue")
+    def craft_catalogue(item_class: str = ""):
+        """Every craft the app knows about, priced, and whether the simulator can do it."""
+        g, lg = gd(), league()
+        rows = catalogue.rows(g, item_class)
+        prices = {n: poeninja.price_of(st.conn, lg, n) if lg else None for n in {n for r in rows for n in r["cost"]}}
+        for r in rows:
+            known = [prices[n] for n in r["cost"]]
+            r["chaos"] = sum(p["chaos_value"] * v for p, v in zip(known, r["cost"].values())) if known and all(known) else None
+        return {"rows": rows, "item_classes": sorted({c for o in g.bench_options for c in o.get("item_classes") or []}),
+                "links": catalogue.LISTS["links"], "read_on": catalogue.LISTS["read_on"],
+                "hand_kept_lists_current": versions.major_minor(g.version) == catalogue.LISTS["reviewed_for_patch"]}
 
     # ------------------------------------------------------------ knowledge
     @app.get("/api/bases")
@@ -415,6 +460,12 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             routes = plan_routes(g, b.id, body.item_level, wants, influences=infl, seed=body.seed, budget_s=body.budget_s)
         except InvalidAction as e:
             raise HTTPException(422, str(e))
+        similar = _similar_recipes(g, b, wants, guides()["recipes"] + recipe_list())
+        for r in similar:
+            route = _try_recipe(g, ItemState(b.id, body.item_level, influences=infl), wants, r, body.seed, body.budget_s)
+            r["tried"] = route is not None
+            if route is not None and route.successes:
+                routes.append(route)
         lg = league()
         out = _price_routes(st.conn, lg, routes)
         out.sort(key=lambda d: (d["expected_chaos"] is None, d["expected_chaos"] or d["at_least_chaos"] or float("inf")))
@@ -434,7 +485,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                        else worst[w.mod_type].text if w.mod_type in worst else w.mod_type} for w in wants]
         key = _plan_key(body)
         saved = st.conn.execute("SELECT sale_chaos FROM saved_plans WHERE league=? AND key=?", (lg, key)).fetchone()
-        return {"base": b.name, "routes": out, "divine_chaos": divine["chaos_value"] if divine else None,
+        return {"base": b.name, "routes": out, "similar_recipes": similar, "divine_chaos": divine["chaos_value"] if divine else None,
                 "base_price": base_price, "league": lg or None, "key": key, "item_level": body.item_level,
                 "influences": sorted(infl), "wants_text": wants_text, "game_version": g.version,
                 "prices_as_of": versions.status(st.conn, g.version).get("latest_market_update"),
@@ -692,7 +743,43 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             raise HTTPException(404, "no price known")
         return p
 
+    if auto_update:
+        threading.Thread(target=update_loop, daemon=True).start()
     return app
+
+
+def _similar_recipes(g: GameData, base, wants: list[Want], recipes: list[dict], limit: int = 4) -> list[dict]:
+    """Player recipes for the same item class that aim at one or more of the wanted mods, best match first."""
+    types, out = {w.mod_type for w in wants}, []
+    for r in recipes:
+        rb = g.bases_by_name.get(r["base"]) or g.bases.get(r["base"])
+        shared = [w["mod_type"] for w in r["wants"] if w["mod_type"] in types]
+        if rb and rb.item_class == base.item_class and shared:
+            out.append({"author": "you (saved)", "url": r.get("source_url"), "status": "saved", "notes": [], "patch_note": "",
+                        **r, "shared": shared})
+    out.sort(key=lambda r: (-len(r["shared"]), r["base"] != base.name, r["status"] != "current"))
+    return out[:limit]
+
+
+def _try_recipe(g: GameData, start: ItemState, wants: list[Want], r: dict, seed: int, budget_s: float):
+    """The recipe's steps simulated for the user's own base and wanted mods, or None if they do not carry over
+    (a fractured start item, or steps that wait for mods the user does not want)."""
+    if any(w.get("fractured") for w in r["wants"]):
+        return None
+    steps = list(r["steps"])
+    for w in wants:
+        if w.bench:
+            mod_id = BenchCraft(g, g.bases[start.base_id].item_class, w).mod_id
+            if not any(s["params"].get("mod_id") == mod_id for s in steps):
+                steps.append({"action": "bench_craft", "params": {"mod_id": mod_id}})
+    try:
+        recipe = recipe_from_json(f"Player recipe: {r['name']} (by {r['author']})", steps,
+                                  [ModRequirement(w.mod_type, w.max_tier) for w in wants if not w.bench])
+        # The steps wait only for rolled mods; the finished item also needs the bench mod.
+        recipe = replace(recipe, target=Condition(all_of=tuple(ModRequirement(w.mod_type, w.max_tier) for w in wants)))
+        return simulate_recipe(g, start, recipe, seed=seed, budget_s=budget_s)
+    except InvalidAction:
+        return None
 
 
 def _price_routes(conn, lg: str, routes: list) -> list[dict]:
@@ -757,7 +844,7 @@ NOT_MODELLED = [
     ("Veiled Chaos/Exalted Orb, unveiling", "veiled mod pools and unveil choices not built yet"),
     ("Recombinators", "community odds disagree (docs/RESOURCES.md)"),
     ("Beastcrafts: imprint (Craicic Croaker), influence beasts", "outcome rules not built yet"),
-    ("Foulborn orbs, Ducats, Memory Strands, Hinekora's Lock, tainted currency, Reflecting Mist", "outcome odds not published; their game texts are in the Coverage tab"),
+    ("Foulborn orbs, Ducats, Memory Strands, Hinekora's Lock, tainted currency, Reflecting Mist", "outcome odds not published; their game texts are in the All Crafts tab"),
     ("Gwennen coin-flip crafting (3.30 league)", "option list not published"),
 ]
 

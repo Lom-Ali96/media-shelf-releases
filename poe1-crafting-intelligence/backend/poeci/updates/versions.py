@@ -26,7 +26,7 @@ def major_minor(version: str) -> str:
     return ".".join(parts[:2]) if len(parts) >= 2 else version
 
 
-def _newer(a: str, b: str) -> bool:
+def is_newer(a: str, b: str) -> bool:
     return importer._version_key(a) > importer._version_key(b)
 
 
@@ -72,7 +72,7 @@ def status(conn: "db.LockedConnection", imported_version: str | None) -> dict:
                 f"Game data is patch {major_minor(imported_version)} but crafting rules were reviewed for {verified}. "
                 "All recommendations are flagged until the mechanics registry is re-reviewed."
             )
-        if remote and _newer(remote["value"], imported_version):
+        if remote and is_newer(remote["value"], imported_version):
             warnings.append(f"Newer game data available: {remote['value']} (imported: {imported_version}).")
     if remote is None:
         warnings.append("Remote game-data version never checked (offline or not run yet).")

@@ -18,6 +18,7 @@
   nav button { background: none; border: 1px solid transparent; color: var(--muted); padding: 6px 12px; border-radius: 4px; cursor: pointer; font: inherit; }
   nav button.active, nav button:hover { color: var(--text); border-color: var(--line); background: var(--panel2); }
   main { padding: 18px; max-width: 1280px; margin: 0 auto; }
+  a { color: var(--gold); }
   section { display: none; } section.active { display: block; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
   .card h2 { margin: 0 0 10px; font-size: 14px; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
@@ -62,7 +63,7 @@
     <button data-s="ideas">Craft Ideas</button>
     <button data-s="recipes">Recipes</button>
     <button data-s="sim">Simulator</button>
-    <button data-s="coverage">Coverage</button>
+    <button data-s="coverage">All Crafts</button>
     <button data-s="settings">Settings</button>
   </nav>
 </header>
@@ -252,9 +253,14 @@
   </section>
 
   <section id="coverage">
+    <div class="card"><h2>All crafts in one list</h2>
+      <div class="row"><label>Search <input id="ctSearch" size="30" placeholder="e.g. fire resistance"></label>
+        <label>Type <select id="ctGroup"><option value="">All</option><option>Bench</option><option>Harvest</option><option>Beast</option><option>Essence</option><option>Fossil</option><option>Currency</option><option>Rune</option></select></label>
+        <label>Item type (bench and essences) <select id="ctClass"><option value="">All</option></select></label></div>
+      <div id="ctOut" class="small"></div></div>
     <div class="card"><h2>How crafting mechanics affect each other</h2>
-      <p class="muted">Search for a currency or word, e.g. lock, essence, Annulment, Eldritch. "Simulator" shows whether this app follows the rule.</p>
-      <div class="row"><input id="mxSearch" size="34" placeholder="search rules and currency texts" aria-label="Search rules and currency texts"></div>
+      <p class="muted">Search for a word, e.g. lock, essence, Annulment, Eldritch. "Simulator" shows whether this app follows the rule.</p>
+      <div class="row"><input id="mxSearch" size="34" placeholder="search rules" aria-label="Search rules"></div>
       <div id="mxOut" class="small"></div></div>
     <div class="card"><h2>Crafting coverage</h2><div id="covGrid" class="grid"></div><p id="covNote" class="small muted"></p></div>
     <div class="card"><h2>Mechanics registry</h2><div class="scroll"><table id="covTable"></table></div></div>
@@ -268,8 +274,8 @@
     </div>
     <div class="card">
       <h2>Data</h2>
-      <div class="row"><button class="primary" id="checkUpdates">Check for new game data</button>
-        <button class="primary" id="fetchMarket">Fetch prices (poe.ninja)</button></div>
+      <div class="row"><button class="primary" id="updateNow">Update game data and prices now</button></div>
+      <p class="small muted">The app does this by itself when it starts and every 6 hours while it is open.</p>
       <div class="row"><label>Manual price: item name <input id="ovName" placeholder="Chaos Orb" size="22"></label>
         <label>chaos value <input id="ovValue" type="number" step="0.01" style="width:90px"></label>
         <label>&nbsp;<button class="primary" id="saveOverride">Save price</button></label></div>
@@ -307,12 +313,13 @@ async function loadStatus() {
       kv("Rules valid for data", s.rules_verified_for_current_data ? '<span class="good">yes</span>' : '<span class="bad">NO</span>'),
       kv("League", esc(s.league ?? "not set")),
       kv("Last market update", esc(s.latest_market_update ?? "never")),
+      kv("Automatic update", s.last_update ? `${esc(new Date(s.last_update.at).toLocaleString())}${s.last_update.problems.length ? '<br><span class="warn small">' + esc(s.last_update.problems.join("; ")) + "</span>" : ' <span class="good">ok</span>'}` : '<span class="muted">running or not started</span>'),
       kv("Craftable bases", num(g.craftable_bases, 0)),
       kv("Affix mods", num(g.affix_mods, 0)),
       kv("Engine", esc(s.engine_version)),
     ].join("");
     $("warnings").innerHTML = s.warnings.length ? s.warnings.map(w => `<li>${esc(w)}</li>`).join("") : '<li class="good" style="color:var(--good)">No warnings.</li>';
-    if (s.league) $("league").value = s.league;
+    if (s.league && !$("league").value) $("league").value = s.league;
   } catch (e) { $("warnings").innerHTML = `<li>${esc(e.message)}</li>`; }
 }
 async function loadBases() {
@@ -654,7 +661,7 @@ $("rxSim").onclick = async () => {
     const r = await api("/api/recipes/simulate", {method: "POST", body: JSON.stringify({...rxBody(), compare: true})});
     $("rxOut").innerHTML = `<div class="two">${routeCard("This recipe", r.recipe, r.divine_chaos)}${routeCard(`App's best of ${r.app_routes} routes`, r.app_best, r.divine_chaos)}</div>` +
       (r.compare_error ? `<p class="warn">${esc(r.compare_error)}</p>` : "") +
-      '<p class="muted">Same simulation and prices for both. Base item not included. Methods the app does not model yet (see Coverage) can make a real route cheaper than shown.</p>';
+      '<p class="muted">Same simulation and prices for both. Base item not included. Methods the app does not model yet (see All Crafts) can make a real route cheaper than shown.</p>';
   } catch (e) { $("rxOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 };
 $("rxSave").onclick = async () => {
@@ -708,16 +715,16 @@ function renderGuides() {
      <table><tr><th>Title</th><th>By</th><th>Type</th><th>Patch</th><th>Tags</th></tr>${index.map(g => `<tr>
        <td><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td>${esc(g.author)}</td><td>${esc(g.type)}</td>
        <td>${esc(g.patch)} <span class="muted">(${esc(g.league)})</span></td><td class="muted">${esc(g.tags.join(", "))}</td></tr>`).join("")}</table>` : ""}`;
-  $("gdOut").querySelectorAll("[data-gload]").forEach(b => b.onclick = async () => {
-    const r = guideData.recipes[+b.dataset.gload];
-    $("rxName").value = r.name; $("rxBase").value = r.base; $("rxIlvl").value = r.item_level; $("rxInfl").value = r.influences.join(", ");
-    $("rxWants").value = wantsText(r.wants);
-    $("rxUrl").value = r.url; $("rxText").value = "";
-    rxSteps = r.steps.map(s => ({...s, matched: "from the guide"}));
-    await loadBenchOpts(); renderRx();
-    $("rxNotes").innerHTML = `<b>${esc(r.name)}</b> (${esc(r.patch_note)})<ul>${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`;
-    $("rxName").scrollIntoView({behavior: "smooth", block: "center"});
-  });
+  $("gdOut").querySelectorAll("[data-gload]").forEach(b => b.onclick = () => loadGuideRecipe(guideData.recipes[+b.dataset.gload]));
+}
+async function loadGuideRecipe(r) {
+  $("rxName").value = r.name; $("rxBase").value = r.base; $("rxIlvl").value = r.item_level; $("rxInfl").value = r.influences.join(", ");
+  $("rxWants").value = wantsText(r.wants);
+  $("rxUrl").value = r.url || ""; $("rxText").value = r.source_text || "";
+  rxSteps = r.steps.map(s => ({...s, matched: "from the guide"}));
+  await loadBenchOpts(); renderRx();
+  $("rxNotes").innerHTML = `<b>${esc(r.name)}</b> ${r.patch_note ? `(${esc(r.patch_note)})` : ""}<ul>${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`;
+  $("rxName").scrollIntoView({behavior: "smooth", block: "center"});
 }
 $("gdSearch").oninput = renderGuides;
 $("gdCurrent").onchange = renderGuides;
@@ -834,6 +841,15 @@ $("ideasGo").onclick = async () => {
   btn.disabled = false;
 };
 
+// Player recipes for the same kind of item; their steps were also tried on the user's own target.
+const similarCard = (list) => `<div class="card" style="background:var(--panel2)"><b>How other players crafted similar items</b>${list.length ? `
+  <table><tr><th>Recipe</th><th>Same mods as yours</th><th>For your item</th><th></th></tr>${list.map((r, i) => `<tr>
+    <td><b>${esc(r.name)}</b><br><span class="muted">by ${esc(r.author)}, ${esc(r.base)}${r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a>` : ""}${r.status === "older" ? " · older patch" : ""}</span></td>
+    <td>${esc(r.shared.join(", "))}</td>
+    <td>${r.wants.some(w => w.fractured) ? "needs a fractured base" : r.tried ? "simulated; listed above if it can reach your mods" : "its steps wait for other mods"}</td>
+    <td><button data-similar="${i}">Open recipe</button></td></tr>`).join("")}</table>`
+  : '<p class="muted">No saved or library recipe for this item type aims at these mods yet. Paste a Reddit post in the Recipes tab to add one.</p>'}</div>`;
+
 // Plain text in Reddit markdown, so the user can ask others whether the route is optimal.
 function shareText(r, i) {
   const rt = r.routes[i];
@@ -891,8 +907,9 @@ $("planGo").onclick = async () => {
           ${rt.assumptions.length ? `<div class="muted">Assumptions: ${rt.assumptions.map(a => `<code>${esc(a.name)}</code> <span class="warn">(${esc(a.status)})</span>`).join(", ")}</div>` : ""}
           <div class="row" style="margin-top:6px"><button data-copy="${i}" title="Copies this route as text you can paste into Reddit or Discord to ask if it is optimal">Copy for Reddit</button></div>
         </div>`;
-      }).join("") +
+      }).join("") + similarCard(r.similar_recipes) +
       '<p class="muted">Standard methods, Harvest reforges, bench locks and fracturing are compared; beasts, Eldritch and veiled crafts are not, so a cheaper route may exist. Costs are expected values: you can be luckier or unluckier.</p>';
+    $("planOut").querySelectorAll("[data-similar]").forEach(b => b.onclick = () => { showTab("recipes"); loadGuideRecipe(r.similar_recipes[+b.dataset.similar]); });
     $("planOut").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
       const text = shareText(r, +b.dataset.copy);
       try { await navigator.clipboard.writeText(text); b.textContent = "Copied ✓"; }
@@ -914,8 +931,7 @@ $("planGo").onclick = async () => {
 };
 
 $("simGo").onclick = async () => {
-  const target = $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99, fractured: frac === "fractured"}; });
-const wantsText = (wants) => wants.map(w => `${w.mod_type}:${w.max_tier}${w.fractured ? ":fractured" : ""}`).join(", ");
+  const target = $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99}; });
   const params = {};
   if ($("simAction").value === "essence") params.essence_name = $("simEssence").value;
   if ($("simAction").value === "fossil") params.fossil_names = $("simFossils").value.split(",").map(s => s.trim()).filter(Boolean);
@@ -956,16 +972,39 @@ function renderMechanics() {
   const link = (n) => `<a href="${esc(mechanics.links[n])}" target="_blank" rel="noopener">${esc(n)}</a>`;
   const proof = {game: ["ok", "game text"], several: ["ok", "several sources"], one: ["part", "one source"]};
   const rules = mechanics.rules.filter(r => hit(r.topic, r.text)), tricks = mechanics.tricks.filter(t => hit(t.text));
-  const currency = mechanics.currency.filter(c => hit(c.name, c.text));
   $("mxOut").innerHTML = `<table><tr><th>Topic</th><th>Rule</th><th>Proof</th><th>Simulator</th></tr>${rules.map(r => `<tr><td>${esc(r.topic)}</td>
       <td>${esc(r.text)}</td><td><span class="pill ${proof[r.proof][0]}">${proof[r.proof][1]}</span> ${r.links.map(link).join(", ")}</td>
       <td>${r.engine ? "yes" : r.engine === false ? "no" : "craft not built yet"}</td></tr>`).join("")}</table>
-    ${tricks.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">Tricks</h3><ul>${tricks.map(t => `<li>${esc(t.text)} <span class="muted">(${link(t.link)})</span></li>`).join("")}</ul>` : ""}
-    <details ${q ? "open" : ""}><summary><b>What each currency does, in the game's own words (${currency.length})</b></summary>
-      <table><tr><th>Currency</th><th>Game text</th><th>Simulator</th></tr>${currency.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.text)}</td><td>${c.modelled ? "yes" : "–"}</td></tr>`).join("")}</table></details>`;
+    ${tricks.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">Tricks</h3><ul>${tricks.map(t => `<li>${esc(t.text)} <span class="muted">(${link(t.link)})</span></li>`).join("")}</ul>` : ""}`;
 }
 $("mxSearch").oninput = renderMechanics;
+let craftList = null;
+async function loadCatalogue() {
+  try {
+    craftList = await api("/api/catalogue?" + new URLSearchParams({item_class: $("ctClass").value}));
+    if ($("ctClass").options.length === 1) $("ctClass").innerHTML += craftList.item_classes.map(c => `<option>${esc(c)}</option>`).join("");
+    renderCatalogue();
+  } catch (e) { $("ctOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+function renderCatalogue() {
+  if (!craftList) return;
+  const words = $("ctSearch").value.toLowerCase().split(/\s+/).filter(Boolean), group = $("ctGroup").value;
+  const found = craftList.rows.filter(r => (!group || r.group === group) &&
+    words.every(w => `${r.text} ${Object.keys(r.cost).join(" ")} ${r.group}`.toLowerCase().includes(w)));
+  const shown = found.slice(0, 200), link = (k, t) => `<a href="${esc(craftList.links[k])}" target="_blank" rel="noopener">${t}</a>`;
+  $("ctOut").innerHTML = `${craftList.hand_kept_lists_current ? "" : '<p class="bad">The Harvest and beast lists were read for an older patch and must be checked again.</p>'}
+    <p class="muted">${found.length} crafts${found.length > shown.length ? `, first ${shown.length} shown: search to narrow it down` : ""}. Bench, essences, fossils and currency come from the game files.
+      ${link("harvest", "Harvest")} and ${link("beasts", "beasts")} were read from poedb on ${esc(craftList.read_on)}. A beast price covers only the named beast.</p>
+    <div class="scroll"><table><tr><th>Type</th><th>What it does</th><th>Cost</th><th class="num">Chaos</th><th>Simulator</th></tr>${shown.map(r => `<tr><td>${esc(r.group)}</td>
+      <td style="white-space:pre-line">${esc(r.text)}</td>
+      <td>${Object.entries(r.cost).map(([n, v]) => `${num(v, 0)} × ${esc(n)}`).join("<br>")}${r.group === "Beast" ? ` <span class="muted">${esc(r.detail)}</span>` : ""}</td>
+      <td class="num">${num(r.chaos)}</td><td>${r.modelled ? "yes" : "no"}</td></tr>`).join("")}</table></div>`;
+}
+$("ctSearch").oninput = renderCatalogue;
+$("ctGroup").onchange = renderCatalogue;
+$("ctClass").onchange = loadCatalogue;
 async function loadCoverage() {
+  loadCatalogue();
   api("/api/mechanics").then(m => { mechanics = m; renderMechanics(); }).catch(e => { $("mxOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; });
   const c = await api("/api/coverage");
   $("covGrid").innerHTML = Object.entries(c.by_status).map(([k, v]) => kv(k.replace(/_/g, " "), v)).join("") +
@@ -976,10 +1015,14 @@ async function loadCoverage() {
 }
 
 $("saveLeague").onclick = async () => { await api("/api/settings", {method: "POST", body: JSON.stringify({league: $("league").value})}); loadStatus(); };
-$("checkUpdates").onclick = async () => { try { const r = await api("/api/updates/check", {method: "POST"}); $("dataOut").textContent = JSON.stringify(r.remote_game_data ? {remote_game_data: r.remote_game_data} : {error: "could not reach the game-data source"}, null, 2); loadStatus(); } catch (e) { $("dataOut").textContent = e.message; } };
-$("fetchMarket").onclick = async () => { $("dataOut").textContent = "Fetching…"; try { $("dataOut").textContent = JSON.stringify(await api("/api/market/fetch", {method: "POST", body: "{}"}), null, 2); loadStatus(); } catch (e) { $("dataOut").textContent = e.message; } };
+$("updateNow").onclick = async () => {
+  $("dataOut").textContent = "Updating… (a new patch downloads for a minute or so)";
+  try { const u = await api("/api/updates/run", {method: "POST"}); $("dataOut").textContent = [...u.done, ...u.problems.map(p => "Problem: " + p)].join("\n"); loadStatus(); }
+  catch (e) { $("dataOut").textContent = e.message; }
+};
 $("saveOverride").onclick = async () => { try { $("dataOut").textContent = JSON.stringify(await api("/api/market/override", {method: "POST", body: JSON.stringify({name: $("ovName").value, chaos_value: +$("ovValue").value})}), null, 2); } catch (e) { $("dataOut").textContent = e.message; } };
 
+setInterval(loadStatus, 60_000);  // shows the result of the background update
 loadStatus(); loadBases(); loadActions().then(renderRx); loadRoi(); loadRecipes(); loadCollected(); loadGuides();
 </script>
 </body>

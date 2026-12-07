@@ -1,0 +1,1106 @@
+{
+ "_source": "Kept by hand, because the game-data export does not contain these lists. The pages do not say which patch they show. Re-read both after every patch and then update reviewed_for_patch.",
+ "reviewed_for_patch": "3.30",
+ "read_on": "2026-12-07",
+ "links": {
+  "beasts": "https://poedb.tw/us/Bestiary_Recipe",
+  "harvest": "https://poedb.tw/us/Horticrafting",
+  "runes": "https://poedb.tw/us/Sun_Rune"
+ },
+ "runes_note": "Settlers of Kalguur (3.25) item for enchanting weapons at the Kingsmarch blacksmith. No readable list of the enchants was found, so the recipes are missing here, and it is not confirmed that runes can still be obtained in 3.30.",
+ "beasts": [
+  {
+   "text": "Create a Rare: Four-Linked Helmet",
+   "beasts": [
+    "Saqawine Rhoa"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create Currency Items: A stack of 4 Jeweller's Orbs",
+   "beasts": [
+    "Craicic Shield Crab"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create Currency Items: Orb of Fusing",
+   "beasts": [
+    "Craicic Sand Spitter"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create Currency Items: A stack of 10 Random Currency",
+   "beasts": [
+    "Saqawine Chimeral"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create Currency Items: A stack of 2 Orbs of Regret",
+   "beasts": [
+    "Craicic Sand Spitter",
+    "Craicic Shield Crab"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create Currency Items: A stack of 3 Orbs of Unmaking",
+   "beasts": [
+    "Farric Frost Hellion Alpha",
+    "Farric Gargantuan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Item",
+   "beasts": [
+    "Craicic Savage Crab"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Ring",
+   "beasts": [
+    "Farric Flame Hellion Alpha"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Amulet",
+   "beasts": [
+    "Farric Chieftain"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Belt",
+   "beasts": [
+    "Farric Ape"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Flask",
+   "beasts": [
+    "Farric Goatman"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Helmet",
+   "beasts": [
+    "Farric Gargantuan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Body Armour",
+   "beasts": [
+    "Farric Ursa"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Boots",
+   "beasts": [
+    "Saqawine Retch"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Gloves",
+   "beasts": [
+    "Fenumal Widow"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Claw or Dagger",
+   "beasts": [
+    "Craicic Watcher"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Mace or Sceptre",
+   "beasts": [
+    "Saqawine Cobra"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Shield or Quiver",
+   "beasts": [
+    "Fenumal Devourer"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Sword or Axe",
+   "beasts": [
+    "Saqawine Blood Viper"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Staff",
+   "beasts": [
+    "Fenumal Queen"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Bow",
+   "beasts": [
+    "Farric Goliath"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Wand",
+   "beasts": [
+    "Fenumal Scrabbler"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create a Unique: Map",
+   "beasts": [
+    "Farric Taurus"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Transform an Item: Reroll a Talisman Base Type (Retains Implicit and Explicit Modifiers)",
+   "beasts": [
+    "Craicic Squid"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Transform an Item: Adds 500m Experience to an Exceptional Support Gem",
+   "beasts": [
+    "Wild Brambleback"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Transform an Item: Reroll a Synthesis Implicit Modifier on a Unique Item",
+   "beasts": [
+    "Vivid Vulture"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: 23% Quality Corrupted Gem",
+   "beasts": [
+    "Farric Magma Hound"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: Level 21 Corrupted Gem",
+   "beasts": [
+    "Farric Pit Hound"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: Fully-linked Six-socket Rare",
+   "beasts": [
+    "Saqawine Vulture"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: Shaper Guardian, Elder Guardian or Conqueror Map",
+   "beasts": [
+    "Vivid Abberarach"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: Synthesis Unique Map",
+   "beasts": [
+    "Primal Rhex Matriarch"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: A stack of Threads",
+   "beasts": [
+    "Primal Crushclaw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Item: Nightmare Map",
+   "beasts": [
+    "Primal Cystcaller"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Imprint: Of a Magic Item",
+   "beasts": [
+    "Craicic Croaker"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Create an Imprint: Of a Rare Talisman",
+   "beasts": [
+    "Fenumal Plagued Arachnid"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Corrupt a Map: To have an Implicit Modifier",
+   "beasts": [
+    "Craicic Vassal"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Corrupt a Map: Twice",
+   "beasts": [
+    "Craicic Vassal",
+    "Fenumal Scorpion"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Fracture a Modifier: On a Rare Talisman with at least 4 modifiers",
+   "beasts": [
+    "Farric Frost Hellion Alpha"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Suffix, Remove a Random Prefix",
+   "beasts": [
+    "Farric Lynx Alpha"
+   ],
+   "engine": "beast_suffix_for_prefix"
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Prefix, Remove a Random Suffix",
+   "beasts": [
+    "Farric Wolf Alpha"
+   ],
+   "engine": "beast_prefix_for_suffix"
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to a Shaper Item",
+   "beasts": [
+    "Fenumal Devourer",
+    "Craicic Maw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to an Elder Item",
+   "beasts": [
+    "Saqawine Blood Viper",
+    "Craicic Maw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to a Redeemer Item",
+   "beasts": [
+    "Fenumal Queen",
+    "Craicic Maw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to a Hunter Item",
+   "beasts": [
+    "Craicic Watcher",
+    "Craicic Maw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to a Crusader Item",
+   "beasts": [
+    "Farric Goliath",
+    "Craicic Maw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to a Warlord Item",
+   "beasts": [
+    "Fenumal Scrabbler",
+    "Craicic Maw"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a Mod to a Rare Map",
+   "beasts": [
+    "Craicic Savage Crab",
+    "Saqawine Cobra"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify Mods on an Item: Add a crafted Meta-modifier to a non-Unique Item",
+   "beasts": [
+    "Wild Bristle Matron"
+   ],
+   "engine": "beast_metamod"
+  },
+  {
+   "text": "Modify Mods on an Item: Reroll a Watcher's Eye Modifier",
+   "beasts": [
+    "Wild Hellion Alpha"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Convert this Unique Item: Into Another Random Unique Item",
+   "beasts": [
+    "Fenumal Scorpion"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Open a Portal: to Farrul's Den",
+   "beasts": [
+    "Farric Tiger Alpha"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Open a Portal: to Saqawal's Roost",
+   "beasts": [
+    "Saqawine Rhex"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Open a Portal: to Fenumus' Lair",
+   "beasts": [
+    "Fenumal Hybrid Arachnid"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Open a Portal: to Craiceann's Cove",
+   "beasts": [
+    "Craicic Spider Crab"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Aspect of the Cat skill",
+   "beasts": [
+    "Farrul, First of the Plains"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Aspect of the Avian skill",
+   "beasts": [
+    "Saqawal, First of the Sky"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Aspect of the Spider skill",
+   "beasts": [
+    "Fenumus, First of the Night"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Aspect of the Crab skill",
+   "beasts": [
+    "Craiceann, First of the Deep"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Level 30 Aspect of the Cat skill",
+   "beasts": [
+    "Farrul, First of the Plains",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Level 30 Aspect of the Avian skill",
+   "beasts": [
+    "Saqawal, First of the Sky",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Level 30 Aspect of the Spider skill",
+   "beasts": [
+    "Fenumus, First of the Night",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Craft an Aspect Skill onto an Item: Level 30 Aspect of the Crab skill",
+   "beasts": [
+    "Craiceann, First of the Deep",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Sacrifice an Exceptional Support Gem: for 3 high Level, high Quality Support Gems",
+   "beasts": [
+    "Vivid Watcher"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Apply a Hinekora's Lock: To a Magic Item",
+   "beasts": [
+    "Craicic Croaker",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Fracture two Modifiers: On a Rare Talisman with at least 6 modifiers",
+   "beasts": [
+    "Fenumal Plagued Arachnid",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify an Item: to Have Maximum Possible Links",
+   "beasts": [
+    "Craicic Sand Spitter",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Modify an Item: to Have Maximum Possible Number of Sockets",
+   "beasts": [
+    "Craicic Shield Crab",
+    "Black Mórrigan"
+   ],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Life or Mana Flask: Adds \"of Convection\" (flask must have no existing Suffix)",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Life or Mana Flask: Adds \"of Damping\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Life or Mana Flask: Adds \"of Sealing\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Life or Mana Flask: Adds \"of Earthing\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Life or Mana Flask: Adds \"of the Antitoxin\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Life or Mana Flask: Adds \"of Warding\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Utility Flask: Adds \"of the Lizard\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Utility Flask: Adds \"of the Skunk\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Utility Flask: Adds \"of the Conger\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Utility Flask: Adds \"of the Deer\"",
+   "beasts": [],
+   "engine": null
+  },
+  {
+   "text": "Add a Mod to a Utility Flask: Adds \"of the Urchin\"",
+   "beasts": [],
+   "engine": null
+  }
+ ],
+ "harvest": [
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Fire modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 50
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Cold modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 50
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Lightning modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 50
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Physical modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 50
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Life modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 75
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Defence modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 75
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Chaos modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 100
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including an Attack modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 75
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Caster modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 75
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Speed modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 150
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Critical modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 150
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Minion modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 200,
+    "Crystallised Rancour": 3
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including an Elemental modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 200,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including an Attribute modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 200,
+    "Crystallised Rancour": 2
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Mana modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 200,
+    "Crystallised Rancour": 2
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item with random modifiers, including a Drop modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 200,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_reforge"
+  },
+  {
+   "text": "Reforge a Rare item, more likely to receive the same modifier types",
+   "cost": {
+    "Wild Crystallised Lifeforce": 200
+   },
+   "engine": "harvest_reforge_same"
+  },
+  {
+   "text": "Reforge a Rare item, less likely to receive the same modifier types",
+   "cost": {
+    "Wild Crystallised Lifeforce": 200
+   },
+   "engine": null
+  },
+  {
+   "text": "Sacrifice a Rare Corrupted Map; create a new Corrupted Map of the same tier and rarity",
+   "cost": {
+    "Wild Crystallised Lifeforce": 200
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Fossils into a different type of Fossil (cost proportional to stack size)",
+   "cost": {
+    "Wild Crystallised Lifeforce": 30
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Oils into a different colour of Oil (cost proportional to stack size)",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 30
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Catalysts into a different type of Catalyst (cost proportional to stack size)",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 30
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Essences into a different type of the same tier (cost proportional to stack size)",
+   "cost": {
+    "Primal Crystallised Lifeforce": 30
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Timeless Splinters or a Timeless Emblem into another type (cost proportional to stack size)",
+   "cost": {
+    "Primal Crystallised Lifeforce": 4
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Delirium Orbs into a different type of Delirium Orb (cost proportional to stack size)",
+   "cost": {
+    "Primal Crystallised Lifeforce": 30
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of League-Specific Astrolabes into a different type (cost proportional to stack size)",
+   "cost": {
+    "Primal Crystallised Lifeforce": 400
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a Divination Card into another random Divination Card",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 75
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a Cold Resistance modifier into a similar-tier Fire Resistance modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 300,
+    "Wild Crystallised Lifeforce": 300
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Lightning Resistance modifier into a similar-tier Fire Resistance modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 300,
+    "Wild Crystallised Lifeforce": 300
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Fire Resistance modifier into a similar-tier Cold Resistance modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 300,
+    "Primal Crystallised Lifeforce": 300
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Lightning Resistance modifier into a similar-tier Cold Resistance modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 300,
+    "Primal Crystallised Lifeforce": 300
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Fire Resistance modifier into a similar-tier Lightning Resistance modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 300,
+    "Vivid Crystallised Lifeforce": 300
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Cold Resistance modifier into a similar-tier Lightning Resistance modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 300,
+    "Vivid Crystallised Lifeforce": 300
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Cold Damage modifier into a similar-tier Fire Damage modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 300,
+    "Wild Crystallised Lifeforce": 300,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Lightning Damage modifier into a similar-tier Fire Damage modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 300,
+    "Wild Crystallised Lifeforce": 300,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Fire Damage modifier into a similar-tier Cold Damage modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 300,
+    "Primal Crystallised Lifeforce": 300,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Lightning Damage modifier into a similar-tier Cold Damage modifier",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 300,
+    "Primal Crystallised Lifeforce": 300,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Fire Damage modifier into a similar-tier Lightning Damage modifier",
+   "cost": {
+    "Wild Crystallised Lifeforce": 300,
+    "Vivid Crystallised Lifeforce": 300,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a Cold Damage modifier into a similar-tier Lightning Damage modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 300,
+    "Vivid Crystallised Lifeforce": 300,
+    "Crystallised Rancour": 1
+   },
+   "engine": "harvest_swap"
+  },
+  {
+   "text": "Change a stack of Shaper Fragments into other random Shaper Fragments (cost proportional to stack size)",
+   "cost": {
+    "Wild Crystallised Lifeforce": 500
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Elder Fragments into other random Elder Fragments (cost proportional to stack size)",
+   "cost": {
+    "Primal Crystallised Lifeforce": 500
+   },
+   "engine": null
+  },
+  {
+   "text": "Change a stack of Conqueror Fragments into other random Conqueror Fragments (cost proportional to stack size)",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 500
+   },
+   "engine": null
+  },
+  {
+   "text": "Change Fragments of Terror or Emptiness into the other, or Fragments of Shape or Knowledge into the other (cost proportional to stack size)",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 800
+   },
+   "engine": null
+  },
+  {
+   "text": "Sacrifice up to half a stack of Divination Cards to receive between 0 and twice that amount of the same Card",
+   "cost": {
+    "Wild Crystallised Lifeforce": 1000,
+    "Vivid Crystallised Lifeforce": 1000,
+    "Primal Crystallised Lifeforce": 1000
+   },
+   "engine": null
+  },
+  {
+   "text": "Sacrifice a Corrupted Gem to gain 50% of its total experience stored as a Facetor's Lens",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 4000
+   },
+   "engine": null
+  },
+  {
+   "text": "Randomise the Influence types on an Influenced Normal, Magic or Rare Item, and reforge it with new random modifiers",
+   "cost": {
+    "Primal Crystallised Lifeforce": 1000
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1 Maximum Life per 2% quality",
+   "cost": {
+    "Wild Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1 Maximum Mana per 2% quality",
+   "cost": {
+    "Primal Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1 Strength per 2% quality",
+   "cost": {
+    "Wild Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1 Dexterity per 2% quality",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1 Intelligence per 2% quality",
+   "cost": {
+    "Primal Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1% to Fire Resistance per 2% quality",
+   "cost": {
+    "Wild Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1% to Cold Resistance per 2% quality",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Body Armour: +1% to Lightning Resistance per 2% quality",
+   "cost": {
+    "Primal Crystallised Lifeforce": 3250
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Melee Weapon: +0.1 metres Weapon Range per 10% Quality",
+   "cost": {
+    "Wild Crystallised Lifeforce": 5000
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Weapon: 1% increased Area of Effect per 4% Quality",
+   "cost": {
+    "Wild Crystallised Lifeforce": 5000
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Weapon: 1% increased Accuracy per 2% Quality",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 5000
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Weapon: 1% increased Attack Speed per 8% Quality",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 5000
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Weapon: 1% increased Critical Strike Chance per 4% Quality",
+   "cost": {
+    "Primal Crystallised Lifeforce": 5000
+   },
+   "engine": null
+  },
+  {
+   "text": "Enchant a Weapon: 1% increased Elemental Damage per 2% Quality",
+   "cost": {
+    "Primal Crystallised Lifeforce": 5000
+   },
+   "engine": null
+  },
+  {
+   "text": "Transform a Support Gem to a random Support Gem of the same colour",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 500,
+    "Crystallised Rancour": 1
+   },
+   "engine": null
+  },
+  {
+   "text": "Add a new Fire modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Wild Crystallised Lifeforce": 15000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Cold modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 15000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Lightning modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Primal Crystallised Lifeforce": 15000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Physical modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 15000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Life modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Wild Crystallised Lifeforce": 17500,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Defence modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Primal Crystallised Lifeforce": 17500,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Chaos modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 17500,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Attack modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Wild Crystallised Lifeforce": 17500,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Caster modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Primal Crystallised Lifeforce": 17500,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Speed modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Vivid Crystallised Lifeforce": 20000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Add a new Critical modifier and remove another random modifier from a non-Influenced item",
+   "cost": {
+    "Primal Crystallised Lifeforce": 20000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": "harvest_add_remove"
+  },
+  {
+   "text": "Reforge an Influenced Rare item with random modifiers, including an Influence modifier",
+   "cost": {
+    "Primal Crystallised Lifeforce": 5000,
+    "Sacred Crystallised Lifeforce": 1
+   },
+   "engine": null
+  }
+ ]
+}
