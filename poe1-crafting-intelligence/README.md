@@ -18,6 +18,7 @@ A personal, local assistant for **Path of Exile 1**: crafting, farming, bosses a
 - **ROI:** each plan gets a *Check prices on the trade site* button (a pre-filled search you open yourself; the app never searches or reads the trade site). Enter the sale price to see profit and ROI per route, and save it to the **ROI board**, which lists your crafts by expected profit.
 - **Simulator:** repeat a currency until a target is hit. Reports a Monte Carlo estimate with a 95% interval, attempt percentiles, expected cost when prices are known, and the assumptions used.
 - **All Crafts:** one searchable, priced list of every bench option, essence, fossil and currency in the game files, all 73 Harvest crafts and all 78 beast recipes, and the rules for how mechanics affect each other.
+- **Crafting handbook:** what the special orbs, beasts, fractured bases, Eldritch implicits and the Genesis Tree are good for, checked for 3.30.
 - **Automatic updates:** new game data and prices are fetched when the app starts and every 6 hours.
 - **Coverage dashboard:** every known mechanic and how well it is supported. It does not claim 100%.
 - **Patch gate:** if game data moves to a patch the rules weren't reviewed for, every result is flagged.

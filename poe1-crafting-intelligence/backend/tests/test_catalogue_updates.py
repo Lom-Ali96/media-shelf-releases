@@ -1,4 +1,7 @@
+import json
+import re
 import shutil
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -36,6 +39,29 @@ def test_every_bench_option_is_listed(real_gd):
     ring = catalogue.rows(real_gd, "Ring")
     assert 0 < sum(r["group"] == "Bench" for r in ring) < len(real_gd.bench_options)
     assert any(r["group"] == "Essence" and r["cost"] == {"Deafening Essence of Greed": 1} and "Life" in r["text"] for r in ring)
+
+
+@pytest.mark.realdata
+def test_every_bench_craft_says_where_it_is_unlocked(real_gd):
+    rows = catalogue.rows(real_gd)
+    bench = [r for r in rows if r["group"] == "Bench"]
+    assert len(bench) == len(real_gd.bench_options) and all(r["unlock"] for r in bench)
+    white = next(r for r in bench if r["text"] == "All sockets white")
+    assert white["cost"] == {"Orb of Scouring": 1} and white["unlock"] == "The Mines Level 1"
+    assert {r["affix"] for r in bench} == {"prefix", "suffix", ""}
+    assert len([r for r in rows if r["group"] == "Map"]) == 18
+
+
+@pytest.mark.realdata
+def test_handbook_and_shopping_data(real_gd):
+    guides = json.loads((Path(catalogue.__file__).parent / "guides.json").read_text(encoding="utf-8"))
+    known = {b.name for b in real_gd.bases.values()} | {b for r in catalogue.LISTS["beasts"] for b in r["beasts"]}
+    assert not {e["icon"] for e in guides["handbook"]["entries"]} - known - {""}
+    affixes = {m.name for m in real_gd.mods.values()}
+    for c in guides["sheet"]["crafts"]:
+        assert c["trade"] and all(name and re.fullmatch(r"\w{8,12}", sid) for name, sid in c["trade"]), c["name"]
+        for s in c.get("stash_search", []):
+            assert len(s) <= 250 and not set(re.findall(r"\^([^|\"]+)", s)) - affixes, (c["name"], s)
 
 
 def test_catalogue_warns_after_a_patch(gd, conn, monkeypatch):

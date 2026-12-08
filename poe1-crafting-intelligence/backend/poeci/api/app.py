@@ -583,7 +583,9 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     @app.get("/api/guides")
     def guides():
         """Guide library: Craft of Exile's guide index (links) and our recipes/notes from the written guides."""
-        return json.loads(GUIDES.read_text(encoding="utf-8"))
+        out, lg = json.loads(GUIDES.read_text(encoding="utf-8")), league()
+        prices = {n: poeninja.price_of(st.conn, lg, n) for n in {e["icon"] for e in out["handbook"]["entries"]} - {""}} if lg else {}
+        return out | {"league": lg, "prices": {n: p["chaos_value"] for n, p in prices.items() if p}}
 
     # ------------------------------------------------------------ strategies, atlas tree, acts
     @app.get("/api/strategies")

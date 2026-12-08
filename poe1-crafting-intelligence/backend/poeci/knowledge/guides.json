@@ -3611,6 +3611,16 @@
      "Remove the third modifier with an Annulment Orb; start again if it hits the mana.",
      "Lock the prefixes and use the Harvest critical reforge until the best critical multiplier.",
      "Finish with Sinistral Catalysts."
+    ],
+    "trade": [
+     [
+      "Focused Amulet Base",
+      "Ypa6L06bFY"
+     ],
+     [
+      "Finished item",
+      "rPmdm6VgHQ"
+     ]
     ]
    },
    {
@@ -3631,7 +3641,7 @@
      "Orb of Remembrance",
      "Orb of Dominance",
      "Craicic Croaker",
-     "Black M\u00f3rrigan",
+     "Black Mórrigan",
      "Awakener's Orb",
      "Veiled Chaos Orb"
     ],
@@ -3642,6 +3652,20 @@
      "Buy or make Hunter boots with elevated Tailwind.",
      "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
      "Lock the suffixes, use a Veiled Chaos Orb for movement speed, then craft life."
+    ],
+    "trade": [
+     [
+      "Velour Boots 30%",
+      "EBdqlekYu5"
+     ],
+     [
+      "Boots that already have Tailwind",
+      "zboDD5RKF4"
+     ],
+     [
+      "Finished item",
+      "EBdZdB3RT5"
+     ]
     ]
    },
    {
@@ -3663,6 +3687,20 @@
      "Four-fossil resonator until the two +1 gem suffixes are there with an open suffix and no prefixes.",
      "Craft 'Cannot roll Attack Modifiers' and use an Exalted Orb for +1 spell gems.",
      "Cheap finish: multimod with the support gem and minion crafts. Expensive finish: veiled modifier."
+    ],
+    "trade": [
+     [
+      "Base with +1",
+      "rPmp2VpmfQ"
+     ],
+     [
+      "Base without the modifier",
+      "glJ4Voe5FQ"
+     ],
+     [
+      "Finished item",
+      "QLR92RXvCw"
+     ]
     ]
    },
    {
@@ -3691,6 +3729,16 @@
      "Lock the suffixes and reforge fire for a second resistance.",
      "Lock again and use a Veiled Chaos Orb for the area modifier.",
      "Craft the damage conversion and finish the Eldritch implicits."
+    ],
+    "trade": [
+     [
+      "Phantom Mitts 28%+",
+      "zbo5WDwqc4"
+     ],
+     [
+      "Finished item",
+      "JBy4WGJWUl"
+     ]
     ]
    },
    {
@@ -3712,7 +3760,7 @@
      "Orb of Remembrance",
      "Orb of Dominance",
      "Craicic Croaker",
-     "Black M\u00f3rrigan",
+     "Black Mórrigan",
      "Awakener's Orb",
      "Veiled Exalted Orb"
     ],
@@ -3724,6 +3772,28 @@
      "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
      "Lock the suffixes and reforge critical: this adds Elusive.",
      "Lock again, add movement speed with a Veiled Exalted Orb (about half the tries), then craft life."
+    ],
+    "trade": [
+     [
+      "Item level 84 (best resistance)",
+      "6zpv5dYkhG"
+     ],
+     [
+      "Item level 85 (best spell suppression)",
+      "MdBZ9Z3RFJ"
+     ],
+     [
+      "Boots that already have Tailwind",
+      "zboDD5RKF4"
+     ],
+     [
+      "Finished item (resistance)",
+      "X3Q2z3VkSP"
+     ],
+     [
+      "Finished item (suppression)",
+      "opoP0KkKUl"
+     ]
     ]
    },
    {
@@ -3748,6 +3818,20 @@
      "'Cannot roll Caster Modifiers' protects both good prefixes while you annul the bad one.",
      "Multimod with a lock, then Harvest add/remove life.",
      "Lock the prefixes and reforge critical. A veiled suffix can finish the item."
+    ],
+    "trade": [
+     [
+      "Without implicit",
+      "Lg2wD6yltn"
+     ],
+     [
+      "With +1 maximum endurance charge",
+      "KlBVk2vns5"
+     ],
+     [
+      "Finished item",
+      "YpoWqzYXhY"
+     ]
     ]
    },
    {
@@ -3773,6 +3857,24 @@
      "Essence of Horror until the best Faster Casting with an open suffix.",
      "Lock the suffixes and reforge critical, then lock again and reforge speed.",
      "Craft projectile speed."
+    ],
+    "trade": [
+     [
+      "Fingerless Gloves",
+      "G6mJQ0GYIb"
+     ],
+     [
+      "Warlock Gloves with high quality",
+      "nrJmL8nRH0"
+     ],
+     [
+      "Gloves with shaper influence",
+      "Lg2o0ppYUn"
+     ],
+     [
+      "Finished item",
+      "jWJZKZEltX"
+     ]
     ]
    },
    {
@@ -3798,6 +3900,16 @@
      "Lock the prefixes and scour if the suffixes are full.",
      "Lock the prefixes again, then a Veiled Chaos Orb for minion cast speed.",
      "Craft the spell trigger."
+    ],
+    "trade": [
+     [
+      "Convoking Wand item level 84",
+      "RJyDb2aZh7"
+     ],
+     [
+      "Finished item",
+      "Yp9OpG7XIY"
+     ]
     ]
    },
    {
@@ -3823,6 +3935,16 @@
      "Fracture that modifier (1 in 4).",
      "Dense Fossils until the energy shield is good enough.",
      "Lock the prefixes and use a Veiled Chaos Orb for the ES regeneration suffix."
+    ],
+    "trade": [
+     [
+      "Item level 86 with 27% quality",
+      "G6boMLL8sb"
+     ],
+     [
+      "Finished item",
+      "EBnPm54KS5"
+     ]
     ]
    },
    {
@@ -3847,6 +3969,16 @@
      "Essence of Insanity on a high-quality base; with 4 modifiers, try to fracture its modifier.",
      "Essence of Woe until the energy shield is good.",
      "Lesser Ichor, block one suffix with a cheap craft, then Exalted Orbs and Eldritch Annulments until intelligence."
+    ],
+    "trade": [
+     [
+      "Gloves with 27% quality",
+      "glj2oO5gFQ"
+     ],
+     [
+      "Finished item",
+      "mk4We2rrI6"
+     ]
     ]
    },
    {
@@ -3870,6 +4002,16 @@
      "Fire damage essence until a top resistance with an open prefix and suffix.",
      "Lock the suffixes and reforge chaos.",
      "Use Wild Bristle Matron for another lock, scour, then Harvest add/remove life."
+    ],
+    "trade": [
+     [
+      "Base",
+      "pJY0VL4bt0"
+     ],
+     [
+      "Finished item",
+      "yYEProPOFR"
+     ]
     ]
    },
    {
@@ -3895,6 +4037,20 @@
      "Add Elder influence, then Essence of Horror until Burning Damage.",
      "Lock the suffixes and use the influence reforge until Concentrated Effect.",
      "Craft area gems, or gamble on a veiled modifier."
+    ],
+    "trade": [
+     [
+      "Item level 82 Arch Demon Crown",
+      "Ogna8JlVUE"
+     ],
+     [
+      "Giantslayer Helmet 28%+",
+      "EBdR8KBLC5"
+     ],
+     [
+      "Finished item",
+      "V5LwGE0oHp"
+     ]
     ]
    },
    {
@@ -3915,7 +4071,7 @@
      "Orb of Remembrance",
      "Orb of Dominance",
      "Craicic Croaker",
-     "Black M\u00f3rrigan",
+     "Black Mórrigan",
      "Awakener's Orb",
      "Veiled Exalted Orb"
     ],
@@ -3925,6 +4081,20 @@
      "Prepare Hunter gloves with the elevated extra strike target.",
      "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
      "Finish with attack speed or a veiled suffix and Aspect of the Cat."
+    ],
+    "trade": [
+     [
+      "25%+ Spiked Gloves",
+      "OgnDoqX8FE"
+     ],
+     [
+      "Ready for the Orb of Dominance",
+      "2K9M2rBpIk"
+     ],
+     [
+      "Finished item",
+      "RJyRmkYGc7"
+     ]
     ]
    },
    {
@@ -3944,7 +4114,7 @@
      "Orb of Remembrance",
      "Orb of Dominance",
      "Craicic Croaker",
-     "Black M\u00f3rrigan",
+     "Black Mórrigan",
      "Awakener's Orb",
      "Foulborn Exalted Orb"
     ],
@@ -3953,6 +4123,24 @@
      "Elevate both with Orbs of Dominance.",
      "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
      "Lock the suffixes and reforge life, then craft the last prefix."
+    ],
+    "trade": [
+     [
+      "Item level 85 Spiked Gloves Warlord",
+      "9zDbgWLRfK"
+     ],
+     [
+      "Ready for the Orb of Dominance",
+      "glJEv9G2IQ"
+     ],
+     [
+      "Base",
+      "d84KYPwbUJ"
+     ],
+     [
+      "Finished item",
+      "8rdbDD7nFV"
+     ]
     ]
    },
    {
@@ -3974,6 +4162,16 @@
      "Harvest life reforge until the best life, then annul until it stands alone.",
      "Craft 'Cannot roll Attack Modifiers' and use Harvest add/remove physical.",
      "Craft +1 minimum frenzy charge and use Fertile Catalysts."
+    ],
+    "trade": [
+     [
+      "Focused Amulet",
+      "Ypa6L06bFY"
+     ],
+     [
+      "Finished item",
+      "BgBJBmq3S8"
+     ]
     ]
    },
    {
@@ -3998,6 +4196,16 @@
      "Four-fossil resonator until +1 spell gems with two open prefixes.",
      "Craft 'Cannot roll Attack Modifiers' and use Harvest add/remove physical for +1 physical spells.",
      "Multimod with damage and cast speed."
+    ],
+    "trade": [
+     [
+      "Fractured tier 2+ physical damage over time",
+      "bGpqWrdOuL"
+     ],
+     [
+      "Finished item",
+      "8rd72GM2iV"
+     ]
     ]
    },
    {
@@ -4025,6 +4233,20 @@
      "Lock the suffixes and reforge fire.",
      "Lesser Ember, block a prefix with a craft, then Exalted Orbs and Eldritch Annulments until top life.",
      "Craft the area gem level."
+    ],
+    "trade": [
+     [
+      "Fractured Giantslayer '+2 Minion'",
+      "Z6Z4yrB6SQ"
+     ],
+     [
+      "Giantslayer Helmet 28%+",
+      "8rd79WqqFV"
+     ],
+     [
+      "Finished item",
+      "BgQmL4XXI8"
+     ]
     ]
    },
    {
@@ -4051,6 +4273,20 @@
      "Essence of Loathing until a top resistance with an open suffix.",
      "Lock the suffixes and reforge chaos.",
      "Roll the life prefix with Lesser Ember, Exalted Orbs and Eldritch Annulments."
+    ],
+    "trade": [
+     [
+      "Fractured Giantslayer '+2 Minion'",
+      "Z6Z4yrB6SQ"
+     ],
+     [
+      "Giantslayer Helmet 28%+",
+      "8rd79WqqFV"
+     ],
+     [
+      "Finished item",
+      "D649yEG7H5"
+     ]
     ]
    },
    {
@@ -4074,6 +4310,20 @@
      "Essence of Envy until the best life regeneration.",
      "Lock the suffixes and reforge fire.",
      "Lock again and unveil the fire conversion with a Veiled Chaos Orb."
+    ],
+    "trade": [
+     [
+      "Fractured Maximum Life",
+      "lgJEMZL2fV"
+     ],
+     [
+      "Item level 85 27% Gloves",
+      "QLR042JOuw"
+     ],
+     [
+      "Finished item",
+      "Z6Z0ywK7TQ"
+     ]
     ]
    },
    {
@@ -4099,6 +4349,20 @@
      "Essence of Spite until a top resistance with an open suffix.",
      "Lock the suffixes and reforge chaos.",
      "Roll movement speed with Lesser Ember, Exalted Orbs and Eldritch Annulments."
+    ],
+    "trade": [
+     [
+      "Max Life Fractured Boots",
+      "op7LKX7gcl"
+     ],
+     [
+      "Base with 28% quality",
+      "Lg28vmWlhn"
+     ],
+     [
+      "Finished item",
+      "RJygpR2Gi7"
+     ]
     ]
    },
    {
@@ -4122,6 +4386,20 @@
      "Essence of Sorrow for dexterity, then fracture it.",
      "Essence of Envy until a top resistance.",
      "Lock the suffixes and reforge life, or roll life with Eldritch currency."
+    ],
+    "trade": [
+     [
+      "Fractured 'Dex' Armour Gloves",
+      "Lg28gJgjIn"
+     ],
+     [
+      "Base with 28% quality",
+      "2K9RKmweuk"
+     ],
+     [
+      "Finished item",
+      "EBdv333YS5"
+     ]
     ]
    },
    {
@@ -4144,6 +4422,20 @@
      "Essence of Woe until the best chaos damage with an open prefix and suffix.",
      "Lock the prefixes and unveil chaos penetration with a Veiled Chaos Orb.",
      "Lock the prefixes and use the Harvest critical or speed reforge."
+    ],
+    "trade": [
+     [
+      "Item level 83+ Attack Speed Claw",
+      "aLkWnDZ7Ce"
+     ],
+     [
+      "Item level 83+ Crit Multi Claw",
+      "02a4DQOOIg"
+     ],
+     [
+      "Finished item",
+      "kyJ82jjjC5"
+     ]
     ]
    },
    {
@@ -4169,6 +4461,19 @@
      "Lock the prefixes and use a Veiled Chaos Orb for % physical damage.",
      "Lock again and reforge physical until Culling Strike.",
      "Craft the last suffix."
+    ],
+    "trade": [
+     [
+      "Base",
+      "5n5nld5nta"
+     ],
+     [
+      "Finished item",
+      "rPwPddzruQ"
+     ]
+    ],
+    "stash_search": [
+     "\"^Flaring|^Merciless|^Tyrannical|^Cruel\""
     ]
    },
    {
@@ -4195,6 +4500,20 @@
      "Add Memory Strands, then Harvest physical reforge for damage reduction and maximum resistance.",
      "With 2 prefixes and 2 suffixes: Hunter's Exalted Orb for the reservation modifier (about 1 in 4).",
      "Wild Bristle Matron for a suffix lock, then reforge life."
+    ],
+    "trade": [
+     [
+      "Ezomyte Tower Shield 30%",
+      "d8pZw9WRhJ"
+     ],
+     [
+      "Finished item",
+      "aLe9MXvaSe"
+     ],
+     [
+      "Finished item (without % maximum life)",
+      "vea0plOXFE"
+     ]
     ]
    },
    {
@@ -4215,7 +4534,7 @@
      "Orb of Remembrance",
      "Orb of Dominance",
      "Craicic Croaker",
-     "Black M\u00f3rrigan",
+     "Black Mórrigan",
      "Awakener's Orb",
      "Foulborn Exalted Orb"
     ],
@@ -4224,6 +4543,20 @@
      "Hunter helmet with the chaos resistance aura, elevated.",
      "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
      "Lock the suffixes and reforge life; the last prefix is luck."
+    ],
+    "trade": [
+     [
+      "Helmet with 29% quality",
+      "yYewRoB8sR"
+     ],
+     [
+      "Helmet that already has the chaos resistance modifier",
+      "6zDMkrZ9sG"
+     ],
+     [
+      "Finished item",
+      "02LBjJgwIg"
+     ]
     ]
    },
    {
@@ -4244,7 +4577,7 @@
     "uses": [
      "Orb of Remembrance",
      "Craicic Croaker",
-     "Black M\u00f3rrigan",
+     "Black Mórrigan",
      "Awakener's Orb",
      "Foulborn Exalted Orb"
     ],
@@ -4253,6 +4586,20 @@
      "Buy a Hunter shield with the reservation modifier.",
      "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
      "Lock the suffixes and use the influence reforge for +1 totem."
+    ],
+    "trade": [
+     [
+      "Base",
+      "BgJXrgZXf8"
+     ],
+     [
+      "Shield with 'Reservation'",
+      "yYeBnlmjFR"
+     ],
+     [
+      "Finished item",
+      "op4Gm9RkUl"
+     ]
     ]
    },
    {
@@ -4274,6 +4621,16 @@
      "Essence of Wrath until a good roll, then fracture the lightning damage.",
      "Essence of Hatred until the best critical multiplier.",
      "Multimod with spell damage and the other critical modifier."
+    ],
+    "trade": [
+     [
+      "Base",
+      "PP8P82MkiL"
+     ],
+     [
+      "Finished item",
+      "veaeaqlMhE"
+     ]
     ]
    },
    {
@@ -4297,6 +4654,23 @@
      "Buy a Vaal Axe with fractured % physical damage (second-best tier or better).",
      "Essence of Contempt until a good hybrid physical modifier with an open suffix.",
      "Lock the prefixes, reforge speed, then craft the last modifier."
+    ],
+    "trade": [
+     [
+      "Item level 83 Vaal Axe",
+      "Z6Zo8rPbTQ"
+     ],
+     [
+      "Fractured T2+ %Phys Vaal Axe",
+      "RJyRRE7WI7"
+     ],
+     [
+      "Finished item",
+      "6z8rkwZ6hG"
+     ]
+    ],
+    "stash_search": [
+     "\"^Merciless|^Tyrannical|^Flaring|^Tempered|^Dictator's|^Emperor's|^Cruel\""
     ]
    },
    {
@@ -4321,6 +4695,23 @@
      "Buy a Spine Bow with one fractured elemental damage modifier.",
      "Essence of a second element until the third one appears too.",
      "Lock the prefixes and use a Veiled Chaos Orb for attack speed or critical chance; craft the other."
+    ],
+    "trade": [
+     [
+      "Spine Bow item level 82",
+      "PPygj07qcL"
+     ],
+     [
+      "Spine Bow Fractured",
+      "KlBL7bBMc5"
+     ],
+     [
+      "Finished item",
+      "G6lXGD9Zib"
+     ]
+    ],
+    "stash_search": [
+     "\"^Cremating|^Carbonising|^Crystalising|^Entombing|^Vapourising|^Electrocuting\""
     ]
    },
    {
@@ -4345,6 +4736,27 @@
      "Essence of Woe until the other ES prefix is good.",
      "Lesser Ichor, block a suffix, then Exalted Orbs and Eldritch Annulments until intelligence.",
      "Craft % attributes."
+    ],
+    "trade": [
+     [
+      "Item level 86 Twilight Regalia",
+      "vej7EXvzfE"
+     ],
+     [
+      "Fractured tier 2+ % energy shield",
+      "pJEDR0bbt0"
+     ],
+     [
+      "Fractured tier 1 % energy shield and block",
+      "V5gj6MGrTp"
+     ],
+     [
+      "Finished item",
+      "OgnRaLK0uE"
+     ]
+    ],
+    "stash_search": [
+     "\"^Resplendent|^Seraphim's|^Incandescent|^Unfaltering|^Unassailable|^Djinn's\""
     ]
    },
    {
@@ -4367,6 +4779,19 @@
      "Alterations for the best block, % ES and flat ES on separate shields.",
      "Recombine until all three prefixes are on one shield.",
      "Shaper's Exalted Orb, then lock the prefixes and reforge defence until ES recovery on block."
+    ],
+    "trade": [
+     [
+      "Item level 86 Titanium Spirit Shield",
+      "WvyJ6z6Rum"
+     ],
+     [
+      "Finished item",
+      "nrkJMEolT0"
+     ]
+    ],
+    "stash_search": [
+     "\"^Unyielding|^Unfaltering|^Incandescent\""
     ]
    },
    {
@@ -4389,6 +4814,19 @@
      "Alterations for good fire, cold and lightning damage on separate wands.",
      "Recombine until all three are on one wand.",
      "Lock the prefixes, then a veiled suffix or the Harvest critical or speed craft."
+    ],
+    "trade": [
+     [
+      "Base",
+      "PP8P82MkiL"
+     ],
+     [
+      "Finished item",
+      "aLeL2Ve3fe"
+     ]
+    ],
+    "stash_search": [
+     "\"^Carbonising|^Cremating|^Crystalising|^Entombing|^Vapourising|^Electrocuting\""
     ]
    },
    {
@@ -4412,6 +4850,19 @@
      "Lock the prefixes and reforge critical for less damage taken from critical strikes.",
      "Harvest add/remove fire with locked prefixes.",
      "Craft fire and chaos resistance, then a Crusader's Exalted Orb for the last prefix."
+    ],
+    "trade": [
+     [
+      "Item level 86 base",
+      "D6blYQdBT5"
+     ],
+     [
+      "Finished item",
+      "eRKEyPkwiL"
+     ]
+    ],
+    "stash_search": [
+     "\"^Unyielding|^Oracle's\""
     ]
    },
    {
@@ -4438,6 +4889,24 @@
      "Merge them with an Awakener's Orb and annul the extra modifier.",
      "Prepare an Astrolabe Amulet with critical multiplier and influence modifiers that cannot go on the Focused Amulet.",
      "Recombine the two."
+    ],
+    "trade": [
+     [
+      "Focused Base",
+      "Ypa6L06bFY"
+     ],
+     [
+      "Astrolabe base",
+      "WvywXpyZCm"
+     ],
+     [
+      "Finished item",
+      "op7kzldOhl"
+     ]
+    ],
+    "stash_search": [
+     "\"^Hunter's\"",
+     "\"^The Elder's\""
     ]
    },
    {
@@ -4464,6 +4933,28 @@
      "Merge them with an Awakener's Orb and annul the extra modifier.",
      "Prepare an Astrolabe Amulet with % strength and influence modifiers that cannot go on the Simplex.",
      "Recombine the two."
+    ],
+    "trade": [
+     [
+      "Warlord amulet base",
+      "QLRVddowSw"
+     ],
+     [
+      "Simplex base",
+      "8rg79ZwGsV"
+     ],
+     [
+      "Astrolabe base",
+      "WvywXpyZCm"
+     ],
+     [
+      "Finished item",
+      "aLkpWYBBTe"
+     ]
+    ],
+    "stash_search": [
+     "\"\\d+ st\"",
+     "\"sed attr\""
     ]
    },
    {
@@ -4484,6 +4975,20 @@
      "Essence of Scorn for critical multiplier, annul the rest, then Harvest add/remove fire for +1 fire gems.",
      "Prepare a donor amulet with +1 all gems and +1 fire gems.",
      "Fill the donor with influence modifiers, then recombine."
+    ],
+    "trade": [
+     [
+      "Base",
+      "Ypa6L06bFY"
+     ],
+     [
+      "+1 base with 2 empty prefixes",
+      "YpojqgWkiY"
+     ],
+     [
+      "Finished item",
+      "QLRWP6YOuw"
+     ]
     ]
    },
    {
@@ -4508,6 +5013,28 @@
      "Buy a Necrotic Armour with the fractured lightning modifier.",
      "Start with the prefixes (Dense Fossils) or the suffixes (Essence of Anger for suppression).",
      "Finish the other side with Eldritch Chaos, Exalted and Annulment Orbs."
+    ],
+    "trade": [
+     [
+      "Necrotic Armour with the fractured lightning modifier, 25%+",
+      "G6dJoW2Whb"
+     ],
+     [
+      "Donor: Grasping Mail with the modifier",
+      "lgJkvBmrIV"
+     ],
+     [
+      "Evasion base item level 86",
+      "PPygPbOgIL"
+     ],
+     [
+      "Necrotic Armour with high quality",
+      "vejGydgZUE"
+     ],
+     [
+      "Finished item",
+      "jWJygo9dSX"
+     ]
     ]
    },
    {
@@ -4521,6 +5048,32 @@
     "uses": [],
     "summary": [
      "Used a % maximum mana temple modifier, two influences and several recombinations."
+    ],
+    "trade": [
+     [
+      "Simplex base",
+      "8rg79ZwGsV"
+     ],
+     [
+      "Base for Alteration Orbs",
+      "8rd9l5b8sV"
+     ],
+     [
+      "Xopec amulet with % maximum mana and an empty prefix",
+      "02aqn60wFg"
+     ],
+     [
+      "Elder amulet with 3 Elder suffixes",
+      "V5g2OYvgfp"
+     ],
+     [
+      "Finished amulet to buy",
+      "5n3l44voTa"
+     ],
+     [
+      "Finished item",
+      "2KrDbakdIk"
+     ]
     ]
    },
    {
@@ -4534,6 +5087,20 @@
     "uses": [],
     "summary": [
      "Moved a temple suffix to a better base with the recombinator, then fractured it."
+    ],
+    "trade": [
+     [
+      "Phantom Mitts item level 85, 28%",
+      "5n8k7ll2ta"
+     ],
+     [
+      "Evasion or energy shield gloves with temple mod",
+      "RJyq02gOc7"
+     ],
+     [
+      "Finished item",
+      "Z6ZR5Br6HQ"
+     ]
     ]
    },
    {
@@ -4547,6 +5114,16 @@
     "uses": [],
     "summary": [
      "Started from a synthesised dagger with an explosion implicit."
+    ],
+    "trade": [
+     [
+      "Synthesised dagger with explosion",
+      "ve0XmYLDfE"
+     ],
+     [
+      "Finished item",
+      "glJbWpVPFQ"
+     ]
     ]
    },
    {
@@ -4565,6 +5142,24 @@
     "summary": [
      "Moved '+2 socketed minion gems' to a high-quality base with the recombinator, then fractured it.",
      "Continued with Essence of Envy, a fire reforge and Eldritch Chaos Orbs."
+    ],
+    "trade": [
+     [
+      "Velour Gloves 26%",
+      "RJwRa9kOF7"
+     ],
+     [
+      "Velour Gloves 26%, item level 85",
+      "MdBrOqORiJ"
+     ],
+     [
+      "Gloves with +2 minion gems",
+      "aL3d8JD8Se"
+     ],
+     [
+      "Finished item",
+      "kyJdRZR6T5"
+     ]
     ]
    },
    {
@@ -4583,6 +5178,20 @@
     "summary": [
      "Same idea as the ES version on an armour base.",
      "Continued with Essence of Envy, a veiled resistance and Eldritch life rolling."
+    ],
+    "trade": [
+     [
+      "28% Gloves",
+      "EBb99JOZH5"
+     ],
+     [
+      "Gloves with +2 minion gems",
+      "aL3d8JD8Se"
+     ],
+     [
+      "Finished item",
+      "2K5LLa4VTk"
+     ]
     ]
    }
   ]
@@ -4672,5 +5281,373 @@
    "url": "https://www.poewiki.net/wiki/Vendor_recipe_system",
    "about": "What the town vendors give for certain items."
   }
- ]
+ ],
+ "handbook": {
+  "source": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1224655149#gid=1224655149",
+  "checked": "2026-12-09, patch 3.30",
+  "note": "Know-how from the community spreadsheet \"og itemcraft\" in own words. What an orb does was compared with the 3.30 game text. Tips on when to use it are the author's experience.",
+  "entries": [
+   {
+    "topic": "Currency",
+    "name": "Veiled Chaos Orb",
+    "icon": "Veiled Chaos Orb",
+    "text": [
+     "Rerolls the whole item and adds a veiled modifier.",
+     "Use it when one side (prefixes or suffixes) is finished and locked on the bench.",
+     "Before you unveil, craft the unwanted option with the highest chance on the bench. It then cannot be offered (\"blocking\")."
+    ],
+    "now": "Since 3.30 veiled items only come from Betrayal.",
+    "links": [
+     [
+      "Veiled modifiers",
+      "https://poedb.tw/us/Veiled_Chaos_Orb"
+     ]
+    ]
+   },
+   {
+    "topic": "Currency",
+    "name": "Veiled Exalted Orb",
+    "icon": "Veiled Exalted Orb",
+    "text": [
+     "Removes one random modifier and adds a veiled one.",
+     "More controlled than the Veiled Chaos Orb: for an item with one good side and one good modifier on the other side.",
+     "Before you unveil, craft the unwanted option with the highest chance on the bench. It then cannot be offered (\"blocking\").",
+     "Expensive, so mostly for the last steps of a very good item."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Influence Exalted Orbs",
+    "icon": "Shaper's Exalted Orb",
+    "text": [
+     "Add the influence and one of its modifiers to a rare item without influence.",
+     "Two uses: give influence to a base that hardly exists with it (for example with high quality), or add an influence modifier as the last one.",
+     "The Craft tab shows which influence modifiers a base can get."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Orb of Dominance",
+    "icon": "Orb of Dominance",
+    "text": [
+     "Needs at least two influence modifiers. Removes one of them and upgrades another.",
+     "A top tier modifier becomes an elevated one. That is the goal: with a lower tier you only gain one tier.",
+     "So have exactly two influence modifiers, and the one you want at its top tier. Which one is removed is random."
+    ],
+    "now": "Only for body armour, boots, gloves and helmets.",
+    "links": [
+     [
+      "Elevated modifiers",
+      "https://poedb.tw/us/Elevated_modifier"
+     ]
+    ]
+   },
+   {
+    "topic": "Currency",
+    "name": "Awakener's Orb",
+    "icon": "Awakener's Orb",
+    "text": [
+     "Moves an influence modifier from one item (the donor, which is destroyed) to another of the same type.",
+     "Give the donor only one influence modifier, so that it is the one taken.",
+     "All other modifiers are rolled again at random.",
+     "Best when both influence modifiers are prefixes, or both are suffixes: then the other side can still be crafted.",
+     "Order: click the orb, then the donor, then the item you keep."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Fracturing Orb",
+    "icon": "Fracturing Orb",
+    "text": [
+     "Locks one random modifier of a rare item with at least 4 modifiers forever.",
+     "Use it with exactly 4 modifiers: 1 in 4 is the best chance you can get.",
+     "Not possible on influenced or synthesised items."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Foulborn Exalted Orb",
+    "icon": "Foulborn Exalted Orb",
+    "text": [
+     "Adds a modifier like an Exalted Orb, but high tiers are more likely.",
+     "The author reports that the lower half of the tiers is blocked: of 8 tiers, the 4 lowest cannot appear. The game text gives no number.",
+     "Good for the last free slot."
+    ],
+    "now": "Since 3.30.0d it can drop everywhere.",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Tailoring Orb",
+    "icon": "Tailoring Orb",
+    "text": [
+     "Adds or replaces an enchantment on a body armour: a little more defence, life or resistance for a finished item.",
+     "Careful: it can change the sockets.",
+     "The bench can remove enchantments."
+    ],
+    "now": "",
+    "links": [
+     [
+      "List of enchantments",
+      "https://poedb.tw/us/Tailoring_Orb"
+     ]
+    ]
+   },
+   {
+    "topic": "Currency",
+    "name": "Eldritch Chaos Orb",
+    "icon": "Eldritch Chaos Orb",
+    "text": [
+     "Rerolls only one side: prefixes when the Searing Exarch implicit is dominant (higher tier), suffixes when the Eater of Worlds one is.",
+     "For a finished side and one wanted modifier on the other, without paying for a lock."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Eldritch Exalted Orb",
+    "icon": "Eldritch Exalted Orb",
+    "text": [
+     "Adds one modifier on the dominant side: Searing Exarch prefix, Eater of Worlds suffix.",
+     "Together with the Eldritch Orb of Annulment you can add and remove on one side until it fits. Block unwanted groups on the bench first."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Currency",
+    "name": "Eldritch Orb of Annulment",
+    "icon": "Eldritch Orb of Annulment",
+    "text": [
+     "Removes one modifier on the dominant side: Searing Exarch prefix, Eater of Worlds suffix.",
+     "The spreadsheet calls this \"adds\"; the game text says it removes."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Beasts",
+    "name": "Split an item",
+    "icon": "Fenumal Plagued Arachnid",
+    "text": [
+     "Used to split the modifiers of one item over two items (three with Black Mórrigan), for example to copy a base with high quality."
+    ],
+    "now": "No longer works. Removed in 3.29, and the 3.30 beast list does not have it.",
+    "links": []
+   },
+   {
+    "topic": "Beasts",
+    "name": "Imprint of a magic item",
+    "icon": "Craicic Croaker",
+    "text": [
+     "Saves the state of a magic item. Use the imprint later and the item is back in that state.",
+     "So you can make it rare, try for the other modifiers, and go back if it fails.",
+     "The imprint only works on the item it was made from."
+    ],
+    "now": "The 3.30 list names the beast Craicic Croaker (the spreadsheet has the older name Craicic Chimeral).",
+    "links": []
+   },
+   {
+    "topic": "Beasts",
+    "name": "Hinekora's Lock for a magic item",
+    "icon": "Hinekora's Lock",
+    "text": [
+     "Shows what the next currency will do before you use it. Any change to the item uses the lock up.",
+     "Needs the imprint beast plus Black Mórrigan, and only works on magic items."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Fractured bases",
+    "name": "Buy or fracture yourself?",
+    "icon": "Fracturing Orb",
+    "text": [
+     "Buy: normal bases with a fractured modifier drop and are often cheap. Cheaper still: the second or third best base, or a tier 2 modifier.",
+     "Do it yourself: for modifiers that cannot drop fractured on your base, and for bases with more than 20% quality. Those are expensive to buy.",
+     "Plan for at least 4 Fracturing Orbs per success.",
+     "Popular builds decide which fractured bases sell well."
+    ],
+    "now": "3.30 removed fractured drops from many league mechanics, so bought ones may cost more than before. Tier 5 magic items can drop fractured.",
+    "links": [
+     [
+      "Best bases per slot",
+      "https://www.poewiki.net/wiki/Guide:Best_in_slot_base_types"
+     ]
+    ]
+   },
+   {
+    "topic": "Fractured bases",
+    "name": "Roll the modifier first",
+    "icon": "Deafening Essence of Greed",
+    "text": [
+     "Harvest reforge: for common modifiers such as life or a resistance.",
+     "Essence: for the modifier the essence guarantees. Repeat until the value is good and the item has exactly 4 modifiers.",
+     "Fossils: for fossil-only modifiers. Abyssal sockets and +1 to socketed gems of one attribute are popular.",
+     "Then use the Fracturing Orb."
+    ],
+    "now": "",
+    "links": [
+     [
+      "Fossil-only modifiers",
+      "https://www.poewiki.net/wiki/List_of_fossil-only_Delve_modifiers"
+     ]
+    ]
+   },
+   {
+    "topic": "Fractured bases",
+    "name": "Move a modifier to a better base (recombinator)",
+    "icon": "Fracturing Orb",
+    "text": [
+     "For modifiers that only drop, such as +2 to minion gems on gloves from Delve: they often sit on a poor base.",
+     "Donor: the wanted modifier must be the only one on its side.",
+     "Good base: put one essence modifier on the same side that cannot exist on the donor's base type (armour, evasion or energy shield), and nothing else there. Hold Alt: it must have a normal name, not \"of the Essence\".",
+     "Fill the other side of the good base.",
+     "Recombine until the modifier lands on the good base, then fracture. Two bases with a failed fracture can be recombined again."
+    ],
+    "now": "3.30: with 1 to 3 modifiers on a side in total, fewer stay on average, so it fails more often. Modifiers that are not allowed on the result no longer count, which weakens the essence trick. The item level is the one of the base you choose. Incursion modifiers can no longer be obtained.",
+    "links": [
+     [
+      "Delve modifiers",
+      "https://www.poewiki.net/wiki/List_of_drop-restricted_Delve_modifiers"
+     ]
+    ]
+   },
+   {
+    "topic": "Eldritch implicits",
+    "name": "The basics",
+    "icon": "Lesser Eldritch Ember",
+    "text": [
+     "Extra implicit modifiers for helmets, body armours, gloves and boots. They are separate from the 6 normal modifiers.",
+     "Embers give Searing Exarch implicits, Ichors give Eater of Worlds ones. One of each fits on an item.",
+     "They replace the implicit of the base and do not work on influenced items.",
+     "Always use them: the Lesser ones are common from the first maps on."
+    ],
+    "now": "",
+    "links": [
+     [
+      "All Eldritch implicits",
+      "https://poedb.tw/us/Eldritch_implicit"
+     ]
+    ]
+   },
+   {
+    "topic": "Eldritch implicits",
+    "name": "The six tiers",
+    "icon": "Exceptional Eldritch Ichor",
+    "text": [
+     "Lesser (6), Greater (5), Grand (4), Exceptional (3), Exquisite (2), Perfect (1).",
+     "Embers and Ichors reach Exceptional. The two highest need the Orb of Conflict.",
+     "With some implicits only the last two tiers make a difference, for example 2 instead of 1 extra strike target."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Eldritch implicits",
+    "name": "How to reach Perfect",
+    "icon": "Orb of Conflict",
+    "text": [
+     "Example for a Searing Exarch implicit. For the other one, swap Ember and Ichor.",
+     "1. Roll the wanted implicit with Lesser Eldritch Embers.",
+     "2. Use an Exceptional Eldritch Ichor, so that the other implicit is much higher.",
+     "3. Use an Orb of Conflict. It raises one implicit and lowers the other, and most likely raises the lower one.",
+     "4. Repeat 2 and 3 until yours is Exceptional.",
+     "5. From there it is about 50/50. Renew the Ichor and repeat until yours is Perfect.",
+     "6. Now roll the Ichor implicit you want.",
+     "A Lesser implicit that is lowered disappears."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Genesis Tree",
+    "name": "What it is good for",
+    "icon": "",
+    "text": [
+     "Breach encounters give Hiveblood. With it and Provisioning Wombgifts the tree makes equipment.",
+     "Good for resistances, life and defences at the start of a league. The author does not recommend it for rings.",
+     "\"Forsaken\" passives make a modifier type rarer, \"Devoted\" ones make it more common."
+    ],
+    "now": "3.30: more common is now 200% (was 300%), rarer is 50% (was 60%), and the small passives give half the tier rating. So it is weaker than in the spreadsheet.",
+    "links": [
+     [
+      "Planner",
+      "https://maxroll.gg/poe/poe-genesis-tree/"
+     ],
+     [
+      "Wiki",
+      "https://www.poewiki.net/wiki/The_Genesis_Tree"
+     ]
+    ]
+   },
+   {
+    "topic": "Genesis Tree",
+    "name": "How to choose the passives",
+    "icon": "",
+    "text": [
+     "Base: dexterity gives evasion, strength armour, intelligence energy shield. Take more of yours and less of the others.",
+     "Forsaken: remove types you do not need. On gloves for an attack build, less physical removes leech, and less attribute frees suffixes.",
+     "Devoted: add what you need, for example chaos (resistance), speed, and life or resistance.",
+     "Spare points: quality."
+    ],
+    "now": "The spreadsheet also takes the chance for fractured items. 3.30 removed the passive Solid Cysts as part of fewer fractured drops.",
+    "links": []
+   },
+   {
+    "topic": "Genesis Tree",
+    "name": "Examples for an evasion attack build",
+    "icon": "",
+    "text": [
+     "Gloves: more dexterity, less physical, attack and attribute, more chaos and speed.",
+     "Shield: more dexterity, less attack and physical, more chaos and speed.",
+     "Body armour: more dexterity and intelligence, six links, less physical and mana, more chaos and defence.",
+     "Boots: more dexterity, less defence and less of the element you need least, more chaos and speed.",
+     "Amulet: less of all three attributes, less physical, attack and defence, more elemental and critical."
+    ],
+    "now": "Made for a 3.29 Elemental Hit Slayer.",
+    "links": []
+   },
+   {
+    "topic": "Questions and answers",
+    "name": "Must the base have high quality?",
+    "icon": "",
+    "text": [
+     "No. It only gives more base defence. In the shopping search, lower the quality under \"Miscellaneous\" until the price suits you."
+    ],
+    "now": "High quality bases are more expensive since splitting was removed.",
+    "links": []
+   },
+   {
+    "topic": "Questions and answers",
+    "name": "What does a craft cost?",
+    "icon": "",
+    "text": [
+     "The author gives no prices because they change daily. Read the steps, look at the finished item in the shopping search, and set your limit below that price.",
+     "In this app, recipes you can simulate show today's cost."
+    ],
+    "now": "",
+    "links": []
+   },
+   {
+    "topic": "Questions and answers",
+    "name": "What does \"cheap\" mean?",
+    "icon": "",
+    "text": [
+     "Simpler and mostly cheaper than the other crafts in the list. Luck still matters, and dust for the recombinator costs something too."
+    ],
+    "now": "",
+    "links": []
+   }
+  ]
+ }
 }

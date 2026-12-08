@@ -18,27 +18,32 @@ def _bench_text(gd: GameData, actions: dict) -> tuple[str, str | None]:
         text = gd.mods[value].text if value in gd.mods else value
         return (text, "bench_craft") if kind == "add_explicit_mod" else (f"Enchant: {text}", None)
     if kind == "color_sockets":
-        return "Colour sockets: " + ("one white socket" if value == "w" else f"code {value} in the game files (exact wording unknown)"), None
+        return ("All sockets white" if value == "w" else f"At least {len(value)} sockets that are not white"), None
     return {"change_socket_count": f"Set the number of sockets to {value}", "link_sockets": f"Link {value} sockets",
-            "reroll_rare_mods": f"Rare item: reroll with {value} random modifier(s)", "reroll_rarity": "Upgrade to a random rarity",
+            "reroll_rare_mods": f"Reroll {value} random modifier{'s' if value != 1 else ''} on a rare item", "reroll_rarity": "Upgrade to a random rarity",
             "remove_crafted_mods": "Remove crafted modifiers", "remove_enchantments": "Remove enchantments"}.get(kind, f"{kind}: {value}"), \
         "remove_crafted" if kind == "remove_crafted_mods" else None
 
 
 def rows(gd: GameData, item_class: str = "") -> list[dict]:
-    """Every craft as {group, text, cost, detail, modelled}; `item_class` limits bench and essences."""
+    """Every craft as {group, text, cost, detail, modelled, unlock, affix}; `item_class` limits bench and essences."""
     out: list[dict] = []
 
-    def add(group: str, text: str, cost: dict | None = None, detail: str = "", modelled: bool = False) -> None:
-        out.append({"group": group, "text": text, "cost": cost or {}, "detail": detail, "modelled": modelled})
+    def add(group: str, text: str, cost: dict | None = None, detail: str = "", modelled: bool = False, unlock: str = "", affix: str = "") -> None:
+        out.append({"group": group, "text": text, "cost": cost or {}, "detail": detail, "modelled": modelled, "unlock": unlock, "affix": affix})
 
     craftable = {b.item_class for b in gd.craftable_bases}
     for o in gd.bench_options:
         classes = o.get("item_classes") or []
         if not item_class or item_class in classes:
             text, engine = _bench_text(gd, o["actions"])
+            kind, value = next((k, v) for k, v in o["actions"].items() if v)
+            mod = gd.mods.get(value) if kind == "add_explicit_mod" else None
             add("Bench", text, {gd.bases[k].name if k in gd.bases else k: v for k, v in (o.get("cost") or {}).items()},
-                ", ".join(classes), engine is not None and bool(craftable & set(classes)))
+                ", ".join(classes), engine is not None and bool(craftable & set(classes)),
+                LISTS["bench_unlocks"].get(value if value in gd.mods else f"{kind}:{value}", ""), mod.generation_type if mod else "")
+    for m in LISTS["maps"]:
+        add("Map", m["text"], m["cost"], "", False, m["unlock"])
     for h in LISTS["harvest"]:
         add("Harvest", h["text"], h["cost"], "", h["engine"] is not None)
     for b in LISTS["beasts"]:

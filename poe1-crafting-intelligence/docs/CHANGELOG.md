@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Crafting handbook** (Recipes tab): 26 entries on orbs, beasts, fractured bases, Eldritch implicits and the Genesis Tree, from the general tabs of the "og itemcraft" spreadsheet, corrected for 3.30, with today's prices.
+- The 42 spreadsheet crafts now have their shopping searches and, where given, stash search texts with a copy button.
+- **All Crafts** has symbols for craft and item types, currency pictures, prefix/suffix colours, and where each of the 782 bench crafts is unlocked; new: 18 map crafts and links to 14 game mechanics.
+- Fix: the bench craft "All sockets white" was listed as "one white socket"; the socket colour and reroll crafts have their real wording.
 - **The app is now called PoE1 Companion** in the browser: new colours, own symbols, and the game's currency pictures (loaded from the official image server).
 - `start.ps1` opens the app in its own window (Edge app mode) instead of a browser tab.
 - **Craft tab** (was Mod Pool): pick an item and click currencies, essences, fossils, Harvest, beast, influence, Eldritch and bench crafts on it; undo, edit by hand, repeat until N wanted mods are there. Simulation only.

@@ -16,8 +16,8 @@ State at 2026-12-08 (patch 3.30): 46 registry entries.
 
 | Status | Count |
 |---|---|
-| implemented_partially_verified | 21 |
-| discovered_not_implemented | 13 |
+| implemented_partially_verified | 22 |
+| discovered_not_implemented | 12 |
 | experimental | 7 |
 | unsupported | 2 |
 | implemented_verified | 1 |

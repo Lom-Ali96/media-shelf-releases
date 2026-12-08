@@ -43,6 +43,7 @@
   th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); z-index: 1; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; }
   .fold > summary { color: var(--gold); font-size: 15px; font-weight: 600; padding: 7px 0; }
   .scroll { max-height: 560px; overflow: auto; }
   .prefix { color: var(--prefix); } .suffix { color: var(--suffix); } .crafted { color: var(--crafted); } .fractured { color: var(--fract); }
@@ -398,10 +399,12 @@
 
   <section id="coverage">
     <div class="card"><h2>All crafts in one list</h2>
-      <div class="row"><label>Search <input id="ctSearch" size="30" placeholder="e.g. fire resistance"></label>
-        <label>Type <select id="ctGroup"><option value="">All</option><option>Bench</option><option>Harvest</option><option>Beast</option><option>Essence</option><option>Fossil</option><option>Currency</option><option>Rune</option></select></label>
-        <label>Item type (bench and essences) <select id="ctClass"><option value="">All</option></select></label></div>
+      <div class="picks groups" id="ctGroups" aria-label="Type of craft"></div>
+      <div id="ctItems"><div class="small muted" style="margin-bottom:4px">For which item? (bench and essences)</div>
+        <div class="picks groups" id="ctItemGroups"></div><div class="picks" id="ctClasses"></div></div>
+      <div class="row"><input id="ctSearch" size="34" placeholder="search: fire resistance, Divine Orb, The Ascent..." aria-label="Search crafts"></div>
       <div id="ctOut" class="small"></div></div>
+    <div class="card"><h2>Game mechanics on poedb</h2><div class="picks small" id="ctMechanics"></div></div>
     <div class="card"><h2>How crafting mechanics affect each other</h2>
       <p class="muted">Search for a word, e.g. lock, essence, Annulment, Eldritch. "Simulator" shows whether this app follows the rule.</p>
       <div class="row"><input id="mxSearch" size="34" placeholder="search rules" aria-label="Search rules"></div>
@@ -472,7 +475,7 @@ async function loadBases() {
   try { allBases = (await api("/api/bases?limit=5000")).filter(b => b.item_class !== "HiddenItem"); } catch { return; }
   $("baseList").innerHTML = allBases.map(b => `<option value="${esc(b.name)}">${esc(b.item_class)}</option>`).join("");
   pickGroup("Armour");
-  try { icons = await api("/api/icons"); renderActions(); } catch {}
+  try { icons = await api("/api/icons"); renderActions(); renderGuides(); } catch {}
 }
 let actionsList = [];
 async function loadActions() {
@@ -499,8 +502,11 @@ const SYMBOLS = {
   crusader: "M12 3v18M6 8h12M9 3h6M9 21h6M6 6v4M18 6v4", hunter: "M6 20c10 1 12-5 6-7s-5-9 3-9c3 0 4 2 4 4M19 8l-3-1M19 8l1-3", redeemer: "M5 20C6 10 11 5 20 4c0 8-5 13-12 13M9 16l7-8M11 14v-4M11 14h4",
   warlord: "M8 3h9v6H8zM12 9v12M8 5H5v2h3M9 21h6",
   atlas: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14", coins: "M9 6a6 3 0 1 0 .1 0M3 9v5c0 4 12 4 12 0V9M15 12c4 0 6 1 6 3v3c0 3-9 3-11 1M21 15c0 3-5 3-6 2",
+  anvil: "M3 7h18c-1 4-4 5-7 5v4h3v4H7v-4h3v-4C6 12 4 10 3 7z", leaf: "M5 20C4 10 9 4 20 4c0 11-6 15-13 14M5 20c2-5 5-8 9-10", flame: "M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 4 4 1-3 1-6 0-9z",
+  paw: "M12 12c-4 0-6 3-5 6 1 2 3 1 5 1s4 1 5-1c1-3-1-6-5-6zM5 9v2M9.5 5v3M14.5 5v3M19 9v2", rune: "M6 3h12v18H6zM10 7v10M10 7l5 4-5 3", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   skull: "M5 11a7 7 0 1 1 14 0c0 3-2 4-2 5v3H7v-3c0-1-2-2-2-5zM9 10v2M15 10v2M10 19v2M14 19v2", levelup: "M12 20V5M6 11l6-6 6 6M5 21h14", route: "M6 4a2 2 0 1 0 .1 0M18 16a2 2 0 1 0 .1 0M6 8v5c0 3 3 3 6 3h4M16 18H6",
 };
+const pic = (n, size = 24) => icons[n] ? `<img src="${esc(icons[n])}" alt="" width="${size}" height="${size}" style="vertical-align:middle;object-fit:contain" referrerpolicy="no-referrer"> ` : "";
 const sym = (n) => `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[n]}"/></svg>`;
 const INFLUENCES = {shaper: "#8fb8ff", elder: "#b79bd8", crusader: "#ffd98a", hunter: "#9be08a", redeemer: "#9fdcf0", warlord: "#f09a7a"};
 // [group, symbol, [[item class, label, symbol]...]]; cluster jewels are told apart by their domain
@@ -1041,25 +1047,32 @@ function renderGuides() {
   const index = guideData.index.filter(g => !onlyCurrent && hit(g.title, g.author, g.tags.join(" ")));
   const sheet = guideData.sheet, crafts = sheet.crafts.filter(c => (!onlyCurrent || c.viability === "works") && hit(c.name, c.base, c.why, c.summary.join(" ")));
   const groups = Object.entries(VIABILITY).map(([v, [label, cls]]) => [label, cls, crafts.filter(c => c.viability === v)]).filter(g => g[2].length);
+  const book = guideData.handbook, entries = book.entries.filter(e => hit(e.topic, e.name, e.now, e.text.join(" ")));
   const basics = guideData.basics.filter(b => hit(b.title, b.source, b.about));
   const part = (title) => `<details class="fold" ${q ? "open" : ""}><summary>${title}</summary>`;
   $("gdOut").innerHTML =
-    `${part(`Recipes you can simulate (${recipes.length})`)}
+    `${recipes.length ? `${part(`Recipes you can simulate (${recipes.length})`)}
      <table><tr><th>Guide</th><th>Base</th><th>Steps</th><th></th></tr>${recipes.map(r => `<tr>
        <td><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)}<br><span class="muted">by ${esc(r.author)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></span></td>
        <td>${esc(r.base)} <span class="muted">ilvl ${r.item_level}${r.influences.length ? ", " + esc(r.influences.join("/")) : ""}</span></td>
-       <td class="muted">${r.steps.length}</td><td><button data-gload="${guideData.recipes.indexOf(r)}">Load</button></td></tr>`).join("")}</table></details>
+       <td class="muted">${r.steps.length}</td><td><button data-gload="${guideData.recipes.indexOf(r)}">Load</button></td></tr>`).join("")}</table></details>` : ""}
      ${crafts.length ? `${part(`${esc(sheet.title)}: does it still work? (${crafts.length})`)}<p class="small muted">${esc(sheet.note)} Checked: ${esc(sheet.checked)}.</p>
      ${groups.map(([label, cls, list]) => `<details ${q ? "open" : ""}><summary><span class="pill ${cls}">${label}</span> ${list.length} crafts</summary>${list.map(c => `<details style="margin-left:18px"><summary><b>${esc(c.name)}</b> <span class="muted">${esc(c.base || "")}</span></summary>
-       <p>${esc(c.why)}</p><ol>${c.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${c.uses.length ? `<p class="muted">Uses: ${esc(c.uses.join(", "))}</p>` : ""}<p><a href="${esc(c.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>`).join("")}</details>` : ""}
+       <p>${esc(c.why)}</p><ol>${c.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${c.uses.length ? `<p class="muted">Uses: ${esc(c.uses.join(", "))}</p>` : ""}
+       ${(c.stash_search || []).map(s => `<p>Stash search: <code>${esc(s)}</code> <button data-copy="${esc(s)}">Copy</button></p>`).join("")}
+       ${guideData.league ? `<p>Shopping searches (made in an older league, opened for ${esc(guideData.league)}): ${c.trade.map(([n, id]) => `<a href="https://www.pathofexile.com/trade/search/${encodeURIComponent(guideData.league)}/${esc(id)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}<p><a href="${esc(c.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>`).join("")}</details>` : ""}
+     ${entries.length ? `${part(`Crafting handbook: orbs, beasts, fracturing, Eldritch, Genesis Tree (${entries.length})`)}<p class="small muted">${esc(book.note)} Checked: ${esc(book.checked)}. <a href="${esc(book.source)}" target="_blank" rel="noopener">original</a></p>
+     ${[...new Set(entries.map(e => e.topic))].map(t => `<h3>${esc(t)}</h3>${entries.filter(e => e.topic === t).map(e => `<details ${q ? "open" : ""}><summary>${pic(e.icon)}<b>${esc(e.name)}</b>${e.icon === e.name && guideData.prices[e.icon] != null ? ` <span class="muted">${num(guideData.prices[e.icon], 1)} chaos</span>` : ""}</summary>
+       <ul>${e.text.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${e.now ? `<p class="warn">${esc(e.now)}</p>` : ""}${e.links.length ? `<p>${e.links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}</details>`).join("")}`).join("")}</details>` : ""}
      ${basics.length ? `${part(`Learn the basics (${basics.length})`)}<ul>${basics.map(b => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a> <span class="muted">${esc(b.source)}. ${esc(b.about)}</span></li>`).join("")}</ul></details>` : ""}
-     ${part(`Written guides, summary only (${notes.length})`)}
+     ${notes.length ? `${part(`Written guides, summary only (${notes.length})`)}
      ${notes.map(r => `<details><summary><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)} <span class="muted">by ${esc(r.author)}</span></summary>
-       <ol>${r.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="muted">Not simulated: ${esc(r.why_not_simulated)}. <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>
+       <ol>${r.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="muted">Not simulated: ${esc(r.why_not_simulated)}. <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>` : ""}
      ${index.length ? `${part(`All guides in Craft of Exile's index (${index.length})`)}
      <table><tr><th>Title</th><th>By</th><th>Type</th><th>Patch</th><th>Tags</th></tr>${index.map(g => `<tr>
        <td><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td>${esc(g.author)}</td><td>${esc(g.type)}</td>
        <td>${esc(g.patch)} <span class="muted">(${esc(g.league)})</span></td><td class="muted">${esc(g.tags.join(", "))}</td></tr>`).join("")}</table></details>` : ""}`;
+  $("gdOut").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; } catch { b.textContent = "Select and copy by hand"; } });
   $("gdOut").querySelectorAll("[data-gload]").forEach(b => b.onclick = () => loadGuideRecipe(guideData.recipes[+b.dataset.gload]));
 }
 async function loadGuideRecipe(r) {
@@ -1323,31 +1336,47 @@ function renderMechanics() {
     ${tricks.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">Tricks</h3><ul>${tricks.map(t => `<li>${esc(t.text)} <span class="muted">(${link(t.link)})</span></li>`).join("")}</ul>` : ""}`;
 }
 $("mxSearch").oninput = renderMechanics;
-let craftList = null;
+const CRAFT_TYPES = [["", "All", "grid"], ["Bench", "Bench", "anvil", "#d0ae6c"], ["Harvest", "Harvest", "leaf", "#9be08a"], ["Beast", "Beasts", "paw", "#f09a7a"], ["Essence", "Essences", "flame", "#b79bd8"],
+  ["Fossil", "Fossils", "jewel", "#9fdcf0"], ["Currency", "Currency", "coins", "#f2ec7b"], ["Map", "Map crafts", "atlas", "#8fb8ff"], ["Rune", "Runes", "rune", "#a39680"]];
+// [poedb page, picture]: mechanics whose picture is in the price lists
+const MECHANICS = [...["Abyss", "Bestiary", "Betrayal", "Blight", "Breach", "Expedition", "Incursion", "Legion", "Ritual", "Ultimatum"].map(m => [m, `${m} Thread`]),
+  ["Harvest", "Wild Crystallised Lifeforce"], ["Essence", "Deafening Essence of Greed"], ["Delve", "Pristine Fossil"], ["Delirium", "Simulacrum"]];
+let craftList = null, ct = {type: "Bench", group: "", cls: ""};
 async function loadCatalogue() {
   try {
-    craftList = await api("/api/catalogue?" + new URLSearchParams({item_class: $("ctClass").value}));
-    if ($("ctClass").options.length === 1) $("ctClass").innerHTML += craftList.item_classes.map(c => `<option>${esc(c)}</option>`).join("");
+    const cls = ct.cls, list = await api("/api/catalogue?" + new URLSearchParams({item_class: cls}));
+    if (cls !== ct.cls) return;  // another item was chosen meanwhile
+    craftList = list;
+    $("ctMechanics").innerHTML = MECHANICS.map(([m, p]) => `<a class="chip" href="https://poedb.tw/us/${m}_league" target="_blank" rel="noopener">${pic(p, 28)}${m}</a>`).join("");
     renderCatalogue();
   } catch (e) { $("ctOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
 function renderCatalogue() {
   if (!craftList) return;
-  const words = $("ctSearch").value.toLowerCase().split(/\s+/).filter(Boolean), group = $("ctGroup").value;
+  const words = $("ctSearch").value.toLowerCase().split(/\s+/).filter(Boolean), group = ct.type;
+  const known = ITEM_GROUPS.flatMap(g => g[2].map(c => c[0])), items = [["", "All items", "grid", []], ...ITEM_GROUPS.filter(g => g[0] !== "Cluster jewels"),
+    ["Other", "atlas", craftList.item_classes.filter(c => !known.includes(c)).map(c => [c, c.replace(/([a-z])([A-Z])/g, "$1 $2")])]].map(g => g.length === 4 ? g : [g[0], g[0], g[1], g[2]]);
+  const classes = items.find(g => g[0] === ct.group)[3];
+  const pickItem = (cls) => { ct.cls = cls; loadCatalogue(); };
+  pickButtons($("ctGroups"), CRAFT_TYPES, group, (t) => { ct.type = t; renderCatalogue(); });
+  $("ctItems").style.display = ["", "Bench", "Essence"].includes(group) ? "" : "none";
+  pickButtons($("ctItemGroups"), items.map(g => g.slice(0, 3)), ct.group, (g) => { ct.group = g; pickItem(items.find(x => x[0] === g)[3][0]?.[0] || ""); });
+  pickButtons($("ctClasses"), classes, ct.cls, pickItem);
   const found = craftList.rows.filter(r => (!group || r.group === group) &&
-    words.every(w => `${r.text} ${Object.keys(r.cost).join(" ")} ${r.group}`.toLowerCase().includes(w)));
+    words.every(w => `${r.text} ${Object.keys(r.cost).join(" ")} ${r.group} ${r.unlock} ${r.affix}`.toLowerCase().includes(w)));
+  const bench = group === "Bench" && !ct.cls, unlocks = ["", "Bench", "Map"].includes(group);
   const shown = found.slice(0, 200), link = (k, t) => `<a href="${esc(craftList.links[k])}" target="_blank" rel="noopener">${t}</a>`;
   $("ctOut").innerHTML = `${craftList.hand_kept_lists_current ? "" : '<p class="bad">The Harvest and beast lists were read for an older patch and must be checked again.</p>'}
     <p class="muted">${found.length} crafts${found.length > shown.length ? `, first ${shown.length} shown: search to narrow it down` : ""}. Bench, essences, fossils and currency come from the game files.
-      ${link("harvest", "Harvest")} and ${link("beasts", "beasts")} were read from poedb on ${esc(craftList.read_on)}. A beast price covers only the named beast.</p>
-    <div class="scroll"><table><tr><th>Type</th><th>What it does</th><th>Cost</th><th class="num">Chaos</th><th>Simulator</th></tr>${shown.map(r => `<tr><td>${esc(r.group)}</td>
-      <td style="white-space:pre-line">${esc(r.text)}</td>
-      <td>${Object.entries(r.cost).map(([n, v]) => `${num(v, 0)} × ${esc(n)}`).join("<br>")}${r.group === "Beast" ? ` <span class="muted">${esc(r.detail)}</span>` : ""}</td>
-      <td class="num">${num(r.chaos)}</td><td>${r.modelled ? "yes" : "no"}</td></tr>`).join("")}</table></div>`;
+      ${link("harvest", "Harvest")} and ${link("beasts", "beasts")} were read from poedb on ${esc(craftList.read_on)}. A beast price covers only the named beast.
+      ${link("bench", "Where a bench craft is unlocked")} and the map crafts also come from poedb, which gives only a level number for map crafts.</p>
+    <div class="scroll"><table><tr>${group ? "" : "<th>Type</th>"}<th>What it does</th><th>Cost</th><th class="num">Chaos</th>${bench ? "<th>Items</th>" : ""}${unlocks ? "<th>Unlocked in</th>" : ""}<th>Simulator</th></tr>${shown.map(r => `<tr>${group ? "" : `<td>${esc(r.group)}</td>`}
+      <td><span style="white-space:pre-line;${r.affix ? `color:var(--${r.affix})` : ""}">${esc(r.text)}</span>${r.affix ? ` <span class="muted">${r.affix}</span>` : ""}</td>
+      <td>${Object.entries(r.cost).map(([n, v]) => `${num(v, 0)} × ${pic(n)}${esc(n)}`).join("<br>")}${r.group === "Beast" ? ` <span class="muted">${esc(r.detail)}</span>` : ""}</td>
+      <td class="num">${num(r.chaos)}</td>${bench ? `<td class="muted" title="${esc(r.detail)}">${esc(r.detail.split(", ").length > 6 ? `${r.detail.split(", ").length} item types` : r.detail)}</td>` : ""}
+      ${unlocks ? `<td class="muted">${esc(r.unlock)}</td>` : ""}<td>${r.modelled ? "yes" : "no"}</td></tr>`).join("")}</table></div>`;
 }
 $("ctSearch").oninput = renderCatalogue;
-$("ctGroup").onchange = renderCatalogue;
-$("ctClass").onchange = loadCatalogue;
 async function loadCoverage() {
   loadCatalogue();
   api("/api/mechanics").then(m => { mechanics = m; renderMechanics(); }).catch(e => { $("mxOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; });
@@ -1407,7 +1436,7 @@ function renderStrategies() {
       <p class="muted">Sources: ${s.sources.map(([t, u]) => link(u, t)).join(", ")}</p></details>`).join("")
     + (starters.some(s => s.sources.some(([, u]) => u.includes("timesaver.gg"))) ? `<p class="small warn">${esc(strat.warning)}</p>` : "");
   $("stStarters").querySelectorAll("[data-find]").forEach(b => b.onclick = () => { $("atSearch").value = b.dataset.find; searchAtlas(); $("atSearch").scrollIntoView({block: "center"}); });
-  const price = (n) => `<td class="num">${strat.prices[n] == null ? "?" : num(strat.prices[n], strat.prices[n] < 10 ? 2 : 0)}</td>`, pic = (n) => icons[n] ? `<img src="${esc(icons[n])}" alt="" width="24" height="24" style="vertical-align:middle;object-fit:contain" referrerpolicy="no-referrer"> ` : "";
+  const price = (n) => `<td class="num">${strat.prices[n] == null ? "?" : num(strat.prices[n], strat.prices[n] < 10 ? 2 : 0)}</td>`;
   const bosses = stratCat === "bosses", table = bosses ? strat.bosses : strat.threads;
   $("stTableCard").style.display = stratCat === "levelling" ? "none" : "";
   $("stTableTitle").textContent = bosses ? "Uber bosses and their fragments" : "What Threads give";

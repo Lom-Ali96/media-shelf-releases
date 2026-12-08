@@ -7,6 +7,8 @@
 | GGG atlas tree export | Atlas tree: positions, passives, official link format | Static JSON, downloaded with the game data | Published by GGG for tools | Per patch | **In use**; link checked on pathofexile.com 2026-12-08 |
 | exile-leveling (HeartofPhos) | Act 1 to 10 route | Copied files in `knowledge/act_route_data/`, commit `d6951db0ca9463e42074e1e05e9ffde3d42d1604` | MIT, licence included | By hand: replace the act files with a newer commit, run the tests, update the commit here | **In use** (made for 3.29) |
 | Articles and GGG patch notes | Starter texts in `knowledge/strategies.json` and spreadsheet verdicts in `guides.json` | Read once, summarised in own words with links | Links only | By hand each patch | **In use**. timesaver.gg sells currency for real money (bannable); only its facts are used, with a warning |
+| poedb crafting bench | Where bench crafts are unlocked, 18 map crafts, socket colour wording | Read once (2026-12-09); all 782 costs equal the game files | Facts only, with link | By hand each patch (`craft_catalogue.json`) | **In use** |
+| "og itemcraft" spreadsheet | Craft summaries, handbook, search ids (`guides.json`) | Downloaded once, summarised in own words with links | Community sheet | By hand | **In use** (checked 2026-12-09) |
 | Manual price overrides | Anything poe.ninja lacks or misprices | You enter it in the UI | n/a | You decide | **In use** |
 | GGG developer API (OAuth) | Your own stash and inventory (read-only); league list | Requires a registered OAuth application | GGG developer ToS: no reverse-engineered endpoints | — | Planned (Phase 10) |
 | Official trade site | — | **Not automated.** Links only | Not a public API | — | Planned: links only |

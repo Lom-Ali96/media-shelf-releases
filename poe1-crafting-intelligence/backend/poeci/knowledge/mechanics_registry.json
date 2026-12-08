@@ -291,8 +291,8 @@
       "id": "cluster_jewels",
       "name": "Cluster jewel crafting",
       "category": "jewel",
-      "status": "discovered_not_implemented",
-      "notes": "Cluster mods depend on enchant + passive count, not modelled yet."
+      "status": "implemented_partially_verified",
+      "notes": "Each enchantment type is its own base. The modifier pools of all 52 types match Craft of Exile (2026-12-08). The passive count is not modelled."
     },
     {
       "id": "jewels.regular",
