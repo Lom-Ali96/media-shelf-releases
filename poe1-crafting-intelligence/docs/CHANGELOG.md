@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: the browser opened before the app was ready ("connection failed"). `start.ps1` now waits until it answers; starting it twice just opens the page.
 - Route Planner: lists player recipes for similar items (library and saved) and simulates their steps on your base and wanted mods, ranked with the app's own routes.
 - All Crafts tab (was Coverage): `knowledge/catalogue.py`, `craft_catalogue.json`, `GET /api/catalogue`. All 782 bench options, essences, fossils, currency, 73 Harvest crafts, 78 beast recipes, the 10 runes (without recipes), each priced where possible and marked simulated or not.
 - Automatic updates of game data and prices at start and every 6 hours (`POST /api/updates/run` replaces `/api/updates/check`).
