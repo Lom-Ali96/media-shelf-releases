@@ -51,7 +51,15 @@ Collected 2026-11-26. For each source: what it gives, how it can be used, and ho
 - [poe-crafting-sim](https://github.com/Maraleroo/poe-crafting-sim) (Rust/WebAssembly)
 - [Rasslabsya4el/crafting-system](https://github.com/Rasslabsya4el/crafting-system) (issue #85 discusses 3.29 Eldritch currencies)
 
-## 7. Not reachable automatically
+## 7. Strategies, levelling and beginner guides
+
+- [Craft of Exile basics](https://www.craftofexile.com/basics) and [beta](https://beta.craftofexile.com/), [Maxroll crafting](https://maxroll.gg/poe/crafting); the app's Recipes tab lists all beginner links.
+- [poedb crafting bench](https://poedb.tw/us/Crafting_Bench), [wiki: vendor recipes](https://www.poewiki.net/wiki/Vendor_recipe_system)
+- [exile-leveling](https://github.com/HeartofPhos/exile-leveling) (act route, MIT)
+- timesaver.gg articles: used for facts only. The site sells currency and boosting for real money, which breaks the game's terms.
+- Not used: pathofcraft.net. It controls mouse and keyboard, which its own FAQ says breaks GGG's terms.
+
+## 8. Not reachable automatically
 
 - **Read for the guide library (2026-12-07):** [Maxroll crafting](https://maxroll.gg/poe/category/crafting) (33 articles, mostly March 2024), [Exiled Bench](https://www.exiledbench.com/blog) (21 articles, 3.30), [pohx crafts](https://www.pohx.net/crafts/) (3.30), [Craft of Exile tricks](https://www.craftofexile.com/advanced).
 - **Reddit** refuses automated reading. Paste a post into the Recipes tab instead.

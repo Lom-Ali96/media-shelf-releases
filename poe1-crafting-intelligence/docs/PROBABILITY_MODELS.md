@@ -2,7 +2,7 @@
 
 ## Exact
 
-- **Next-mod distribution:** normalised weights of the eligible pool (see CRAFTING_RULES.md). Used by the Mod Pool tab and by `exact_next_mod_probability` for single-mod actions (Exalted, Regal, Augmentation).
+- **Next-mod distribution:** normalised weights of the eligible pool (see CRAFTING_RULES.md). Used by the Craft tab and by `exact_next_mod_probability` for single-mod actions (Exalted, Regal, Augmentation).
 - **Annulment:** uniform over removable mods.
 
 ## Monte Carlo (estimates)

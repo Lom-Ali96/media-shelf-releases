@@ -48,6 +48,10 @@ Planned tables by phase:
 - **Phase 10:** `projects`, `transactions`, `sales`, `pnl_records`.
 - **Phase 11:** `alerts`, `update_history`.
 
+## `strategies` (migration 004)
+
+One row per saved strategy: category, name, patch, setup, notes, source link, chosen atlas passives (JSON), cost and return per map, minutes per map. See `004_strategies.sql`.
+
 ## Migrations
 
 These are numbered SQL files in `backend/poeci/storage/migrations/`, applied automatically on start and recorded in `schema_migrations`. A file is never edited after it has shipped; changes go in a new file.

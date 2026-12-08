@@ -48,7 +48,7 @@ The app only listens on your own PC (127.0.0.1). To reach it from another device
 
 1. **Settings → League:** type the league name exactly as poe.ninja shows it, for example `Covens` (poe.ninja's short name, not "Covens of Umbra"), and click Save.
 2. **Settings → Update game data and prices now:** later the app does this by itself at every start and every 6 hours. If it fails, enter prices manually under *Manual price*.
-3. **Mod Pool:** pick a base and see every rollable mod with its exact probability.
+3. **Craft:** pick a base, see every rollable mod with its exact probability, and try crafts on it. **Strategies** has the atlas tree, farming, bosses and the act route.
 4. **Item Analyzer:** in game, hover an item and press **Ctrl+Alt+C**, then paste it here.
 5. **Simulator:** for example *Chaos Orb* on a rare *Sapphire Ring* until `IncreasedLife:2`, meaning a tier 1 or 2 life roll.
 

@@ -15,6 +15,9 @@ backend/poeci/
 │   ├── importer.py            download + version RePoE snapshots (data/snapshots/<ver>/)
 │   ├── gamedata.py            typed, indexed read-only view (Mod, Base, GameData)
 │   ├── catalogue.py + craft_catalogue.json  all crafts in one list (bench, Harvest, beasts, ...)
+│   ├── atlas.py               atlas tree layout and official link format
+│   ├── act_route.py + act_route_data/  acts 1 to 10 checklist (MIT, exile-leveling)
+│   ├── strategies.json        starter strategies, Thread bonuses, boss fragments
 │   ├── mechanics_registry.json  every known mechanic + status  (coverage source of truth)
 │   ├── assumptions.json       numbers NOT in game files, with source/status
 │   └── coverage.py            coverage dashboard data

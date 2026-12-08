@@ -9,7 +9,7 @@ The ordered backlog is in ROADMAP.md. Open questions:
 - [ ] How strongly does Harvest 'more/less likely to get the same modifier types' change the weights? (now ×90 from an outdated 2020 report; 'less likely' unquantified)
 - [ ] Can a Fracturing Orb pick a crafted modifier? (engine assumes no)
 - [ ] Recombinator odds for 3.30: two community tables disagree (docs/RESOURCES.md).
-- [ ] Model Eldritch implicits and currencies (rules sourced; weights in Craft of Exile data and RePoE).
+- [x] Model Eldritch implicits and currencies (experimental; Eldritch Chaos and Orb of Conflict are still missing).
 - [ ] Gwennen coin-flip crafting (3.30 league): option list, odds and costs are not published yet.
 - [ ] Source the Transmutation/Alteration 1-vs-2 mod split.
 - [ ] Source the rare jewel 3-vs-4 mod split.

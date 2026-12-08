@@ -1,6 +1,6 @@
 # Crafting coverage
 
-The live source of truth is `backend/poeci/knowledge/mechanics_registry.json`, shown in the app's **Coverage** tab. This file explains the statuses.
+The live source of truth is `backend/poeci/knowledge/mechanics_registry.json`, shown in the app's **All Crafts** tab. This file explains the statuses.
 
 | Status | Meaning |
 |---|---|
@@ -12,16 +12,16 @@ The live source of truth is `backend/poeci/knowledge/mechanics_registry.json`, s
 | outdated / removed | No longer in the current game |
 | unknown | Existence or behaviour in the current patch is not established |
 
-State at 2026-11-26 (patch 3.30): 44 registry entries.
+State at 2026-12-08 (patch 3.30): 46 registry entries.
 
 | Status | Count |
 |---|---|
-| implemented_verified | 0 |
-| implemented_partially_verified | 20 |
-| experimental | 1 |
-| discovered_not_implemented | 16 |
-| unsupported | 3 |
-| unknown | 3 |
+| implemented_partially_verified | 21 |
+| discovered_not_implemented | 13 |
+| experimental | 7 |
+| unsupported | 2 |
+| implemented_verified | 1 |
+| unknown | 1 |
 | removed | 1 |
 
-**No claim of 100% coverage is made.** The registry itself is incomplete. In particular, the full 3.30 patch notes have not yet been reviewed for new crafting mechanics.
+**No claim of 100% coverage is made.** The registry itself is incomplete.

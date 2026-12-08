@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The app is now called PoE1 Companion** in the browser: new colours, own symbols, and the game's currency pictures (loaded from the official image server).
+- **Craft tab** (was Mod Pool): pick an item and click currencies, essences, fossils, Harvest, beast, influence, Eldritch and bench crafts on it; undo, edit by hand, repeat until N wanted mods are there. Simulation only.
+- **Strategies tab:** atlas tree planner with official links, saved strategies (`strategies` table, `GET/POST /api/strategies`, `DELETE /api/strategies/{id}`), starter texts, Thread and Uber fragment prices, and a checklist for acts 1 to 10 (`knowledge/atlas.py`, `knowledge/act_route.py`, `knowledge/strategies.json`).
+- **Recipes tab:** the 42 crafts of the "og itemcraft" spreadsheet sorted by whether they still work in 3.30 (27 yes, 10 with changes, 3 no, 2 unconfirmed), 14 beginner links, 4 more recipes to simulate (49). The sections fold.
+- Cluster jewels are simulated. All Craft of Exile pools that can be compared now match.
+- **Corrections:** bases with their own affix limits (Focused, Simplex, Cogwork, Ratcheting, ...) or forbidden mods (breach rings, kinetic wands) follow them; Ghostflame Blade and three rods had wrong pools; influence Exalted Orbs are refused on items with Eldritch implicits.
+- Fixes found while testing: changing a saved strategy crashed; saving after switching the category overwrote the earlier strategy; the atlas link got "not found" on pathofexile.com; Recipes and Simulator were too wide on a phone; white scrollbars.
+
 - Fix: the browser opened before the app was ready ("connection failed"). `start.ps1` now waits until it answers; starting it twice just opens the page.
 - Route Planner: lists player recipes for similar items (library and saved) and simulates their steps on your base and wanted mods, ranked with the app's own routes.
 - All Crafts tab (was Coverage): `knowledge/catalogue.py`, `craft_catalogue.json`, `GET /api/catalogue`. All 782 bench options, essences, fossils, currency, 73 Harvest crafts, 78 beast recipes, the 10 runes (without recipes), each priced where possible and marked simulated or not.
