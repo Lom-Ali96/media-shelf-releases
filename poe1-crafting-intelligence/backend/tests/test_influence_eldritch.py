@@ -42,6 +42,8 @@ def test_eldritch_currency_dominance_exalt_and_annul(gd):
         apply(gd, rare("Life3"), "eldritch_exalted", r)  # no Eldritch implicit at all
     with pytest.raises(InvalidAction, match="Shaper, Elder or conqueror"):
         apply(gd, rare("Life3", influences=frozenset({"shaper"})), "eldritch_currency", r, side="exarch", tier=1)
+    with pytest.raises(InvalidAction, match="cannot be influenced"):
+        apply(gd, item, "influence_exalt", r, influence="shaper")
     assert cost_of(gd, "eldritch_currency", {"side": "eater", "tier": 4}, item) == {"Exceptional Eldritch Ichor": 1}
 
 

@@ -3,41 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoE1 Crafting Intelligence</title>
+<title>PoE1 Companion</title>
 <style>
   :root {
-    --bg: #0d0b09; --panel: #17130f; --panel2: #201a14; --line: #3a2f22;
-    --text: #e6dccb; --muted: #9c8f7a; --gold: #c8a96a; --prefix: #8fb0ff; --suffix: #b6e29a;
-    --warn: #e8a33c; --bad: #e06a5b; --good: #7ccf7c; --crafted: #b8daf2; --fract: #a29160;
+    --bg: #0c0a08; --panel: #15110d; --panel2: #1f1913; --line: #3b2f21; --line2: #6d5635;
+    --text: #e9dfcd; --muted: #a39680; --gold: #d0ae6c; --prefix: #93b3ff; --suffix: #b9e39c;
+    --warn: #e8a33c; --bad: #e8786a; --good: #7ccf7c; --crafted: #b8daf2; --fract: #b5a06a;
+    --normal: #d2d2d2; --magic: #9a9aff; --rare: #f2ec7b;
+    --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --out: cubic-bezier(.23, 1, .32, 1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
-  header { display: flex; align-items: center; gap: 16px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
-  header h1 { font-size: 16px; margin: 0; color: var(--gold); letter-spacing: .5px; font-weight: 600; }
-  nav { display: flex; gap: 4px; flex-wrap: wrap; }
-  nav button { background: none; border: 1px solid transparent; color: var(--muted); padding: 6px 12px; border-radius: 4px; cursor: pointer; font: inherit; }
-  nav button.active, nav button:hover { color: var(--text); border-color: var(--line); background: var(--panel2); }
-  main { padding: 18px; max-width: 1280px; margin: 0 auto; }
+  body { margin: 0; color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); }
+  header { display: flex; align-items: center; gap: 8px 20px; padding: 10px 18px; border-bottom: 1px solid var(--line2); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font: 600 19px/1.2 var(--serif); margin: 0; color: var(--gold); }
+  nav { display: flex; gap: 2px; flex-wrap: wrap; }
+  main { padding: 18px; max-width: 1480px; margin: 0 auto; }
   a { color: var(--gold); }
   section { display: none; } section.active { display: block; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
-  .card h2 { margin: 0 0 10px; font-size: 14px; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  .card h2 { margin: 0 0 10px; font: 600 17px/1.25 var(--serif); color: var(--gold); }
+  .card h3 { margin: 12px 0 4px; font-size: 13px; color: var(--gold); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .kv { background: var(--panel2); border-radius: 4px; padding: 8px 10px; }
   .kv .k { color: var(--muted); font-size: 12px; } .kv .v { font-size: 15px; font-variant-numeric: tabular-nums; }
-  input, select, textarea { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font: inherit; }
+  input, select, textarea { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font: inherit; max-width: 100%; }
   textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
-  button.primary { background: #5a4422; color: #f3e6cb; border: 1px solid #8a6a35; border-radius: 4px; padding: 6px 14px; cursor: pointer; font: inherit; }
-  button.primary:hover { background: #6d5229; }
-  button:not(.primary) { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer; font: inherit; }
-  button:not(.primary):hover { border-color: var(--gold); }
+  button { font: inherit; cursor: pointer; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; transition: transform 140ms var(--out); }
+  button:active { transform: scale(.97); }
+  button.primary { background: #5a4422; color: #f6ead2; border-color: #94733b; padding: 6px 14px; }
+  nav button { background: none; border-color: transparent; color: var(--muted); padding: 6px 11px; }
+  nav button.active { color: var(--gold); border-color: var(--line2); background: var(--panel2); }
   button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  @media (hover: hover) { button:hover { border-color: var(--line2); } button.primary:hover { background: #6d5229; } nav button:hover { color: var(--text); } }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
   label { color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+  label.check { flex-direction: row; align-items: center; gap: 5px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .scroll { max-height: 560px; overflow: auto; }
   .prefix { color: var(--prefix); } .suffix { color: var(--suffix); } .crafted { color: var(--crafted); } .fractured { color: var(--fract); }
   .warn { color: var(--warn); } .bad { color: var(--bad); } .good { color: var(--good); } .muted { color: var(--muted); }
@@ -48,16 +53,60 @@
   .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; min-width: 60px; }
   .bar > i { display: block; height: 100%; background: var(--gold); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .two > * { min-width: 0; }
   .small { font-size: 12px; }
+  .sym { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  /* pickers: one choice out of a row */
+  .picks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .picks button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; color: var(--c, var(--text)); }
+  .picks button[aria-pressed="true"], .picks button[aria-selected="true"] { border-color: var(--c, var(--gold)); background: #2b2217; box-shadow: inset 0 0 0 1px var(--c, var(--gold)); }
+  .picks.groups button { flex-direction: column; width: 84px; padding: 8px 4px 6px; font-size: 12px; text-align: center; line-height: 1.15; }
+  .picks.groups .sym { width: 30px; height: 30px; }
+  /* craft tab */
+  .bench { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; align-items: start; }
+  .bench > aside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+  .curs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; }
+  .cur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 7px 4px; font-size: 11.5px; line-height: 1.2; text-align: center; }
+  .cur img, .cur .orb { width: 38px; height: 38px; object-fit: contain; }
+  .cur small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cur[aria-disabled="true"] { color: var(--muted); cursor: help; }
+  .cur[aria-disabled="true"] img, .cur[aria-disabled="true"] .orb { filter: grayscale(1) brightness(.6); }
+  .cur[aria-disabled="true"]::after { content: ""; position: absolute; left: 25%; right: 25%; top: 26px; border-top: 2px solid #b5483b; transform: rotate(-38deg); }
+  .cur[aria-pressed="true"] { border-color: var(--gold); background: #2b2217; }
+  .benchlist { max-height: 330px; overflow: auto; display: grid; gap: 4px; }
+  .benchlist button { display: flex; gap: 10px; justify-content: space-between; text-align: left; white-space: pre-line; }
+  .item { --r: var(--normal); background: #0a0806; border: 1px solid var(--r); border-radius: 4px; overflow: hidden; }
+  .item.magic { --r: var(--magic); } .item.rare { --r: var(--rare); }
+  .item h3 { margin: 0; padding: 9px 10px; text-align: center; font: 600 18px/1.2 var(--serif); color: var(--r); border-bottom: 1px solid var(--r); background: color-mix(in srgb, var(--r) 13%, #0a0806); }
+  .item h3 small { display: block; font: 12px system-ui; color: var(--muted); margin-top: 2px; }
+  .item .props { text-align: center; padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; white-space: pre-line; }
+  .mod { display: grid; grid-template-columns: 42px 1fr auto; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #241c14; align-items: start; }
+  .mod .t { font-size: 11px; padding-top: 2px; } .mod .x { white-space: pre-line; }
+  .mod.hit, .wanted-row { background: #1a2a17; }
+  .mod button { padding: 0 6px; font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .mod.open { color: #85785f; }
+  tr.onitem td { background: #241d10; }
+  /* atlas tree */
+  .atlas { width: 100%; height: 62vh; min-height: 360px; background: #090807; border: 1px solid var(--line); border-radius: 4px; touch-action: none; cursor: grab; display: block; }
+  .atlas line { stroke: #4a3d2c; stroke-width: 14; } .atlas line.on { stroke: var(--gold); stroke-width: 26; }
+  .atlas circle { fill: #2a2219; stroke: #7a6443; stroke-width: 10; cursor: pointer; } .atlas circle.on { fill: var(--gold); stroke: #fff0cc; }
+  .atlas circle.found { stroke: #7fe0ff; stroke-width: 40; } .atlas text { fill: #8a7a60; font: 190px var(--serif); text-anchor: middle; pointer-events: none; }
+  .steps { list-style: none; margin: 0; padding: 0; } .steps li { padding: 4px 0; border-bottom: 1px solid #241c14; }
+  .steps label { flex-direction: row; gap: 8px; font-size: 14px; color: var(--text); align-items: flex-start; } .steps input { margin-top: 4px; }
+  .steps input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .steps .hint { display: block; color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 1080px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > aside { position: static; max-height: none; } }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { main { padding: 10px; } .card { padding: 12px 10px; } .picks.groups button { width: 72px; } table { display: block; overflow-x: auto; } }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>PoE1 Crafting Intelligence</h1>
+  <h1>PoE1 Companion</h1>
   <nav id="nav">
     <button data-s="overview" class="active">Overview</button>
-    <button data-s="pool">Mod Pool</button>
+    <button data-s="craft">Craft</button>
     <button data-s="analyzer">Item Analyzer</button>
     <button data-s="plan">Route Planner</button>
     <button data-s="ideas">Craft Ideas</button>
@@ -78,38 +127,70 @@
     </div>
   </section>
 
-  <section id="pool">
-    <div class="card">
-      <h2>Mod pool for a base</h2>
-      <div class="row">
-        <label>Base <input id="poolBase" list="baseList" value="Sapphire Ring" size="28"></label>
-        <datalist id="baseList"></datalist>
-        <label>Item level <input id="poolIlvl" type="number" value="84" min="1" max="100" style="width:80px"></label>
-        <label>Rarity <select id="poolRarity"><option>rare</option><option>magic</option></select></label>
-        <label>&nbsp;<button class="primary" id="poolGo">Show</button></label>
+  <section id="craft">
+    <div class="bench">
+      <div>
+        <div class="card">
+          <h2>1. Choose an item</h2>
+          <div class="picks groups" id="pkGroups"></div>
+          <div class="picks" id="pkClasses"></div>
+          <div class="picks" id="pkAttr"></div>
+          <div class="row">
+            <label>Base <select id="pkBase" style="width:260px"></select></label>
+            <label>or type its name <input id="pkName" list="baseList" size="22" placeholder="e.g. Vaal Regalia"></label>
+            <datalist id="baseList"></datalist>
+            <label>Item level <input id="pkIlvl" type="number" value="84" min="1" max="100" style="width:80px"></label>
+          </div>
+          <div class="picks" id="pkInfl" role="group" aria-label="Influences"></div>
+          <details><summary>Start with an item from the game or the trade site</summary>
+            <textarea id="ckText" style="min-height:90px;margin-top:8px" aria-label="Item text" placeholder="Hover the item in game, press Ctrl+Alt+C, then paste here"></textarea>
+            <div class="row"><button class="primary" id="ckPaste">Use this item</button></div></details>
+        </div>
+        <div class="card">
+          <h2>2. Craft it</h2>
+          <div class="picks" id="ckMethods" role="tablist" aria-label="Crafting method"></div>
+          <div class="row">
+            <input id="ckSearch" size="22" placeholder="search in this list" aria-label="Search crafts">
+            <label class="check"><input type="checkbox" id="ckRepeat" disabled> repeat until at least</label>
+            <select id="ckAtLeast" aria-label="Number of wanted mods" disabled><option>0</option></select><span class="small muted">of my wanted mods are there</span>
+          </div>
+          <div id="ckMsg" class="small" role="status" style="min-height:18px;margin-bottom:6px"></div>
+          <div id="ckActions"></div>
+        </div>
+        <div class="card" id="poolReqCard" style="display:none">
+          <h2>Wanted mods</h2>
+          <div id="poolReqs" class="row"></div>
+          <div class="row">
+            <button class="primary" id="poolToPlan">Plan the cheapest route</button>
+            <button id="poolToRecipe">Use in Recipes</button>
+            <button id="poolClear">Clear</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>3. What can roll</h2>
+          <div class="row">
+            <input id="poolFilter" placeholder="search: life, resist, speed..." size="24" aria-label="Search modifiers">
+            <label class="check"><input type="checkbox" id="poolNow"> only what can still be added to my item now</label>
+          </div>
+          <div class="row" id="poolTagChips"></div>
+          <div id="poolMeta" class="small muted"></div>
+          <p class="small muted">Open a modifier to see its tiers. Click a tier to want "this tier or better"; the + puts it on the item by hand. Tags: click once to show only these, twice to hide them.</p>
+        </div>
+        <div class="two">
+          <div class="card"><h2 style="color:var(--prefix)">Prefixes</h2><div id="poolPrefix" class="small muted"></div></div>
+          <div class="card"><h2 style="color:var(--suffix)">Suffixes</h2><div id="poolSuffix" class="small muted"></div></div>
+        </div>
       </div>
-      <div class="row" id="poolInflChips"></div>
-      <div class="row">
-        <label>Search <input id="poolFilter" placeholder="life, resist, speed..." size="22"></label>
-        <span class="small muted">Tags: click once to show only mods with the tag, twice to hide them, a third time to reset.</span>
-      </div>
-      <div class="row" id="poolTagChips"></div>
-      <div id="poolMeta" class="small muted"></div>
+      <aside>
+        <div class="card">
+          <div id="ckItem"></div>
+          <div class="row" style="margin-top:10px"><button id="ckUndo" title="Ctrl+Z">Undo</button><button id="ckReset">Start over</button><button id="ckCopy">Copy item text</button></div>
+          <div id="ckLast" class="small" aria-live="polite"></div>
+          <div id="ckSpent" class="small"></div>
+          <p class="small muted">Simulation only: nothing happens in the game. Currency pictures come from the game's own image server.</p>
+        </div>
+      </aside>
     </div>
-    <div class="card" id="poolReqCard" style="display:none">
-      <h2>Wanted mods</h2>
-      <div id="poolReqs" class="row"></div>
-      <div class="row">
-        <button class="primary" id="poolToPlan">Plan routes for these mods</button>
-        <button class="primary" id="poolToRecipe">Use in Recipes</button>
-        <button id="poolClear">Clear</button>
-      </div>
-    </div>
-    <div class="two">
-      <div class="card"><h2 class="prefix" style="color:var(--prefix)">Prefixes</h2><div id="poolPrefix" class="small muted">Choose a base and click Show.</div></div>
-      <div class="card"><h2 class="suffix" style="color:var(--suffix)">Suffixes</h2><div id="poolSuffix" class="small muted"></div></div>
-    </div>
-    <div class="small muted">Click a modifier group to see its tiers; click a tier to add "this tier or better" to your wanted mods. Chances are exact: weight ÷ total weight of the affix side (and of all affixes).</div>
   </section>
 
   <section id="analyzer">
@@ -141,7 +222,7 @@
       </div>
       <table id="planWants"></table>
       <div class="row" style="margin-top:8px">
-        <label>Add a mod type <input id="planAddType" placeholder="IncreasedLife" size="26" title="Mod types are shown in Mod Pool and Item Analyzer."></label>
+        <label>Add a mod type <input id="planAddType" placeholder="IncreasedLife" size="26" title="Mod types are shown in Item Analyzer; it is easier to choose mods in the Craft tab."></label>
         <label>&nbsp;<button class="primary" id="planAdd">Add</button></label>
         <label>&nbsp;<button class="primary" id="planGo">Plan routes</button></label>
         <label>&nbsp;<button id="planOverlay" title="Opens a small window above the game. Press Ctrl+Alt+C on your item in game and it shows which wanted mods are there.">Show in overlay</button></label>
@@ -241,7 +322,7 @@
         <label>Influence / Eldritch <input id="simExtra" placeholder="hunter  or  exarch 3" size="16" title="Influence Exalted Orb: shaper, elder, crusader, hunter, redeemer, warlord. Eldritch Ember/Ichor: exarch or eater, then tier 1-4"></label>
       </div>
       <div class="row">
-        <label>Target mod types <input id="simTarget" value="IncreasedLife:2" size="40" title="ModType:maxTier, comma separated. Mod types are shown in Mod Pool."></label>
+        <label>Target mod types <input id="simTarget" value="IncreasedLife:2" size="40" title="ModType:maxTier, comma separated. Mod types are shown in Item Analyzer."></label>
         <label>Runs <input id="simRuns" type="number" value="500" style="width:80px"></label>
         <label>Max attempts <input id="simMax" type="number" value="1000" style="width:90px"></label>
         <label>Seed <input id="simSeed" type="number" value="1" style="width:70px"></label>
@@ -322,8 +403,12 @@ async function loadStatus() {
     if (s.league && !$("league").value) $("league").value = s.league;
   } catch (e) { $("warnings").innerHTML = `<li>${esc(e.message)}</li>`; }
 }
+let allBases = [], icons = {};
 async function loadBases() {
-  try { const bs = await api("/api/bases?limit=2000"); $("baseList").innerHTML = bs.map(b => `<option value="${esc(b.name)}">${esc(b.item_class)}</option>`).join(""); } catch {}
+  try { allBases = (await api("/api/bases?limit=5000")).filter(b => b.item_class !== "HiddenItem"); } catch { return; }
+  $("baseList").innerHTML = allBases.map(b => `<option value="${esc(b.name)}">${esc(b.item_class)}</option>`).join("");
+  pickGroup("Armour");
+  try { icons = await api("/api/icons"); renderActions(); } catch {}
 }
 let actionsList = [];
 async function loadActions() {
@@ -335,32 +420,204 @@ async function loadActions() {
   $("simAction").innerHTML = as.map(a => `<option value="${a.id}" ${a.id === "chaos" ? "selected" : ""}>${esc(a.name)}${a.status === "experimental" ? " (experimental)" : ""}</option>`).join("");
 }
 
+// ---------------------------------------------------------------- symbols (drawn for this app)
+const SYMBOLS = {
+  sword: "M20 4 10 14l-1 1M20 4l-1 4-8 8M20 4l-4 1-8 8M6 12l6 6M8 16l-4 4", axe: "M6 21 16 6M12 5c4-3 8 0 7 5-3-1-6 0-8 2 0-3 0-5 1-7z", mace: "M5 20l8-8M13 5l5 1 2 5-4 3-5-2-1-4z",
+  claw: "M6 19c0-7 1-11 4-15M11 19c0-6 1-10 4-13M16 19c0-5 1-8 4-10M4 19h14", dagger: "M19 4 10 13l1 1 8-8zM8 11l5 5M9 15l-4 5",
+  bow: "M7 3c11 3 12 15 0 18M7 3v18M3 12h16M16 9l3 3-3 3", staff: "M6 21 15 8M13 4a4 4 0 1 1 5 5M16 5v3h3", wand: "M5 20l9-10M17 3v4M15 5h4M19 10v3M17.5 11.5h3",
+  shield: "M12 3c3 2 5 2 8 2 0 8-2 13-8 16C6 18 4 13 4 5c3 0 5 0 8-2zM12 7v9", quiver: "M8 8l8 3-4 10-6-3zM10 8l1-5M13 9l3-5M16 11l4-4",
+  body: "M8 3 4 6l2 5v10h12V11l2-5-4-3c-1 3-7 3-8 0zM12 9v8", helmet: "M5 20V11a7 7 0 0 1 14 0v9l-4-2v-5H9v5zM12 4v6", gloves: "M8 21v-5l-3-5 2-1 2 3V5h2v5-6h2v6-5h2v6-3h2v8l-2 4v2z",
+  boots: "M8 3h6v9l6 4v4H7zM8 8h6M7 20v-3", ring: "M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 9 8 5l4-2 4 2-1 4", amulet: "M5 3c0 8 4 10 7 10s7-2 7-10M12 13l3 4-3 4-3-4z",
+  belt: "M3 9h18v6H3zM9 7h6v10H9zM12 10v4", jewel: "M7 4h10l4 6-9 11L3 10zM3 10h18M9 10l3 11 3-11M7 4l2 6 3-6 3 6 2-6",
+  cluster: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 9V4M12 15v5M9.5 13.5 5 16M14.5 13.5 19 16M9.5 10.5 5 8M14.5 10.5 19 8",
+  flask: "M10 3h4M11 3v5c-4 1-6 4-6 7 0 4 3 6 7 6s7-2 7-6c0-3-2-6-6-7V3M6 14h12",
+  shaper: "M12 3v18M3 12h18M6 6l12 12M18 6 6 18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6", elder: "M12 4a8 8 0 1 0 8 8M12 8a4 4 0 1 0 4 4M20 12c0-3-2-4-4-4M12 4c3 0 4 2 4 4",
+  crusader: "M12 3v18M6 8h12M9 3h6M9 21h6M6 6v4M18 6v4", hunter: "M6 20c10 1 12-5 6-7s-5-9 3-9c3 0 4 2 4 4M19 8l-3-1M19 8l1-3", redeemer: "M5 20C6 10 11 5 20 4c0 8-5 13-12 13M9 16l7-8M11 14v-4M11 14h4",
+  warlord: "M8 3h9v6H8zM12 9v12M8 5H5v2h3M9 21h6",
+};
+const sym = (n) => `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[n]}"/></svg>`;
+const INFLUENCES = {shaper: "#8fb8ff", elder: "#b79bd8", crusader: "#ffd98a", hunter: "#9be08a", redeemer: "#9fdcf0", warlord: "#f09a7a"};
+// [group, symbol, [[item class, label, symbol]...]]; cluster jewels are told apart by their domain
+const ITEM_GROUPS = [
+  ["Armour", "body", [["Body Armour", "Body armour", "body"], ["Helmet", "Helmet", "helmet"], ["Gloves", "Gloves", "gloves"], ["Boots", "Boots", "boots"]]],
+  ["Off-hand", "shield", [["Shield", "Shield", "shield"], ["Quiver", "Quiver", "quiver"]]],
+  ["Jewellery", "amulet", [["Ring", "Ring", "ring"], ["Amulet", "Amulet", "amulet"], ["Belt", "Belt", "belt"]]],
+  ["One-handed", "sword", [["One Hand Sword", "Sword", "sword"], ["Thrusting One Hand Sword", "Rapier", "sword"], ["One Hand Axe", "Axe", "axe"], ["One Hand Mace", "Mace", "mace"], ["Claw", "Claw", "claw"], ["Dagger", "Dagger", "dagger"]]],
+  ["Two-handed", "axe", [["Two Hand Sword", "Sword", "sword"], ["Two Hand Axe", "Axe", "axe"], ["Two Hand Mace", "Mace", "mace"], ["Warstaff", "Warstaff", "staff"], ["Bow", "Bow", "bow"]]],
+  ["Caster", "wand", [["Wand", "Wand", "wand"], ["Sceptre", "Sceptre", "mace"], ["Rune Dagger", "Rune dagger", "dagger"], ["Staff", "Staff", "staff"]]],
+  ["Jewels", "jewel", [["Jewel", "Jewel", "jewel"], ["AbyssJewel", "Abyss jewel", "jewel"]]],
+  ["Cluster jewels", "cluster", [["Jewel", "Cluster jewel", "cluster"]]],
+  ["Flasks", "flask", [["UtilityFlask", "Utility", "flask"], ["LifeFlask", "Life", "flask"], ["ManaFlask", "Mana", "flask"], ["HybridFlask", "Hybrid", "flask"]]],
+];
+const ATTRIBUTES = {str_armour: ["Armour", "#f0a58a"], dex_armour: ["Evasion", "#a4dc92"], int_armour: ["Energy shield", "#9fb9ff"], str_dex_armour: ["Armour + evasion", "#dcc07e"],
+  str_int_armour: ["Armour + energy shield", "#d0a5d8"], dex_int_armour: ["Evasion + energy shield", "#8fd6cf"], str_dex_int_armour: ["All three", "#e6dccb"], ward_armour: ["Ward", "#d9c98f"],
+  expansion_jewel_large: ["Large", "#d0ae6c"], expansion_jewel_medium: ["Medium", "#d0ae6c"], expansion_jewel_small: ["Small", "#d0ae6c"]};
+const attrOf = (b) => b.tags.find(t => ATTRIBUTES[t]) || "";
+
+// ---------------------------------------------------------------- choosing the base
+let pick = {group: "", cls: "", attr: ""}, pickInfl = new Set();
+const inGroup = (b, group, cls) => b.item_class === cls && (group === "Cluster jewels") === (b.domain === "affliction_jewel");
+const pickButtons = (el, list, chosen, onPick) => {
+  el.style.display = list.length ? "" : "none";
+  el.innerHTML = list.map(([id, label, symbol, colour]) => `<button data-id="${esc(id)}" aria-pressed="${id === chosen}" ${colour ? `style="--c:${colour}"` : ""}>${symbol ? sym(symbol) : ""}${esc(label)}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => onPick(b.dataset.id));
+};
+const pickGroup = (group) => { pick.group = group; pickClass(ITEM_GROUPS.find(g => g[0] === group)[2][0][0]); };
+function pickClass(cls) {
+  pick.cls = cls;
+  const attrs = allBases.filter(b => inGroup(b, pick.group, cls)).map(attrOf);
+  pickAttr(attrs.includes(pick.attr) ? pick.attr : Object.keys(ATTRIBUTES).find(a => attrs.includes(a)) || "");
+}
+function pickAttr(attr) { pick.attr = attr; renderPick(); newItem($("pkBase").value); }
+function renderPick(baseName) {
+  const bases = allBases.filter(b => inGroup(b, pick.group, pick.cls)), attrs = [...new Set(bases.map(attrOf))];
+  pickButtons($("pkGroups"), ITEM_GROUPS.map(g => [g[0], g[0], g[1]]), pick.group, pickGroup);
+  const classes = ITEM_GROUPS.find(g => g[0] === pick.group)[2];
+  pickButtons($("pkClasses"), classes.length > 1 ? classes : [], pick.cls, pickClass);
+  pickButtons($("pkAttr"), attrs.length > 1 ? [...Object.keys(ATTRIBUTES).filter(a => attrs.includes(a)).map(a => [a, ATTRIBUTES[a][0], null, ATTRIBUTES[a][1]]), ...(attrs.includes("") ? [["", "Other"]] : [])] : [], pick.attr, pickAttr);
+  const list = bases.filter(b => attrOf(b) === pick.attr).sort((a, b) => b.drop_level - a.drop_level || a.name.localeCompare(b.name));
+  $("pkBase").innerHTML = list.map(b => `<option value="${esc(b.name)}" ${b.name === baseName ? "selected" : ""}>${esc(pick.group === "Cluster jewels" ? b.name.replace(/^.*?\((.*)\)$/, "$1") : `${b.name} (level ${b.drop_level})`)}</option>`).join("");
+  $("pkInfl").innerHTML = Object.entries(INFLUENCES).map(([i, c]) => `<button data-id="${i}" aria-pressed="${pickInfl.has(i)}" style="--c:${c}">${sym(i)}${i[0].toUpperCase() + i.slice(1)}</button>`).join("");
+  $("pkInfl").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (!pickInfl.delete(b.dataset.id)) {
+      if (pickInfl.size > 1) return craftMsg("An item has at most two influences.", "warn");
+      pickInfl.add(b.dataset.id);
+    }
+    renderPick($("pkBase").value); newItem($("pkBase").value);
+  });
+}
+function showInPicker(v) {  // after a paste, an undo or an influence orb the pickers follow the item
+  const b = allBases.find(x => x.name === v.base);
+  pickInfl = new Set(v.influences); $("pkIlvl").value = v.item_level;
+  const group = b && ITEM_GROUPS.find(g => g[2].some(c => inGroup(b, g[0], c[0])));
+  if (group) { pick = {group: group[0], cls: b.item_class, attr: attrOf(b)}; renderPick(b.name); }
+}
+$("pkBase").onchange = () => newItem($("pkBase").value);
+$("pkIlvl").onchange = () => newItem($("pkBase").value);
+$("pkName").onchange = () => { newItem($("pkName").value.trim()); $("pkName").value = ""; };
+
+// ---------------------------------------------------------------- click-to-craft
+let craft = [], craftTurn = 0, method = "Currency", fossils = new Set();  // craft = history, newest last
+const now = () => craft[craft.length - 1];
+const wantList = () => poolReqs.map(({mod_type, max_tier}) => ({mod_type, max_tier}));
+const craftMsg = (text, cls = "muted") => { $("ckMsg").innerHTML = `<span class="${cls}">${esc(text)}</span>`; };
+async function craftCall(body, {fresh = false, label = ""} = {}) {
+  const turn = ++craftTurn;
+  try {
+    const r = await api("/api/craft", {method: "POST", body: JSON.stringify({wants: wantList(), ...(fresh ? {} : {item: now().item}), ...body})});
+    if (turn !== craftTurn) return;  // a newer click came in meanwhile
+    const before = fresh ? null : now(), spent = {...before?.spent};
+    for (const [n, v] of Object.entries(r.used)) spent[n] = (spent[n] || 0) + v;
+    const total = before ? before.total : 0;
+    craft.push({...r, spent, total: r.chaos == null || total == null ? null : total + r.chaos, before: before?.view});
+    if (craft.length > 200) craft.shift();
+    if (!label) craftMsg("");
+    else if (!r.reached) craftMsg(`Stopped after ${num(r.uses, 0)} uses: ${r.view.wanted_hit} of your wanted mods are there.`, "warn");
+    else craftMsg(r.uses > 1 ? `${label}: reached after ${num(r.uses, 0)} uses.` : label, "good");
+    renderCraft();
+  } catch (e) { if (turn === craftTurn) craftMsg(e.message, "bad"); }
+}
+const newItem = (base) => base && craftCall({base, item_level: Math.min(100, Math.max(1, Math.round(+$("pkIlvl").value) || 84)), influences: [...pickInfl]}, {fresh: true});
+const use = (action, params, label) => craftCall({do: "action", action, params, at_least: $("ckRepeat").checked ? +$("ckAtLeast").value : 0}, {label});
+const modKey = (m) => m.mod_id + "|" + m.text + m.fractured;
+async function renderCraft() {
+  const s = now(), v = s.view;
+  const line = (m) => `<div class="mod ${m.wanted ? "hit" : ""}"><span class="t ${m.affix}" title="${m.affix}${m.name ? `: ${esc(m.name)}` : ""}">${m.affix === "prefix" ? "P" : "S"} ${m.crafted ? "bench" : m.tier ? "T" + m.tier : "–"}</span>
+    <span class="x ${m.crafted ? "crafted" : m.fractured ? "fractured" : m.affix}" title="range: ${esc(m.range)}">${esc(m.text)}${m.fractured ? " (fractured)" : ""}</span>
+    <span>${m.crafted ? "" : `<button data-edit="fracture" data-i="${m.index}" title="${m.fractured ? "Remove the fractured mark" : "Mark as fractured (for a base you own)"}" aria-label="Fractured on or off">◆</button>`}<button data-edit="remove" data-i="${m.index}" title="Take this modifier off by hand" aria-label="Remove modifier">✕</button></span></div>`;
+  const side = (affix, open) => v.mods.filter(m => m.affix === affix).map(line).join("") + Array(open).fill(`<div class="mod open"><span class="t">${affix === "prefix" ? "P" : "S"}</span><span class="x">open ${affix}</span></div>`).join("");
+  const props = [...v.influences.map(i => `<span style="color:${INFLUENCES[i]};display:inline-flex;align-items:center;gap:4px;margin:0 6px">${sym(i)}${i}</span>`), ...v.implicits.map(x => `<div>${esc(x)}</div>`),
+    ...Object.entries(v.eldritch).map(([k, e]) => `<div style="color:${k === "exarch" ? "#f0a070" : "#8fc4f0"}">${esc(e.text)} <span class="muted">(${esc(e.tier)}${v.dominant === k ? ", dominant" : ""})</span></div>`)];
+  $("ckItem").innerHTML = `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}${v.corrupted ? ", corrupted" : ""}, item level ${v.item_level}</small></h3>
+    ${props.length ? `<div class="props">${props.join("")}</div>` : ""}${side("prefix", v.open_prefixes)}${side("suffix", v.open_suffixes)}
+    ${v.rarity === "normal" ? '<div class="props">No modifiers yet. Start with an Orb of Alchemy, an Orb of Transmutation or an essence.</div>' : ""}</div>`;
+  $("ckItem").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => craftCall({do: b.dataset.edit, index: +b.dataset.i}, {label: "Changed by hand"}));
+  const old = new Set((s.before?.mods || []).map(modKey)), cur = new Set(v.mods.map(modKey));
+  const added = v.mods.filter(m => !old.has(modKey(m))), gone = (s.before?.mods || []).filter(m => !cur.has(modKey(m)));
+  $("ckLast").innerHTML = s.before && added.length + gone.length ? `<b>Last change</b>${gone.map(m => `<div class="bad">− ${esc(m.text)}</div>`).join("")}${added.map(m => `<div class="good">+ ${esc(m.text)}</div>`).join("")}` : "";
+  const spent = Object.entries(s.spent);
+  $("ckSpent").innerHTML = spent.length ? `<p><b>Spent so far${s.total == null ? "" : `: ${num(s.total, 1)} chaos`}</b></p>${spent.map(([n, x]) => `<div>${num(x, 0)} × ${esc(n)}</div>`).join("")}${s.total == null ? '<div class="warn">No total: at least one price is unknown.</div>' : ""}` : "";
+  $("ckUndo").disabled = craft.length < 2;
+  renderActions();
+  if (!poolData || poolData.base !== v.base || poolData.item_level !== v.item_level || poolData.influences.join() !== v.influences.join()) { showInPicker(v); await loadPool(v); }
+  renderPool();
+}
+const undo = () => { if (craft.length > 1) { craftTurn++; craft.pop(); craftMsg("Undone"); renderCraft(); } };
+$("ckUndo").onclick = undo;
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && $("craft").classList.contains("active") && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); undo(); }
+});
+$("ckReset").onclick = () => newItem(now()?.view.base);
+$("ckPaste").onclick = () => craftCall({item_text: $("ckText").value || " "}, {fresh: true, label: "Item loaded"});
+$("ckCopy").onclick = async () => {
+  const v = now().view, text = [`${v.base} (${v.rarity}, item level ${v.item_level}${v.influences.length ? ", " + v.influences.join(" + ") : ""})`,
+    ...v.mods.map(m => `${m.affix}${m.tier ? " T" + m.tier : ""}${m.crafted ? " (bench)" : ""}${m.fractured ? " (fractured)" : ""}: ${m.text.split("\n").join(" / ")}`)].join("\n");
+  try { await navigator.clipboard.writeText(text); craftMsg("Copied", "good"); } catch { craftMsg("The browser did not allow copying.", "bad"); }
+};
+$("ckSearch").oninput = () => renderActions();
+
+const METHODS = {  // method -> actions shown there
+  Currency: ["transmutation", "augmentation", "alteration", "regal", "alchemy", "chaos", "exalted", "annulment", "scouring", "divine", "fracturing"],
+  Essences: ["essence"], Fossils: ["fossil"], Bench: ["bench_craft", "remove_crafted"],
+  Harvest: ["harvest_reforge", "harvest_add_remove", "harvest_swap", "harvest_reforge_same", "harvest_reforge_influence"],
+  Influence: ["influence_exalt"], Eldritch: ["eldritch_exalted", "eldritch_annulment", "eldritch_currency"],
+  Beasts: ["beast_suffix_for_prefix", "beast_prefix_for_suffix", "beast_metamod"],
+};
+const ACTION_ICON = {essence: "Deafening Essence of Greed", fossil: "Pristine Fossil", influence_exalt: "Shaper's Exalted Orb", eldritch_currency: "Lesser Eldritch Ember",
+  harvest_reforge: "Wild Crystallised Lifeforce", harvest_add_remove: "Sacred Crystallised Lifeforce", harvest_swap: "Vivid Crystallised Lifeforce",
+  harvest_reforge_same: "Wild Crystallised Lifeforce", harvest_reforge_influence: "Primal Crystallised Lifeforce"};
+const HARVEST_LABEL = {harvest_reforge: "Reforge with", harvest_add_remove: "Remove one, add", harvest_swap: "Change"};
+const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+const orb = (name) => `<svg class="orb" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="hsl(${hue(name)} 35% 24%)" stroke="hsl(${hue(name)} 45% 58%)" stroke-width="2"/><path d="M11 17c3-6 9-8 14-6" stroke="#fff8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const picture = (name) => icons[name] ? `<img src="${esc(icons[name])}" data-n="${esc(name)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : orb(name);
+function renderActions() {
+  if (!craft.length) return;
+  const acts = Object.fromEntries(now().view.actions.map(a => [a.id, a])), q = $("ckSearch").value.trim().toLowerCase();
+  $("ckMethods").innerHTML = Object.entries(METHODS).map(([m, ids]) => `<button role="tab" data-m="${m}" aria-selected="${m === method}" ${ids.some(i => acts[i].state !== "no") ? "" : 'style="--c:var(--muted)" title="Nothing here works on this item right now"'}>${m}</button>`).join("");
+  $("ckMethods").querySelectorAll("button").forEach(b => b.onclick = () => { method = b.dataset.m; $("ckSearch").value = ""; renderActions(); });
+  const cells = [];
+  for (const id of METHODS[method]) {
+    const a = acts[id], currency = actionsList.find(x => x.id === id)?.currency;
+    if (a.state === "choice") for (const o of a.options) cells.push({id, params: o.params, name: HARVEST_LABEL[id] ? `${HARVEST_LABEL[id]} ${o.label}` : o.label, icon: Object.keys(o.cost)[0] || "", colour: TAG_COLOURS[o.params.tag], cost: o.cost});
+    else cells.push({id, params: {}, name: a.name.replace(/^Harvest: |^Crafting bench: /, "").replace(/^Beastcraft \((.*?)\)/, "$1"), icon: currency || ACTION_ICON[id] || a.name, reason: a.state === "no" ? a.reason : "", cost: a.cost, chaos: a.chaos});
+  }
+  const shown = cells.filter(c => !q || c.name.toLowerCase().includes(q)), costText = (c) => Object.entries(c.cost || {}).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", ");
+  const none = '<span class="muted">Nothing matches.</span>', top = $("ckActions").firstElementChild?.dataset.m === method ? $("ckActions").firstElementChild.scrollTop : 0;
+  $("ckActions").innerHTML = method === "Bench"
+    ? `<div class="benchlist" data-m="Bench">${shown.map((c, i) => `<button data-c="${i}" ${c.reason ? 'aria-disabled="true"' : ""} class="${c.reason ? "muted" : "crafted"}"><span>${esc(c.name)}</span><small class="muted">${esc(c.reason || costText(c))}</small></button>`).join("") || none}</div>`
+    : `<div class="curs" data-m="${method}">${shown.map((c, i) => `<button class="cur" data-c="${i}" ${c.reason ? 'aria-disabled="true"' : method === "Fossils" ? `aria-pressed="${fossils.has(c.name)}"` : ""} title="${esc(c.reason ? "Not possible: " + c.reason : costText(c))}">
+        ${picture(c.icon)}<span ${c.colour ? `style="color:${c.colour}"` : ""}>${esc(c.name)}</span>${c.chaos != null ? `<small>${num(c.chaos, c.chaos < 10 ? 2 : 0)} c</small>` : ""}</button>`).join("") || none}</div>
+      ${method === "Fossils" ? `<div class="row" style="margin:10px 0 0"><button class="primary" id="ckFossils" ${fossils.size ? "" : "disabled"}>Use ${fossils.size ? esc([...fossils].join(" + ")) : "the chosen fossils"}</button><span class="small muted">Choose 1 to 4 fossils for one resonator.</span></div>` : ""}`;
+  $("ckActions").firstElementChild.scrollTop = top;
+  $("ckActions").querySelectorAll("img").forEach(im => im.onerror = () => { im.outerHTML = orb(im.dataset.n); });
+  $("ckActions").querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    const c = shown[+b.dataset.c];
+    if (c.reason) return craftMsg(`${c.name}: ${c.reason}.`, "warn");
+    if (method !== "Fossils") return use(c.id, c.params, c.name.split("\n").join(" / "));
+    if (!fossils.delete(c.name)) fossils.size < 4 ? fossils.add(c.name) : craftMsg("A resonator holds at most 4 fossils.", "warn");
+    renderActions();
+  });
+  if ($("ckFossils")) $("ckFossils").onclick = () => use("fossil", {fossil_names: [...fossils]}, [...fossils].join(" + "));
+}
+
 // ---------------------------------------------------------------- mod pool (grouped, two columns)
-const INFLUENCE_NAMES = ["shaper", "elder", "crusader", "hunter", "redeemer", "warlord"];
 const TAG_COLOURS = {fire: "#e06a5b", cold: "#6fa8ff", lightning: "#e8d45b", chaos: "#c77be8", physical: "#c9a27a", elemental: "#e6dccb",
   life: "#e87a8f", mana: "#7aa7e8", defences: "#7cc7b4", attack: "#e8a33c", caster: "#a08cff", speed: "#7ccf7c", critical: "#b6e29a",
   resistance: "#d9b36a", attribute: "#b9b36a", minion: "#e89ad0", damage: "#d98c6a", gem: "#5bc8c8", aura: "#c8c87a", influence_mod: "#c8a96a"};
-let poolData = null, poolOpen = new Set(), poolReqs = [], poolInfl = new Set(), poolTagState = {};
+let poolData = null, poolOpen = new Set(), poolReqs = [], poolTagState = {};
 const tagChip = (t) => `<span class="pill" style="color:${TAG_COLOURS[t] || "var(--muted)"};border-color:${TAG_COLOURS[t] || "var(--line)"}">${esc(t)}</span>`;
 const modPattern = (text) => text.replace(/\(-?[\d.]+-[\d.]+\)/g, "#").replace(/-?\d+(\.\d+)?/g, "#").split("\n").join(" / ");
-function renderInflChips() {
-  $("poolInflChips").innerHTML = '<span class="small muted">Influence:</span> ' + INFLUENCE_NAMES.map(i =>
-    `<button data-infl="${i}" class="${poolInfl.has(i) ? "primary" : ""}">${i}</button>`).join(" ");
-  $("poolInflChips").querySelectorAll("[data-infl]").forEach(b => b.onclick = () => {
-    poolInfl.has(b.dataset.infl) ? poolInfl.delete(b.dataset.infl) : poolInfl.add(b.dataset.infl);
-    renderInflChips(); $("poolGo").click();
-  });
-}
 function renderPool() {
   if (!poolData) return;
   const f = $("poolFilter").value.toLowerCase();
   const include = Object.keys(poolTagState).filter(t => poolTagState[t] === 1), exclude = Object.keys(poolTagState).filter(t => poolTagState[t] === 2);
-  const groups = {};
-  for (const m of poolData.mods) {
+  const groups = {}, view = now().view, onItem = new Set(view.mods.map(m => m.mod_id)), types = new Set(view.mods.map(m => m.type)), onlyNow = $("poolNow").checked;
+  const mods = onlyNow ? poolData.mods.filter(m => m.id in view.can_add).map(m => ({...m, probability: view.can_add[m.id], weight: view.can_add[m.id]})) : poolData.mods;
+  for (const m of mods) {
     const g = groups[m.affix + "|" + m.type] ||= {affix: m.affix, type: m.type, tiers: [], tags: new Set(), weight: 0, ilvl: 999, name: modPattern(m.text)};
     g.tiers.push(m); m.tags.forEach(t => g.tags.add(t)); g.weight += m.weight; g.ilvl = Math.min(g.ilvl, m.ilvl);
   }
-  const total = poolData.total_weight;
+  const total = onlyNow ? 1 : poolData.total_weight, weight = (w) => onlyNow ? "" : num(w, 0);
   for (const side of ["prefix", "suffix"]) {
     const all = Object.values(groups).filter(g => g.affix === side);
     const sideWeight = all.reduce((s, g) => s + g.weight, 0);
@@ -368,18 +625,18 @@ function renderPool() {
       && (!include.length || include.some(t => g.tags.has(t))) && !exclude.some(t => g.tags.has(t)))
       .sort((a, b) => b.weight - a.weight);
     const head = `<table><tr><th>Totals</th><th class="num">Groups</th><th class="num">Weight</th><th class="num">Share of all affixes</th></tr>
-      <tr><td>All ${side}es</td><td class="num">${all.length}</td><td class="num">${num(sideWeight, 0)}</td><td class="num">${pct(sideWeight / total)}</td></tr></table>`;
+      <tr><td>All ${side}es</td><td class="num">${all.length}</td><td class="num">${weight(sideWeight)}</td><td class="num">${pct(sideWeight / total)}</td></tr></table>`;
     const rows = shown.map(g => {
       const key = side + "|" + g.type, open = poolOpen.has(key), req = poolReqs.findIndex(r => r.mod_type === g.type);
       const tiers = open ? g.tiers.slice().sort((a, b) => a.tier - b.tier).map(m => {
         const chosen = req >= 0 && poolReqs[req].max_tier === m.tier;
-        return `<tr data-tier="${esc(g.type)}|${m.tier}" style="cursor:pointer;${chosen ? "background:var(--panel2)" : ""}" title="Add this tier or better to your wanted mods">
-          <td style="padding-left:22px" class="${side}">T${m.tier} ${esc(m.text.split("\n").join(" / "))}</td><td class="num">${m.ilvl}</td>
-          <td class="num">${num(m.weight, 0)}</td><td class="num">${pct(m.weight / sideWeight)}</td><td class="num">${pct(m.probability)}</td></tr>`;
+        return `<tr data-tier="${esc(g.type)}|${m.tier}" class="${onItem.has(m.id) ? "onitem" : chosen ? "wanted-row" : ""}" style="cursor:pointer" title="Want this tier or better">
+          <td style="padding-left:12px" class="${side}">${m.id in view.can_add || view.rarity !== "rare" ? `<button data-add="${esc(m.id)}" title="Put on the item by hand" aria-label="Put on the item">+</button> ` : ""}T${m.tier} ${esc(m.text.split("\n").join(" / "))}</td><td class="num">${m.ilvl}</td>
+          <td class="num">${weight(m.weight)}</td><td class="num">${pct(m.weight / sideWeight)}</td><td class="num">${pct(m.probability)}</td></tr>`;
       }).join("") : "";
-      return `<tr data-group="${esc(key)}" style="cursor:pointer">
+      return `<tr data-group="${esc(key)}" class="${types.has(g.type) ? "onitem" : ""}" style="cursor:pointer">
         <td><span class="muted">${open ? "▾" : "▸"}</span> ${req >= 0 ? `<span class="pill ok">${req + 1}</span> ` : ""}<b>${esc(g.name)}</b><br>${[...g.tags].map(tagChip).join(" ")}</td>
-        <td class="num" style="white-space:nowrap">${g.tiers.length}<br><span class="muted small">ilvl ${g.ilvl}+</span></td><td class="num">${num(g.weight, 0)}</td>
+        <td class="num" style="white-space:nowrap">${g.tiers.length}<br><span class="muted small">ilvl ${g.ilvl}+</span></td><td class="num">${weight(g.weight)}</td>
         <td class="num">${pct(g.weight / sideWeight)}</td><td class="num">${pct(g.weight / total)}</td></tr>${tiers}`;
     }).join("");
     $(side === "prefix" ? "poolPrefix" : "poolSuffix").innerHTML = head +
@@ -389,12 +646,13 @@ function renderPool() {
   document.querySelectorAll("#poolPrefix [data-group], #poolSuffix [data-group]").forEach(tr => tr.onclick = () => {
     poolOpen.has(tr.dataset.group) ? poolOpen.delete(tr.dataset.group) : poolOpen.add(tr.dataset.group); renderPool();
   });
+  document.querySelectorAll("#craft [data-add]").forEach(b => b.onclick = (e) => { e.stopPropagation(); craftCall({do: "add", mod_id: b.dataset.add}, {label: "Added by hand"}); });
   document.querySelectorAll("#poolPrefix [data-tier], #poolSuffix [data-tier]").forEach(tr => tr.onclick = () => {
     const [type, tier] = tr.dataset.tier.split("|"), m = poolData.mods.find(x => x.type === type && x.tier === +tier);
     const i = poolReqs.findIndex(r => r.mod_type === type);
     const req = {mod_type: type, max_tier: +tier, text: m.text, affix: m.affix};
     if (i >= 0 && poolReqs[i].max_tier === +tier) poolReqs.splice(i, 1); else if (i >= 0) poolReqs[i] = req; else poolReqs.push(req);
-    renderReqs(); renderPool();
+    reqsChanged();
   });
 }
 function renderTagChips() {
@@ -407,34 +665,45 @@ function renderTagChips() {
     poolTagState[c.dataset.tag] = ((poolTagState[c.dataset.tag] || 0) + 1) % 3; renderTagChips(); renderPool();
   });
 }
+// new wanted mods: the item card has to mark them, so the same item is described again
+async function reqsChanged() {
+  renderReqs();
+  const s = now();
+  try { s.view = (await api("/api/craft", {method: "POST", body: JSON.stringify({item: s.item, wants: wantList()})})).view; } catch (e) { craftMsg(e.message, "bad"); }
+  renderCraft();
+}
 function renderReqs() {
+  const n = poolReqs.length, at = $("ckAtLeast"), full = at.selectedIndex === at.length - 1;  // "all of them" stays "all of them"
+  at.innerHTML = poolReqs.map((_, i) => `<option ${i + 1 === (full ? n : Math.min(n, +at.value)) ? "selected" : ""}>${i + 1}</option>`).join("") || "<option>0</option>";
+  $("ckRepeat").disabled = at.disabled = !n;
+  if (!n) $("ckRepeat").checked = false;
   $("poolReqCard").style.display = poolReqs.length ? "" : "none";
   $("poolReqs").innerHTML = poolReqs.map((r, i) => `<span class="pill ${r.affix === "prefix" ? "prefix" : "suffix"}" style="padding:4px 8px">${i + 1}. ${esc(modPattern(r.text))} <span class="muted">T${r.max_tier} or better</span>
-    <a data-rm="${i}" style="cursor:pointer;margin-left:6px">✕</a></span>`).join(" ");
-  $("poolReqs").querySelectorAll("[data-rm]").forEach(a => a.onclick = () => { poolReqs.splice(+a.dataset.rm, 1); renderReqs(); renderPool(); });
+    <button data-rm="${i}" aria-label="Remove" style="margin-left:6px;padding:0 6px">✕</button></span>`).join(" ");
+  $("poolReqs").querySelectorAll("[data-rm]").forEach(a => a.onclick = () => { poolReqs.splice(+a.dataset.rm, 1); reqsChanged(); });
 }
 $("poolFilter").oninput = renderPool;
-$("poolClear").onclick = () => { poolReqs = []; renderReqs(); renderPool(); };
+$("poolNow").onchange = renderPool;
+$("poolClear").onclick = () => { poolReqs = []; reqsChanged(); };
 $("poolToPlan").onclick = () => {
-  $("planBase").value = $("poolBase").value; $("planIlvl").value = $("poolIlvl").value; $("planInfl").value = [...poolInfl].join(", ");
+  $("planBase").value = now().view.base; $("planIlvl").value = now().view.item_level; $("planInfl").value = now().view.influences.join(", ");
   planWants = poolReqs.map(r => ({mod_type: r.mod_type, text: r.text, max_tier: r.max_tier, bench: false, on: true}));
   renderWants(); showTab("plan"); $("planGo").click();
 };
 $("poolToRecipe").onclick = () => {
-  $("rxBase").value = $("poolBase").value; $("rxIlvl").value = $("poolIlvl").value; $("rxInfl").value = [...poolInfl].join(", ");
+  $("rxBase").value = now().view.base; $("rxIlvl").value = now().view.item_level; $("rxInfl").value = now().view.influences.join(", ");
   $("rxWants").value = poolReqs.map(r => `${r.mod_type}:${r.max_tier}`).join(", ");
   showTab("recipes"); loadBenchOpts().then(renderRx);
 };
-$("poolGo").onclick = async () => {
-  const q = new URLSearchParams({base: $("poolBase").value, ilvl: $("poolIlvl").value, rarity: $("poolRarity").value, influences: [...poolInfl].join(",")});
+async function loadPool(v) {
+  const q = new URLSearchParams({base: v.base, ilvl: v.item_level, rarity: v.item_class.endsWith("Flask") ? "magic" : "rare", influences: v.influences.join(",")});
   try {
     poolData = await api("/api/modpool?" + q);
-    $("poolMeta").innerHTML = `${esc(poolData.base)} (${esc(poolData.item_class)}), item level ${poolData.item_level}${poolInfl.size ? ", " + esc([...poolInfl].join(" + ")) : ""}: ${poolData.mods.length} rollable tiers, total weight ${num(poolData.total_weight, 0)}. Probabilities: ${esc(poolData.probability_kind)}.`;
+    $("poolMeta").textContent = `${poolData.base}, item level ${poolData.item_level}${v.influences.length ? ", " + v.influences.join(" + ") : ""}: ${poolData.mods.length} rollable tiers. Chances are exact (weights from the game files).`;
     poolReqs = poolReqs.filter(r => poolData.mods.some(m => m.type === r.mod_type));
-    renderTagChips(); renderReqs(); renderPool();
+    renderTagChips(); renderReqs();
   } catch (e) { $("poolMeta").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
-};
-renderInflChips();
+}
 
 $("parseGo").onclick = async () => {
   try {
@@ -465,7 +734,7 @@ $("parseGo").onclick = async () => {
       })() : ""}
       ${r.bench_options && r.bench_options.length ? `<details><summary><b>Bench crafts you can add now (${r.bench_options.length})</b></summary><table><tr><th>Affix</th><th>Craft</th><th>Cost</th><th class="num">Chaos</th></tr>` +
         r.bench_options.map(o => `<tr><td class="${o.affix}">${o.affix}</td><td class="crafted">${esc(o.text).replace(/\n/g, "<br>")}</td><td class="muted">${esc(Object.entries(o.cost).map(([k, v]) => v + " × " + k).join(", "))}</td><td class="num">${o.chaos != null ? num(o.chaos, 1) : "–"}</td></tr>`).join("") + "</table></details>" : ""}
-      <div class="row" style="margin-top:8px">${r.base_name ? '<button class="primary" id="toPlan">Plan routes for this item</button> <button class="primary" id="toTrade">Find similar on trade ↗</button>' : ""}</div>
+      <div class="row" style="margin-top:8px">${r.base_name ? '<button class="primary" id="toPlan">Plan routes for this item</button> ' + (r.item_state_complete && r.rarity !== "Unique" ? '<button class="primary" id="toCraft">Open in Craft</button>' : "") + ' <button class="primary" id="toTrade">Find similar on trade ↗</button>' : ""}</div>
       ${r.base_name && r.rarity !== "Unique" ? `<div class="row"><label>Price you saw (optional) <input id="ideaPrice" type="number" min="0" step="0.1" style="width:90px"></label>
         <label>&nbsp;<select id="ideaUnit"><option value="c">chaos</option><option value="div">divine</option></select></label>
         <label>&nbsp;<button class="primary" id="toIdea">Add to craft ideas</button></label><span id="ideaOut" class="small"></span></div>` : ""}
@@ -478,6 +747,7 @@ $("parseGo").onclick = async () => {
         $("tradeOut").innerHTML = t.notes.length ? `<ul class="warnings">${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
       } catch (e) { $("tradeOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
     };
+    if ($("toCraft")) $("toCraft").onclick = () => { $("ckText").value = $("itemText").value; showTab("craft"); $("ckPaste").click(); };
     if (r.base_name) $("toPlan").onclick = () => {
       $("planBase").value = r.base_name; $("planIlvl").value = r.item_level ?? 84; $("planInfl").value = r.influences.join(", ");
       planWants = r.mods.filter(m => m.mod_type).map(m => ({mod_type: m.mod_type, text: m.text ?? m.lines.join(" / "), max_tier: m.tier || 99, bench: m.crafted, on: true}));

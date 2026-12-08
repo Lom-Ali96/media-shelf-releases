@@ -432,6 +432,7 @@ def influence_exalt(gd, item, rng, *, influence: str, **_):
     _require(influence in INFLUENCES, f"influence must be one of {', '.join(INFLUENCES)}")
     _require(item.rarity == "rare", "influence Exalted Orbs need a rare item")
     _require(not item.influences, "item is already influenced")
+    _require(not (item.exarch or item.eater), "an item with Eldritch implicits cannot be influenced")
     _require(v.open_slots("prefix") + v.open_slots("suffix") > 0, "no open affix")
     with_infl = item.with_(influences=frozenset({influence}))
     pool = _influence_pool(gd, with_infl)
