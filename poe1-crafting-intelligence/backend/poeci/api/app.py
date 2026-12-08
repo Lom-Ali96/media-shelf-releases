@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from ..engine import workbench
@@ -25,7 +25,7 @@ from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
-from ..knowledge import act_route, atlas, catalogue, importer
+from ..knowledge import act_route, atlas, catalogue, importer, sheet
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -586,6 +586,27 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         out, lg = json.loads(GUIDES.read_text(encoding="utf-8")), league()
         prices = {n: poeninja.price_of(st.conn, lg, n) for n in {e["icon"] for e in out["handbook"]["entries"]} - {""}} if lg else {}
         return out | {"league": lg, "prices": {n: p["chaos_value"] for n, p in prices.items() if p}}
+
+    @app.get("/api/sheet")
+    def sheet_tabs():
+        """The saved og itemcraft spreadsheet: texts and pictures of every tab with their position."""
+        return sheet.load()
+
+    @app.post("/api/sheet")
+    def sheet_save():
+        """Save the newest version of the spreadsheet on this PC."""
+        try:
+            sheet.save()
+        except Exception as e:  # noqa: BLE001 - the saved version stays in use
+            raise HTTPException(502, f"the spreadsheet could not be saved: {e}")
+        return sheet.load()
+
+    @app.get("/api/sheet/image/{name}")
+    def sheet_image(name: str):
+        data = sheet.image(name)
+        if data is None:
+            raise HTTPException(404, "no such picture")
+        return Response(data, media_type="image/" + name.rsplit(".", 1)[1].replace("jpg", "jpeg"), headers={"Cache-Control": "no-cache"})
 
     # ------------------------------------------------------------ strategies, atlas tree, acts
     @app.get("/api/strategies")

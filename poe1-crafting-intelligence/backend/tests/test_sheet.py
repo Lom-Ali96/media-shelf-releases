@@ -1,0 +1,60 @@
+"""The saved spreadsheet: a tiny made-up workbook is downloaded, read and served."""
+import io
+import zipfile
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from poeci.api.app import create_app
+from poeci.knowledge import sheet
+
+S = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+RELS = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{}</Relationships>'
+PARTS = {
+    "xl/workbook.xml": f'<workbook {S}><sheets><sheet name="Gloves " r:id="r1"/></sheets></workbook>',
+    "xl/_rels/workbook.xml.rels": RELS.format('<Relationship Id="r1" Target="worksheets/sheet1.xml"/>'),
+    "xl/sharedStrings.xml": f"<sst {S}><si><t>Buy base</t></si></sst>",
+    "xl/styles.xml": f'<styleSheet {S}><numFmts><numFmt numFmtId="164" formatCode="m.d"/></numFmts><fonts><font><sz val="12"/><b/></font></fonts>'
+                     '<cellXfs><xf fontId="0" numFmtId="0"/><xf fontId="0" numFmtId="164"/></cellXfs></styleSheet>',
+    "xl/worksheets/sheet1.xml": f'<worksheet {S}><sheetFormatPr defaultColWidth="10" defaultRowHeight="15"/><sheetData><row r="2">'
+                                '<c r="B2" t="s"><v>0</v></c><c r="C2" s="1"><v>46110</v></c></row></sheetData>'
+                                '<mergeCells><mergeCell ref="B2:C3"/></mergeCells><hyperlinks><hyperlink ref="B2" r:id="h"/></hyperlinks></worksheet>',
+    "xl/worksheets/_rels/sheet1.xml.rels": RELS.format('<Relationship Id="h" Target="https://example.com/" TargetMode="External"/>'
+                                                       '<Relationship Id="d" Target="../drawings/drawing1.xml"/>'),
+    "xl/drawings/drawing1.xml": '<x:wsDr xmlns:x="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+                                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><x:oneCellAnchor><x:from><x:col>1</x:col><x:colOff>9525</x:colOff><x:row>2</x:row>'
+                                '<x:rowOff>0</x:rowOff></x:from><x:ext cx="95250" cy="190500"/><x:pic><a:blip r:embed="p"/></x:pic></x:oneCellAnchor></x:wsDr>',
+    "xl/drawings/_rels/drawing1.xml.rels": RELS.format('<Relationship Id="p" Target="../media/image1.png"/>'),
+    "xl/media/image1.png": "picture",
+}
+
+
+def workbook() -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        for name, text in PARTS.items():
+            z.writestr(name, text)
+    return out.getvalue()
+
+
+def client(body: bytes) -> httpx.Client:
+    return httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body)))
+
+
+def test_spreadsheet_is_saved_read_and_served(gd, conn, tmp_path, monkeypatch):
+    monkeypatch.setattr(sheet, "FILE", tmp_path / "s.xlsx")
+    c = TestClient(create_app(gd, conn))
+    assert c.get("/api/sheet").json() == {"saved": None, "tabs": []}
+    assert c.get("/api/sheet/image/image1.png").status_code == 404
+    sheet.save(client(workbook()))
+    with pytest.raises(zipfile.BadZipFile):
+        sheet.save(client(b"<html>sign in</html>"))  # the saved version must survive a bad download
+    tab, = c.get("/api/sheet").json()["tabs"]
+    text, patch = tab["texts"]
+    assert tab["name"] == "Gloves" and (text["text"], text["url"], text["bold"], text["x"], text["y"], text["h"]) == ("Buy base", "https://example.com/", True, 79, 20, 40)
+    assert patch["text"] == "3.29"  # stored by the spreadsheet as the date 29 March
+    assert tab["images"] == [{"file": "image1.png", "x": 80, "y": 40, "w": 10, "h": 20}]
+    picture = c.get("/api/sheet/image/image1.png")
+    assert picture.content == b"picture" and picture.headers["content-type"] == "image/png"
+    assert c.get("/api/sheet/image/styles.xml").status_code == 404

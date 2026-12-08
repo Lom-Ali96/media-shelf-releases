@@ -25,7 +25,7 @@
 - Simulation speed is about 0.27 ms per Chaos Orb on a bow (0.5 ms on a ring) in pure Python, after the mod-pool cache. A request is capped at 5 million attempts × runs.
 - Special bases: a magic item's limit is assumed to be the smaller of 1 and the rare limit, and the larger values some of these bases give are not applied to the numbers shown. The breach ring rule is read literally from its implicit.
 - Spreadsheet crafts were checked against the game files, patch notes and price list. Nobody repeated them in the game.
-- Shopping searches of the spreadsheet crafts were saved in older leagues; the app only swaps the league name in the link. The pictures in the spreadsheet were not read. Handbook tips on when to use something are the author's experience.
+- Shopping searches of the spreadsheet crafts were saved in older leagues; the app only swaps the league name in the link. The finished-item modifiers were read from pictures by eye, so a number can be misread; the original picture is one click away. The saved spreadsheet is shown as its author wrote it, including parts that are outdated in 3.30, and a newer version does not change the app's own summaries. Its colours and borders are not shown. Handbook tips on when to use something are the author's experience.
 - Strategies: no ready-made atlas trees are included, because no source could be checked. The starter texts come from articles and patch notes and were not played. Choices inside an atlas passive are not part of the official link or a saved tree. Profit is what you type in.
 - The act route was made for 3.29; its steps were not all rechecked for 3.30. Your ticks are stored in the browser, not in the database.
 - The UI is a single HTML page; there are no charts yet.

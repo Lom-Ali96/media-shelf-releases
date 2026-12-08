@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The whole "og itemcraft" spreadsheet with its pictures** opens inside the app (Recipes tab): all 47 tabs, offline after the first save, with a button for the newest version (`GET/POST /api/sheet`, `GET /api/sheet/image/{name}`). The file stays in `data/` on this PC and is not in the repository.
+- Each of the 42 spreadsheet crafts lists the modifiers of the finished item, read from its picture, and the search finds them.
+- Fix: the act route files were missing from the package list in `pyproject.toml`.
 - **Crafting handbook** (Recipes tab): 26 entries on orbs, beasts, fractured bases, Eldritch implicits and the Genesis Tree, from the general tabs of the "og itemcraft" spreadsheet, corrected for 3.30, with today's prices.
 - The 42 spreadsheet crafts now have their shopping searches and, where given, stash search texts with a copy button.
 - **All Crafts** has symbols for craft and item types, currency pictures, prefix/suffix colours, and where each of the 782 bench crafts is unlocked; new: 18 map crafts and links to 14 game mechanics.

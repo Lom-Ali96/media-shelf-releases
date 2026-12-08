@@ -3621,6 +3621,13 @@
       "Finished item",
       "rPmdm6VgHQ"
      ]
+    ],
+    "tab": "CritManaEs Focused Amulet",
+    "finished": [
+     "Allocates Lethality",
+     "+80% to Global Critical Strike Multiplier",
+     "48% increased maximum Energy Shield",
+     "+169 to maximum Mana"
     ]
    },
    {
@@ -3666,6 +3673,17 @@
       "Finished item",
       "EBdZdB3RT5"
      ]
+    ],
+    "tab": "Tailwind+2 Spectre Boots",
+    "finished": [
+     "+67 to Evasion Rating",
+     "+93 to maximum Life",
+     "+2 to Level of all Raise Spectre Gems",
+     "+47% to Cold Resistance",
+     "30% increased Movement Speed",
+     "100% chance to Avoid being Chilled",
+     "20% increased Effect of Tailwind on you",
+     "You have Tailwind if you have dealt a Critical Strike Recently"
     ]
    },
    {
@@ -3701,6 +3719,16 @@
       "Finished item",
       "QLR92RXvCw"
      ]
+    ],
+    "tab": "Minion Pact Snapshot weapon",
+    "finished": [
+     "+1 to Level of Socketed Support Gems (implicit)",
+     "+1 to Level of Socketed Strength Gems",
+     "+1 to Level of Socketed Intelligence Gems",
+     "+1 to Level of Socketed Gems",
+     "Minions have 59% increased maximum Life",
+     "Minions deal 54% increased Damage",
+     "+2 to Level of Socketed Support Gems"
     ]
    },
    {
@@ -3739,6 +3767,18 @@
       "Finished item",
       "JBy4WGJWUl"
      ]
+    ],
+    "tab": "BV Ele Gloves",
+    "finished": [
+     "35% of Physical Damage Converted to Fire Damage",
+     "Ignites you inflict spread to other Enemies within 1.4 metres",
+     "+124 to maximum Life (fractured)",
+     "Has 1 Abyssal Socket",
+     "+48% to Fire Resistance",
+     "+48% to Lightning Resistance",
+     "16% increased Area of Effect",
+     "20% increased Area Damage",
+     "25% of Physical Damage Converted to Fire Damage"
     ]
    },
    {
@@ -3794,6 +3834,19 @@
       "Finished item (suppression)",
       "opoP0KkKUl"
      ]
+    ],
+    "tab": "OnslaughtTailwindElusive Boots",
+    "finished": [
+     "+17% to Chaos Resistance",
+     "+48% to Lightning Resistance",
+     "30% increased Movement Speed",
+     "26% chance to gain Onslaught for 4 seconds on Kill",
+     "20% chance to gain Elusive on Critical Strike",
+     "7% increased Attack, Cast and Movement Speed while you have Onslaught",
+     "10% increased Elusive Effect",
+     "25% increased Effect of Tailwind on you",
+     "You have Tailwind if you have dealt a Critical Strike Recently",
+     "+70 to maximum Life"
     ]
    },
    {
@@ -3832,6 +3885,16 @@
       "Finished item",
       "YpoWqzYXhY"
      ]
+    ],
+    "tab": "+1 Phys SpellCritSpelldmg Shiel",
+    "finished": [
+     "+1 to Maximum Endurance Charges",
+     "96% increased Spell Damage",
+     "52% increased Spell Critical Strike Chance",
+     "+113 to maximum Life",
+     "+1 to Level of all Physical Spell Skill Gems",
+     "20% chance to deal Double Damage while Focused",
+     "5% chance to deal Double Damage"
     ]
    },
    {
@@ -3875,6 +3938,19 @@
       "Finished item",
       "jWJZKZEltX"
      ]
+    ],
+    "tab": "8Link Proj Gloves",
+    "finished": [
+     "16% increased Spell Damage",
+     "Socketed Gems are Supported by Level 20 Faster Projectiles",
+     "Socketed Gems are Supported by Level 20 Faster Casting",
+     "Socketed Gems have +3.5% Critical Strike Chance",
+     "Socketed Spells have +70% to Critical Strike Multiplier",
+     "13% increased Cast Speed",
+     "13% increased Rarity of Items found",
+     "27% increased Projectile Speed",
+     "20% increased Projectile Speed",
+     "16% increased Projectile Damage"
     ]
    },
    {
@@ -3910,6 +3986,15 @@
       "Finished item",
       "Yp9OpG7XIY"
      ]
+    ],
+    "tab": "Minion +2 Wand",
+    "finished": [
+     "Minions deal 26% increased Damage (implicit)",
+     "+1 to Level of all Spell Skill Gems",
+     "+1 to Level of all Minion Skill Gems",
+     "Minions deal 38% increased Damage",
+     "Minions have 6% increased Attack and Cast Speed",
+     "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown"
     ]
    },
    {
@@ -3945,6 +4030,18 @@
       "Finished item",
       "EBnPm54KS5"
      ]
+    ],
+    "tab": "+1 STR Regalia",
+    "finished": [
+     "8% increased Explicit Defence Modifier magnitudes",
+     "While a Unique Enemy is in your Presence, Pride has 39% increased Aura Effect",
+     "Flasks gain 2 Charges every 3 seconds",
+     "+1 to Level of Socketed Strength Gems (fractured)",
+     "+104 to maximum Energy Shield",
+     "148% increased Energy Shield",
+     "12% increased Stun and Block Recovery",
+     "Regenerate 216 Energy Shield per second while a Rare or Unique Enemy is Nearby",
+     "+25 to Dexterity and Intelligence"
     ]
    },
    {
@@ -3979,6 +4076,17 @@
       "Finished item",
       "mk4We2rrI6"
      ]
+    ],
+    "tab": "Socketed CastSpeed ES Gloves",
+    "finished": [
+     "0.3% of Physical Damage Leeched as Life",
+     "+18% to Physical Damage over Time Multiplier",
+     "Socketed Gems have 16% more Attack and Cast Speed (fractured)",
+     "+41 to Intelligence",
+     "+43 to maximum Energy Shield",
+     "138% increased Energy Shield",
+     "17% increased Stun and Block Recovery",
+     "+25 to Strength and Dexterity"
     ]
    },
    {
@@ -4012,6 +4120,15 @@
       "Finished item",
       "yYEProPOFR"
      ]
+    ],
+    "tab": "CogWork Fire dmg Ring",
+    "finished": [
+     "+102 to maximum Life",
+     "+17% to Damage over Time Multiplier",
+     "42% increased Fire Damage",
+     "+40% to Chaos Resistance",
+     "+60% to Fire Resistance",
+     "17% increased Damage"
     ]
    },
    {
@@ -4051,6 +4168,21 @@
       "Finished item",
       "V5LwGE0oHp"
      ]
+    ],
+    "tab": "8Link ArchDemon",
+    "finished": [
+     "-2 to Level of Socketed Support Gems",
+     "+2 to Level of Socketed Skill Gems",
+     "+2 to Level of Socketed AoE Gems",
+     "Socketed Gems are Supported by Level 20 Burning Damage",
+     "Socketed Gems are Supported by Level 20 Concentrated Effect",
+     "Socketed Gems deal 30% more Elemental Damage",
+     "18% increased Global Accuracy Rating",
+     "33% increased Burning Damage",
+     "9% increased Area of Effect",
+     "23% increased Area Damage",
+     "15% increased Light Radius",
+     "+70 to maximum Life"
     ]
    },
    {
@@ -4095,6 +4227,17 @@
       "Finished item",
       "RJyRmkYGc7"
      ]
+    ],
+    "tab": "StrikeFrenzy Gloves",
+    "finished": [
+     "Grants Level 30 Aspect of the Cat Skill",
+     "+128 to maximum Life",
+     "+1 to Maximum Frenzy Charges",
+     "50% increased Attack and Cast Speed while Focused",
+     "10% chance that if you would gain Frenzy Charges, you instead gain up to your maximum number of Frenzy Charges",
+     "Non-Vaal Strike Skills target 2 additional nearby Enemies",
+     "16% increased Global Critical Strike Chance",
+     "22% increased Elemental Damage if you've dealt a Critical Strike Recently"
     ]
    },
    {
@@ -4141,6 +4284,17 @@
       "Finished item",
       "8rdbDD7nFV"
      ]
+    ],
+    "tab": "0.8 Strike Range Gloves",
+    "finished": [
+     "20% increased Melee Damage (implicit)",
+     "13% increased Melee Damage",
+     "+586 to Accuracy Rating",
+     "34% increased Armour",
+     "+113 to maximum Life",
+     "15% increased Stun and Block Recovery",
+     "+0.8 metres to Melee Strike Range",
+     "43% increased Damage while Leeching"
     ]
    },
    {
@@ -4172,6 +4326,13 @@
       "Finished item",
       "BgBJBmq3S8"
      ]
+    ],
+    "tab": "Life+2Phys Focused Amulet",
+    "finished": [
+     "Allocates Spiritual Aid",
+     "+275 to maximum Life",
+     "+2 to Level of all Physical Skill Gems",
+     "+2 to Minimum Frenzy Charges"
     ]
    },
    {
@@ -4206,6 +4367,17 @@
       "Finished item",
       "8rd72GM2iV"
      ]
+    ],
+    "tab": "+2 PhysDot Wand",
+    "finished": [
+     "Grants 1% increased Area of Effect per 4% Quality",
+     "14% increased Cast Speed (implicit)",
+     "+34% to Physical Damage over Time Multiplier (fractured)",
+     "+1 to Level of all Spell Skill Gems",
+     "+1 to Level of all Physical Spell Skill Gems",
+     "Can have up to 3 Crafted Modifiers",
+     "21% increased Cast Speed",
+     "Minions deal 48% increased Damage"
     ]
    },
    {
@@ -4247,6 +4419,18 @@
       "Finished item",
       "BgQmL4XXI8"
      ]
+    ],
+    "tab": "+2MinionRegen Helmet",
+    "finished": [
+     "7% of Physical Damage from Hits taken as Fire Damage",
+     "Minions have 29% increased maximum Life",
+     "+2 to Level of all Minion Skill Gems (fractured)",
+     "+142 to maximum Life",
+     "21% increased Life Regeneration rate",
+     "+48% to Fire Resistance",
+     "+35% to Chaos Resistance",
+     "+1 to Level of Socketed AoE Gems",
+     "10% increased Area of Effect"
     ]
    },
    {
@@ -4287,6 +4471,18 @@
       "Finished item",
       "D649yEG7H5"
      ]
+    ],
+    "tab": "+2MinionReservation Helmet",
+    "finished": [
+     "7% of Physical Damage from Hits taken as Cold Damage",
+     "Minions have 22% increased maximum Life",
+     "+2 to Level of all Minion Skill Gems (fractured)",
+     "+109 to maximum Life",
+     "+47% to Fire Resistance",
+     "+20% to Chaos Resistance",
+     "9% increased Mana Reservation Efficiency of Skills",
+     "+1 to Level of Socketed AoE Gems",
+     "9% increased Area of Effect"
     ]
    },
    {
@@ -4324,6 +4520,18 @@
       "Finished item",
       "Z6Z0ywK7TQ"
      ]
+    ],
+    "tab": "RegenConvert Armour Gloves",
+    "finished": [
+     "0.4% of Fire Damage Leeched as Life",
+     "Ignites you inflict spread to other Enemies within 1.4 metres",
+     "+125 to maximum Life (fractured)",
+     "20% increased Life Regeneration rate",
+     "+46% to Fire Resistance",
+     "+33% to Chaos Resistance",
+     "35% of Physical Damage Converted to Fire Damage",
+     "11% increased Area of Effect",
+     "16% increased Area Damage"
     ]
    },
    {
@@ -4363,6 +4571,17 @@
       "Finished item",
       "RJygpR2Gi7"
      ]
+    ],
+    "tab": "IntChaos Armour Boots",
+    "finished": [
+     "Ignites you inflict deal Damage 10% faster",
+     "8% increased Movement Speed",
+     "+128 to maximum Life (fractured)",
+     "+56 to Intelligence",
+     "+46% to Fire Resistance",
+     "+32% to Chaos Resistance",
+     "30% increased Movement Speed",
+     "100% chance to Avoid being Frozen"
     ]
    },
    {
@@ -4400,6 +4619,17 @@
       "Finished item",
       "EBdv333YS5"
      ]
+    ],
+    "tab": "Dex Armour Chaos Gloves",
+    "finished": [
+     "0.4% of Fire Damage Leeched as Life",
+     "Ignites you inflict spread to other Enemies within 1.7 metres",
+     "+57 to Dexterity",
+     "Adds 4 to 7 Physical Damage to Attacks",
+     "+128 to maximum Life",
+     "+46% to Fire Resistance",
+     "+28% to Chaos Resistance",
+     "43% increased Damage while Leeching"
     ]
    },
    {
@@ -4436,6 +4666,18 @@
       "Finished item",
       "kyJ82jjjC5"
      ]
+    ],
+    "tab": "Chaos Dmg Claw",
+    "finished": [
+     "1% increased Attack Speed per 8% Quality",
+     "Grants 46 Life per Enemy Hit (implicit)",
+     "30% increased Attack Speed (fractured)",
+     "83% increased Spell Damage",
+     "Adds 83 to 139 Chaos Damage",
+     "+34% to Global Critical Strike Multiplier",
+     "Attacks with this Weapon Penetrate 14% Chaos Resistance",
+     "+24 to Strength and Intelligence",
+     "22% increased Critical Strike Chance"
     ]
    },
    {
@@ -4474,6 +4716,17 @@
     ],
     "stash_search": [
      "\"^Flaring|^Merciless|^Tyrannical|^Cruel\""
+    ],
+    "tab": "1H Bleed Axe",
+    "finished": [
+     "8% increased Explicit Physical Modifier magnitudes",
+     "199% increased Physical Damage",
+     "Adds 24 to 43 Physical Damage",
+     "+22% to Global Critical Strike Multiplier",
+     "27% chance to Impale Enemies on Hit with Attacks",
+     "+57% to Damage over Time Multiplier for Bleeding from Hits with this Weapon",
+     "Hits with this Weapon have Culling Strike against Bleeding Enemies",
+     "+20% to Physical Damage over Time Multiplier"
     ]
    },
    {
@@ -4514,6 +4767,16 @@
       "Finished item (without % maximum life)",
       "vea0plOXFE"
      ]
+    ],
+    "tab": "ReservationLifeMax Fire Shield",
+    "finished": [
+     "+40 to maximum Life (implicit)",
+     "Socketed Gems have 30% increased Reservation Efficiency",
+     "+159 to maximum Life",
+     "10% increased maximum Life",
+     "+3% to maximum Fire Resistance",
+     "8% additional Physical Damage Reduction",
+     "+8% to Quality of Socketed Gems"
     ]
    },
    {
@@ -4557,6 +4820,16 @@
       "Finished item",
       "02LBjJgwIg"
      ]
+    ],
+    "tab": "Str StackingNearby -Chaos Armou",
+    "finished": [
+     "+54 to Strength",
+     "94% increased Armour",
+     "+128 to maximum Life",
+     "1% increased Critical Strike Chance per 10 Strength",
+     "Gain Accuracy Rating equal to your Strength",
+     "Nearby Enemies have -12% to Chaos Resistance",
+     "+145 to Armour"
     ]
    },
    {
@@ -4600,6 +4873,17 @@
       "Finished item",
       "op4Gm9RkUl"
      ]
+    ],
+    "tab": ".+1 TotemReserRecover Life Str",
+    "finished": [
+     "Scorch Enemies when you Block their Damage (implicit)",
+     "Socketed Gems have 30% increased Reservation Efficiency",
+     "+50 to Strength",
+     "27% increased Armour",
+     "13% increased Stun and Block Recovery",
+     "+1 to maximum number of Summoned Totems",
+     "Recover 4% of Life when you Block",
+     "50% increased Chance to Block"
     ]
    },
    {
@@ -4631,6 +4915,16 @@
       "Finished item",
       "veaeaqlMhE"
      ]
+    ],
+    "tab": "Cheap Ele Dmg Wand",
+    "finished": [
+     "Grants 1% increased Accuracy per 2% Quality",
+     "Adds 16 to 296 Lightning Damage (fractured)",
+     "Adds 82 to 159 Cold Damage",
+     "36% increased Critical Strike Chance",
+     "Can have up to 3 Crafted Modifiers",
+     "57% increased Spell Damage",
+     "+28% to Global Critical Strike Multiplier"
     ]
    },
    {
@@ -4671,6 +4965,16 @@
     ],
     "stash_search": [
      "\"^Merciless|^Tyrannical|^Flaring|^Tempered|^Dictator's|^Emperor's|^Cruel\""
+    ],
+    "tab": "Cheap Phys Weapon",
+    "finished": [
+     "25% chance to Maim on Hit (implicit)",
+     "226% increased Physical Damage",
+     "Adds 47 to 74 Physical Damage",
+     "24% increased Attack Speed",
+     "+136 to Accuracy Rating",
+     "10% chance to Maim on Hit",
+     "+35% to Physical Damage over Time Multiplier"
     ]
    },
    {
@@ -4712,6 +5016,17 @@
     ],
     "stash_search": [
      "\"^Cremating|^Carbonising|^Crystalising|^Entombing|^Vapourising|^Electrocuting\""
+    ],
+    "tab": "Cheap Ele Bow",
+    "finished": [
+     "Grants 1% increased Elemental Damage per 2% Quality",
+     "+26 to Dexterity and Intelligence",
+     "Adds 149 to 315 Fire Damage",
+     "Adds 147 to 250 Cold Damage",
+     "Adds 23 to 490 Lightning Damage",
+     "15% increased Attack Speed",
+     "Gain 37 Mana per Enemy Killed",
+     "27% increased Critical Strike Chance"
     ]
    },
    {
@@ -4757,6 +5072,17 @@
     ],
     "stash_search": [
      "\"^Resplendent|^Seraphim's|^Incandescent|^Unfaltering|^Unassailable|^Djinn's\""
+    ],
+    "tab": "Cheap High Es Regalia",
+    "finished": [
+     "8% increased Explicit Defence Modifier magnitudes",
+     "11% increased maximum Energy Shield",
+     "+2% to maximum Cold Resistance",
+     "+108 to maximum Energy Shield (fractured)",
+     "+54 to Intelligence",
+     "153% increased Energy Shield",
+     "32% increased Stun and Block Recovery",
+     "6% increased Attributes"
     ]
    },
    {
@@ -4792,6 +5118,15 @@
     ],
     "stash_search": [
      "\"^Unyielding|^Unfaltering|^Incandescent\""
+    ],
+    "tab": "Es Block Shield",
+    "finished": [
+     "81% increased Chance to Block",
+     "+79 to maximum Energy Shield",
+     "101% increased Energy Shield",
+     "Regenerate 43.5 Life per second",
+     "Recover 5% of Energy Shield when you Block",
+     "+20% to Fire and Cold Resistances"
     ]
    },
    {
@@ -4827,6 +5162,17 @@
     ],
     "stash_search": [
      "\"^Carbonising|^Cremating|^Crystalising|^Entombing|^Vapourising|^Electrocuting\""
+    ],
+    "tab": "Ele Dmg Wand",
+    "finished": [
+     "1% increased Attack Speed per 8% Quality",
+     "Adds 100 to 198 Fire Damage",
+     "Adds 110 to 173 Cold Damage",
+     "Adds 18 to 343 Lightning Damage",
+     "13% increased Attack Speed",
+     "+38% Critical Strike Multiplier while a Rare or Unique Enemy is Nearby",
+     "+24 to Strength and Intelligence",
+     "25% increased Critical Strike Chance"
     ]
    },
    {
@@ -4863,6 +5209,16 @@
     ],
     "stash_search": [
      "\"^Unyielding|^Oracle's\""
+    ],
+    "tab": "BlockFireRedu Crit DmgPerBlock",
+    "finished": [
+     "Scorch Enemies when you Block their Damage (implicit)",
+     "79% increased Chance to Block",
+     "15% Chance to Block Spell Damage",
+     "You take 50% reduced Extra Damage from Critical Strikes",
+     "+45% to Fire Resistance",
+     "1% increased Damage per 1% Chance to Block Attack Damage",
+     "+15% to Fire and Chaos Resistances"
     ]
    },
    {
@@ -4907,6 +5263,13 @@
     "stash_search": [
      "\"^Hunter's\"",
      "\"^The Elder's\""
+    ],
+    "tab": "Crit MultMSAOE Focused",
+    "finished": [
+     "Allocates Hired Killer",
+     "+82% to Global Critical Strike Multiplier",
+     "22% increased Movement Speed",
+     "33% increased Area of Effect"
     ]
    },
    {
@@ -4955,6 +5318,12 @@
     "stash_search": [
      "\"\\d+ st\"",
      "\"sed attr\""
+    ],
+    "tab": "STR Stacking Simplex",
+    "finished": [
+     "15% increased Attributes",
+     "24% increased Strength",
+     "2% increased Damage per 15 Strength"
     ]
    },
    {
@@ -4989,6 +5358,13 @@
       "Finished item",
       "QLRWP6YOuw"
      ]
+    ],
+    "tab": "+4 Focused Amulet",
+    "finished": [
+     "Allocates Sione's Ambition",
+     "+90% to Global Critical Strike Multiplier",
+     "+2 to Level of all Skill Gems",
+     "+2 to Level of all Fire Skill Gems"
     ]
    },
    {
@@ -5035,6 +5411,19 @@
       "Finished item",
       "jWJygo9dSX"
      ]
+    ],
+    "tab": "Necrotic Dmg Shocked",
+    "finished": [
+     "40% reduced Attribute Requirements",
+     "50% of Damage from your Hits cannot be Reflected",
+     "20% increased effect of Non-Curse Auras from your Skills",
+     "Adds 1 to 5 Lightning Damage for each Shocked Enemy you've Killed Recently (fractured)",
+     "+19% chance to Suppress Spell Damage",
+     "+326 to Evasion Rating",
+     "106% increased Evasion and Energy Shield",
+     "+79 to maximum Energy Shield",
+     "+47% to Fire Resistance",
+     "+40% to Cold Resistance"
     ]
    },
    {
@@ -5074,6 +5463,14 @@
       "Finished item",
       "2KrDbakdIk"
      ]
+    ],
+    "tab": "IntMana Stacking Simplex",
+    "finished": [
+     "Allocates Safeguard",
+     "19% increased Attributes",
+     "24% increased Intelligence",
+     "+146 to maximum Mana",
+     "20% increased maximum Mana"
     ]
    },
    {
@@ -5101,6 +5498,18 @@
       "Finished item",
       "Z6ZR5Br6HQ"
      ]
+    ],
+    "tab": "ChillConvert Gloves",
+    "finished": [
+     "0.7% of Chaos Damage Leeched as Life",
+     "20% chance to Unnerve Enemies for 4 seconds on Hit",
+     "+46% to Cold Resistance (fractured)",
+     "49% increased Damage with Hits against Chilled Enemies (fractured)",
+     "+14% chance to Suppress Spell Damage",
+     "+119 to maximum Life",
+     "+34% to Chaos Resistance",
+     "35% of Physical Damage Converted to Cold Damage",
+     "25% of Physical Damage Converted to Lightning Damage"
     ]
    },
    {
@@ -5124,6 +5533,18 @@
       "Finished item",
       "glJbWpVPFQ"
      ]
+    ],
+    "tab": "Dagger +2 ExplodeSynthBase",
+    "finished": [
+     "Grants 1% increased Elemental Damage per 2% Quality",
+     "Enemies you Kill have a 15% chance to Explode, dealing a tenth of their maximum Life as Physical Damage",
+     "23% increased Cast Speed",
+     "+1 to Level of all Spell Skill Gems",
+     "+1 to Level of all Physical Spell Skill Gems",
+     "Can have up to 3 Crafted Modifiers",
+     "49% increased Spell Damage",
+     "4% chance to deal Double Damage",
+     "Gain 4% of Non-Chaos Damage as extra Chaos Damage"
     ]
    },
    {
@@ -5160,6 +5581,18 @@
       "Finished item",
       "kyJdRZR6T5"
      ]
+    ],
+    "tab": "+2 Minion Gloves",
+    "finished": [
+     "0.2% of Chaos Damage Leeched as Life",
+     "15% chance to Unnerve Enemies for 4 seconds on Hit",
+     "+2 to Level of Socketed Minion Gems (fractured)",
+     "+14% chance to Suppress Spell Damage",
+     "+120 to maximum Life",
+     "+48% to Lightning Resistance",
+     "+35% to Chaos Resistance",
+     "12% increased Area of Effect",
+     "16% increased Area Damage"
     ]
    },
    {
@@ -5192,6 +5625,17 @@
       "Finished item",
       "2K5LLa4VTk"
      ]
+    ],
+    "tab": ".+2 Minion firechaos Armour Glo",
+    "finished": [
+     "25% of Physical Damage Converted to Fire Damage",
+     "Ignites you inflict spread to other Enemies within 1.4 metres",
+     "+2 to Level of Socketed Minion Gems (fractured)",
+     "+129 to maximum Life",
+     "+48% to Fire Resistance",
+     "+31% to Chaos Resistance",
+     "+20% to Fire and Chaos Resistances",
+     "25% of Physical Damage Converted to Fire Damage"
     ]
    }
   ]
@@ -5648,6 +6092,14 @@
     "now": "",
     "links": []
    }
-  ]
+  ],
+  "tabs": {
+   "Currency": "Common Crafting Currency",
+   "Beasts": "Common Crafting Currency",
+   "Fractured bases": "Fracture bases",
+   "Eldritch implicits": "Eldritch Implicits",
+   "Genesis Tree": "Genesis Tree",
+   "Questions and answers": "Index"
+  }
  }
 }

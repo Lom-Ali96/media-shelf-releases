@@ -59,6 +59,7 @@ def test_handbook_and_shopping_data(real_gd):
     assert not {e["icon"] for e in guides["handbook"]["entries"]} - known - {""}
     affixes = {m.name for m in real_gd.mods.values()}
     for c in guides["sheet"]["crafts"]:
+        assert c["tab"] and c["finished"]
         assert c["trade"] and all(name and re.fullmatch(r"\w{8,12}", sid) for name, sid in c["trade"]), c["name"]
         for s in c.get("stash_search", []):
             assert len(s) <= 250 and not set(re.findall(r"\^([^|\"]+)", s)) - affixes, (c["name"], s)

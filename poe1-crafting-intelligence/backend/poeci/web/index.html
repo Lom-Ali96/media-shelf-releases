@@ -44,6 +44,10 @@
   th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); z-index: 1; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; }
+  #sheet { width: 98vw; height: 96vh; max-width: none; max-height: none; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line2); border-radius: 6px; }
+  #sheet[open] { display: flex; flex-direction: column; gap: 8px; } #sheet::backdrop { background: #000a; }
+  #shView { flex: 1; overflow: auto; background: var(--panel); border: 1px solid var(--line); }
+  #shPage { position: relative; font-family: Arial, sans-serif; } #shPage > * { position: absolute; } #shPage img { z-index: 1; }
   .fold > summary { color: var(--gold); font-size: 15px; font-weight: 600; padding: 7px 0; }
   .scroll { max-height: 560px; overflow: auto; }
   .prefix { color: var(--prefix); } .suffix { color: var(--suffix); } .crafted { color: var(--crafted); } .fractured { color: var(--fract); }
@@ -430,6 +434,11 @@
     </div>
   </section>
 </main>
+<dialog id="sheet" aria-label="Original spreadsheet">
+  <div class="row"><select id="shTab" aria-label="Tab"></select><button id="shOut" aria-label="Zoom out">−</button><button id="shIn" aria-label="Zoom in">+</button>
+    <button id="shSave">Get the newest version</button><span id="shMsg" class="small muted" role="status" style="flex:1 1 220px"></span><button id="shClose" class="primary">Close</button></div>
+  <div id="shView" tabindex="0"><div id="shPage"></div></div>
+</dialog>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1045,7 +1054,7 @@ function renderGuides() {
   const recipes = guideData.recipes.filter(r => (!onlyCurrent || r.status === "current") && hit(r.name, r.author, r.base, r.notes.join(" ")));
   const notes = guideData.notes_only.filter(r => (!onlyCurrent || r.status === "current") && hit(r.name, r.author, r.summary.join(" ")));
   const index = guideData.index.filter(g => !onlyCurrent && hit(g.title, g.author, g.tags.join(" ")));
-  const sheet = guideData.sheet, crafts = sheet.crafts.filter(c => (!onlyCurrent || c.viability === "works") && hit(c.name, c.base, c.why, c.summary.join(" ")));
+  const sheet = guideData.sheet, crafts = sheet.crafts.filter(c => (!onlyCurrent || c.viability === "works") && hit(c.name, c.base, c.why, c.summary.join(" "), c.finished.join(" ")));
   const groups = Object.entries(VIABILITY).map(([v, [label, cls]]) => [label, cls, crafts.filter(c => c.viability === v)]).filter(g => g[2].length);
   const book = guideData.handbook, entries = book.entries.filter(e => hit(e.topic, e.name, e.now, e.text.join(" ")));
   const basics = guideData.basics.filter(b => hit(b.title, b.source, b.about));
@@ -1059,10 +1068,11 @@ function renderGuides() {
      ${crafts.length ? `${part(`${esc(sheet.title)}: does it still work? (${crafts.length})`)}<p class="small muted">${esc(sheet.note)} Checked: ${esc(sheet.checked)}.</p>
      ${groups.map(([label, cls, list]) => `<details ${q ? "open" : ""}><summary><span class="pill ${cls}">${label}</span> ${list.length} crafts</summary>${list.map(c => `<details style="margin-left:18px"><summary><b>${esc(c.name)}</b> <span class="muted">${esc(c.base || "")}</span></summary>
        <p>${esc(c.why)}</p><ol>${c.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${c.uses.length ? `<p class="muted">Uses: ${esc(c.uses.join(", "))}</p>` : ""}
+       <p>Finished item in the author's picture:</p><ul class="small">${c.finished.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
        ${(c.stash_search || []).map(s => `<p>Stash search: <code>${esc(s)}</code> <button data-copy="${esc(s)}">Copy</button></p>`).join("")}
-       ${guideData.league ? `<p>Shopping searches (made in an older league, opened for ${esc(guideData.league)}): ${c.trade.map(([n, id]) => `<a href="https://www.pathofexile.com/trade/search/${encodeURIComponent(guideData.league)}/${esc(id)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}<p><a href="${esc(c.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>`).join("")}</details>` : ""}
+       ${guideData.league ? `<p>Shopping searches (made in an older league, opened for ${esc(guideData.league)}): ${c.trade.map(([n, id]) => `<a href="https://www.pathofexile.com/trade/search/${encodeURIComponent(guideData.league)}/${esc(id)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}<p><button data-sheet="${esc(c.tab)}">Original steps with pictures</button> <a href="${esc(c.url)}" target="_blank" rel="noopener">online</a></p></details>`).join("")}</details>`).join("")}</details>` : ""}
      ${entries.length ? `${part(`Crafting handbook: orbs, beasts, fracturing, Eldritch, Genesis Tree (${entries.length})`)}<p class="small muted">${esc(book.note)} Checked: ${esc(book.checked)}. <a href="${esc(book.source)}" target="_blank" rel="noopener">original</a></p>
-     ${[...new Set(entries.map(e => e.topic))].map(t => `<h3>${esc(t)}</h3>${entries.filter(e => e.topic === t).map(e => `<details ${q ? "open" : ""}><summary>${pic(e.icon)}<b>${esc(e.name)}</b>${e.icon === e.name && guideData.prices[e.icon] != null ? ` <span class="muted">${num(guideData.prices[e.icon], 1)} chaos</span>` : ""}</summary>
+     ${[...new Set(entries.map(e => e.topic))].map(t => `<h3>${esc(t)} <button data-sheet="${esc(book.tabs[t])}">Original with pictures</button></h3>${entries.filter(e => e.topic === t).map(e => `<details ${q ? "open" : ""}><summary>${pic(e.icon)}<b>${esc(e.name)}</b>${e.icon === e.name && guideData.prices[e.icon] != null ? ` <span class="muted">${num(guideData.prices[e.icon], 1)} chaos</span>` : ""}</summary>
        <ul>${e.text.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${e.now ? `<p class="warn">${esc(e.now)}</p>` : ""}${e.links.length ? `<p>${e.links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}</details>`).join("")}`).join("")}</details>` : ""}
      ${basics.length ? `${part(`Learn the basics (${basics.length})`)}<ul>${basics.map(b => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a> <span class="muted">${esc(b.source)}. ${esc(b.about)}</span></li>`).join("")}</ul></details>` : ""}
      ${notes.length ? `${part(`Written guides, summary only (${notes.length})`)}
@@ -1072,9 +1082,46 @@ function renderGuides() {
      <table><tr><th>Title</th><th>By</th><th>Type</th><th>Patch</th><th>Tags</th></tr>${index.map(g => `<tr>
        <td><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td>${esc(g.author)}</td><td>${esc(g.type)}</td>
        <td>${esc(g.patch)} <span class="muted">(${esc(g.league)})</span></td><td class="muted">${esc(g.tags.join(", "))}</td></tr>`).join("")}</table></details>` : ""}`;
+  $("gdOut").querySelectorAll("[data-sheet]").forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
   $("gdOut").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; } catch { b.textContent = "Select and copy by hand"; } });
   $("gdOut").querySelectorAll("[data-gload]").forEach(b => b.onclick = () => loadGuideRecipe(guideData.recipes[+b.dataset.gload]));
 }
+// ---- the original spreadsheet with its pictures
+let sheetData = null, shZoom = .8;
+async function openSheet(tab) {
+  if (!$("sheet").open) $("sheet").showModal();
+  try {
+    sheetData ||= await api("/api/sheet");
+    if (!sheetData.saved) { $("shMsg").textContent = "Saving the spreadsheet with its pictures (about 17 MB)..."; sheetData = await api("/api/sheet", {method: "POST"}); }
+    $("shTab").innerHTML = sheetData.tabs.map(t => `<option>${esc(t.name)}</option>`).join("");
+    showSheet(tab);
+  } catch (e) { sheetData = null; $("shPage").innerHTML = ""; $("shMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+function showSheet(name) {
+  const t = sheetData.tabs.find(x => x.name === name) || sheetData.tabs[0], px = (b) => `left:${b.x}px;top:${b.y}px;width:${b.w}px;`;
+  $("shTab").value = t.name;
+  $("shMsg").textContent = `Original by the author of "og itemcraft", saved ${new Date(sheetData.saved).toLocaleString()} on this PC.${t.name === name ? "" : ` The tab "${name}" no longer exists.`} Not everything is right for 3.30: see the app's notes.`;
+  $("shPage").innerHTML = t.texts.map(b => {
+    const inside = b.url?.startsWith("#") && b.url.slice(1).replace(/^'|'?!.*$/g, "").trim(), style = `${px(b)}min-height:${b.h}px;font-size:${b.size}px;line-height:1.3;${b.bold ? "font-weight:700;" : ""}${b.center ? "text-align:center;" : ""}white-space:${b.wrap ? "pre-wrap" : "pre"}`;
+    if (inside) return `<a href="#" data-tab="${esc(inside)}" style="${style}">${esc(b.text)}</a>`;
+    const url = /^https?:/.test(b.url) && guideData?.league ? b.url.replace(/(trade\/search\/)\w+/, `$1${encodeURIComponent(guideData.league)}`) : b.url;
+    return /^https?:/.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="${style}">${esc(b.text)}</a>` : `<div style="${style}">${esc(b.text)}</div>`;
+    // each export numbers the pictures anew, so the address carries the version
+  }).join("") + t.images.map(b => `<img src="/api/sheet/image/${esc(b.file)}?v=${encodeURIComponent(sheetData.saved)}" alt="" style="${px(b)}height:${b.h}px">`).join("");
+  $("shPage").querySelectorAll("[data-tab]").forEach(a => a.onclick = (e) => { e.preventDefault(); showSheet(a.dataset.tab); });
+  $("shPage").style.width = `${t.width}px`; $("shPage").style.height = `${t.height}px`;
+  $("shPage").style.zoom = shZoom; $("shView").scrollTo(0, 0);
+}
+$("shTab").onchange = () => showSheet($("shTab").value);
+$("shIn").onclick = () => { $("shPage").style.zoom = shZoom = Math.min(shZoom * 1.25, 3); };
+$("shOut").onclick = () => { $("shPage").style.zoom = shZoom = Math.max(shZoom / 1.25, .2); };
+$("shClose").onclick = () => $("sheet").close();
+$("shSave").onclick = async () => {
+  const tab = $("shTab").value; $("shSave").disabled = true; $("shMsg").textContent = "Saving (about 17 MB)...";
+  try { sheetData = await api("/api/sheet", {method: "POST"}); $("shTab").innerHTML = sheetData.tabs.map(t => `<option>${esc(t.name)}</option>`).join(""); showSheet(tab); }
+  catch (e) { $("shMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  $("shSave").disabled = false;
+};
 async function loadGuideRecipe(r) {
   $("rxName").value = r.name; $("rxBase").value = r.base; $("rxIlvl").value = r.item_level; $("rxInfl").value = r.influences.join(", ");
   $("rxWants").value = wantsText(r.wants);
