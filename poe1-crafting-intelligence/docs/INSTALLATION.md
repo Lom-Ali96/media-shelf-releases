@@ -40,7 +40,7 @@ This does three things:
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-Then open **http://127.0.0.1:8765** in your browser. Stop the app with **Ctrl+C** in the PowerShell window.
+The app opens in its own window (Microsoft Edge without tabs; without Edge, in your browser). You can also open **http://127.0.0.1:8765** in any browser. Closing the window does not stop the app. Stop the app with **Ctrl+C** in the PowerShell window.
 
 The app only listens on your own PC (127.0.0.1). To reach it from another device, see SECURITY.md first.
 

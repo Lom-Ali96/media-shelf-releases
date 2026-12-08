@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **The app is now called PoE1 Companion** in the browser: new colours, own symbols, and the game's currency pictures (loaded from the official image server).
+- `start.ps1` opens the app in its own window (Edge app mode) instead of a browser tab.
 - **Craft tab** (was Mod Pool): pick an item and click currencies, essences, fossils, Harvest, beast, influence, Eldritch and bench crafts on it; undo, edit by hand, repeat until N wanted mods are there. Simulation only.
 - **Strategies tab:** atlas tree planner with official links, saved strategies (`strategies` table, `GET/POST /api/strategies`, `DELETE /api/strategies/{id}`), starter texts, Thread and Uber fragment prices, and a checklist for acts 1 to 10 (`knowledge/atlas.py`, `knowledge/act_route.py`, `knowledge/strategies.json`).
 - **Recipes tab:** the 42 crafts of the "og itemcraft" spreadsheet sorted by whether they still work in 3.30 (27 yes, 10 with changes, 3 no, 2 unconfirmed), 14 beginner links, 4 more recipes to simulate (49). The sections fold.

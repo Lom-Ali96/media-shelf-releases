@@ -50,7 +50,7 @@ Other docs:
 Quick start (once installed):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\start.ps1     # then open http://127.0.0.1:8765
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1     # opens the app window
 ```
 
 Not affiliated with Grinding Gear Games. Game data © Grinding Gear Games; for personal, non-commercial use.
