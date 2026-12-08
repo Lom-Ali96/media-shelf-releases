@@ -13,8 +13,8 @@ MIGRATIONS = Path(__file__).with_name("migrations")
 class _Result:
     """Rows fetched while the lock was held, so callers can read them afterwards."""
 
-    def __init__(self, rows: list, lastrowid: int | None):
-        self._rows, self.lastrowid = rows, lastrowid
+    def __init__(self, rows: list, lastrowid: int | None, rowcount: int):
+        self._rows, self.lastrowid, self.rowcount = rows, lastrowid, rowcount
 
     def fetchone(self):
         return self._rows[0] if self._rows else None
@@ -40,7 +40,7 @@ class LockedConnection:
     def execute(self, sql: str, params=()) -> _Result:
         with self._lock:
             cur = self._conn.execute(sql, params)
-            return _Result(cur.fetchall(), cur.lastrowid)
+            return _Result(cur.fetchall(), cur.lastrowid, cur.rowcount)
 
     def executemany(self, sql: str, seq) -> None:
         with self._lock:

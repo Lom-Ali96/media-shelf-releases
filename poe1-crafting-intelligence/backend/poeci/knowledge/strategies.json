@@ -1,0 +1,126 @@
+{
+ "_source": "Own words. Game facts were compared with GGG's patch notes; strategy ideas come from the linked articles and were not tested in the game for this app. No starter contains a ready atlas tree, because no source gave one that could be checked.",
+ "checked": "2026-12-08, patch 3.30.0e",
+ "warning": "timesaver.gg sells in-game currency and boosting for real money. That breaks the game's terms and can get your account banned. Read the articles, do not buy there.",
+ "starters": [
+  {
+   "category": "farming", "name": "Legion, Abyss and Bestiary Threads", "patch": "3.30", "for": "a finished character in tier 16 maps",
+   "uses": {"Legion Thread": 8, "Abyss Thread": 8, "Bestiary Thread": 8}, "tree_search": "legion",
+   "steps": [
+    "Run tier 16 maps with much item rarity. Since 3.30, rarity decides which currency a monster drops, so many rare monsters pay most.",
+    "Start with 6 Threads of each type. Use 8 of each when you no longer die; the bonuses stop at 8.",
+    "Map inside the matching Shaped Region: it gives free Threads, and each completed objective adds one more to the region's other maps.",
+    "Take the Legion, Abyss, Bestiary and Threads clusters in the atlas tree.",
+    "Kill every rare monster. Skip maps whose modifiers are dangerous for your build."
+   ],
+   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["GGG patch notes 3.30.0c", "https://www.pathofexile.com/forum/view-thread/4017172"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+  },
+  {
+   "category": "farming", "name": "Atziri in the Temple of Atzoatl", "patch": "3.30", "for": "a medium budget",
+   "uses": {"Incursion Thread": 8}, "tree_search": "incursion",
+   "steps": [
+    "Run Incursions in your maps and build a temple that contains the Cradle of Creation room. That temple is area level 84 with the stronger Atziri.",
+    "There she can drop a Soul Core of Intellect, Might or Finesse. The app's price list shows what they are worth today.",
+    "In temples of area level 81 or more she can also drop a Royal Visage, which makes the Incursions of a tier 16 map harder and better.",
+    "You can also sell a finished temple instead of running it."
+   ],
+   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+  },
+  {
+   "category": "farming", "name": "Delirium for Refracting Fog", "patch": "3.30", "for": "a strong, fast character",
+   "uses": {}, "tree_search": "delirium",
+   "steps": [
+    "Delirium bosses in your own maps of tier 14 or higher have a small chance to drop Refracting Fog.",
+    "A Delirium Orb now reforges a rare map with a 'Delirious' value. Orbs of the same type add up; another type starts again.",
+    "Use it on top of a setup with many rare monsters, not alone."
+   ],
+   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+  },
+  {
+   "category": "farming", "name": "Kingsmarch, Strongboxes and Essences", "patch": "3.30", "for": "a new character without budget",
+   "uses": {}, "tree_search": "strongbox",
+   "steps": [
+    "Needs no Threads. Slower, but there is almost nothing to lose.",
+    "Collect ore in maps and send ships from Kingsmarch.",
+    "Open every Strongbox and free every Essence monster. The number of Essences now grows with your map's Atlas Drops.",
+    "Unidentified maps give 30% more Atlas Drops."
+   ],
+   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+  },
+  {
+   "category": "bosses", "name": "Am I ready for Uber bosses?", "patch": "3.29", "for": "everyone, before the first try",
+   "uses": {}, "tree_search": "",
+   "steps": [
+    "In Path of Building choose the enemy 'Uber Pinnacle Boss'. These bosses take 70% less damage, and only that setting counts it.",
+    "Players name about 3 million DPS there as the minimum and 3 to 6 million as comfortable. GGG never published a number.",
+    "Elemental resistances at the cap, at least 30% chaos resistance.",
+    "Evasion builds: 100% spell suppression. Everyone: immune to freeze.",
+    "A large maximum hit matters more than extra damage. If you die in every try, improve defence first.",
+    "Sirus: immunity to Corrupted Blood. Maven: enough life for 10 seconds without recovery.",
+    "Many players start with the Searing Exarch or the Eater of Worlds."
+   ],
+   "sources": [["timesaver.gg Uber boss article (3.29)", "https://timesaver.gg/blog/poe-how-much-dps-for-uber-bosses"]]
+  },
+  {
+   "category": "bosses", "name": "Atlas tree for bosses", "patch": "3.30", "for": "collecting boss keys while mapping",
+   "uses": {}, "tree_search": "boss",
+   "steps": [
+    "Look for passives about map bosses, the Maven, the Shaper and Elder, the Conquerors, the Searing Exarch and the Eater of Worlds.",
+    "Rush to the boss in each map and leave. That is cheap and needs few Threads.",
+    "Save your finished tree below as a strategy of its own."
+   ],
+   "sources": [["GGG atlas tree data", "https://github.com/grindinggear/atlastree-export"]]
+  },
+  {
+   "category": "levelling", "name": "Level 90 to 100", "patch": "general", "for": "maps",
+   "uses": {}, "tree_search": "",
+   "steps": [
+    "Do not die. One death in maps costs 10% of the experience for the next level; at level 99 that is about 32 million.",
+    "Level 90 is only 45% of the way: level 100 needs 4,250,334,444 experience in total, and the last level alone 317.5 million.",
+    "Play the highest maps you clear fast and safely. Low maps give almost nothing from level 95 on.",
+    "More monsters per minute beat everything else: Abyss, Breach and Beyond were the usual choices. Scarab setups from older guides no longer exist; use Threads.",
+    "Reroll maps with modifiers that kill you, such as less maximum resistance or more critical damage.",
+    "Carry an Omen of Amelioration: it prevents 75% of the loss from one death."
+   ],
+   "sources": [["timesaver.gg level 100 article (3.29)", "https://timesaver.gg/blog/poe-fastest-way-to-level-100"], ["poedb experience table", "https://poedb.tw/us/Experience"]]
+  },
+  {
+   "category": "atlas", "name": "How the 3.30 atlas tree works", "patch": "3.30", "for": "planning your tree",
+   "uses": {}, "tree_search": "threads",
+   "steps": [
+    "You have 150 points and start in the centre.",
+    "Abyss, Bestiary, Betrayal, Blight, Breach, Expedition, Incursion, Legion, Ritual and Ultimatum no longer appear by chance. Choose one to three of them and bring their Threads.",
+    "Take the clusters of those mechanics first, then the Threads clusters, then general map clusters on the way.",
+    "The keystone Unwavering Vision allows only one Thread type and turns many found Threads into gold. In return you can go above the limit of 8."
+   ],
+   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["GGG atlas tree data", "https://github.com/grindinggear/atlastree-export"]]
+  }
+ ],
+ "threads": {
+  "note": "Bonuses from the official 3.30.0c patch notes. A map with 1 to 3 Threads gets at least one random Thread modifier, with 4 to 7 at least two, with 8 or more at least three.",
+  "rows": [
+   ["Abyss Thread", "1 more pit", "2 more pits", "3 more pits"],
+   ["Bestiary Thread", "2 more red beasts", "3 more red beasts", "4 more red beasts"],
+   ["Betrayal Thread", "30% higher chance for reinforcements", "60%", "90%"],
+   ["Blight Thread", "+40% surpassing chance for better lanes", "+80%", "+120%"],
+   ["Breach Thread", "20% more magic monsters", "40%", "60%"],
+   ["Expedition Thread", "15% chance for one more remnant suffix", "30%", "50%"],
+   ["Incursion Thread", "20% more pack size", "30%", "40%"],
+   ["Legion Thread", "1 more Legion", "2 more Legions", "3 more Legions"],
+   ["Ritual Thread", "20% more favours offered", "40%", "60%"],
+   ["Ultimatum Thread", "15% more rare monsters", "15%, and rewards as if one round more", "30%, and rewards as if one round more"]
+  ]
+ },
+ "bosses": {
+  "note": "Each Uber fight needs 4 of its fragments in the map device. The last column comes from the 3.29 article.",
+  "rows": [
+   ["The Shaper", "Cosmic Fragment", "Survival: two clones at the start, and the vortex areas stay"],
+   ["Uber Elder", "Decaying Fragment", "Patience: long phases in which nobody can be hurt"],
+   ["Sirus", "Awakening Fragment", "Damage while moving: the storm follows you"],
+   ["The Maven", "Reality Fragment", "Recovery and damage: her beams stop all recovery"],
+   ["The Searing Exarch", "Blazing Fragment", "Movement under pressure"],
+   ["The Eater of Worlds", "Devouring Fragment", "Maximum hit: the beam follows and repeats"],
+   ["Cortex (Venarius)", "Synthesising Fragment", "Clearing: one more Synthete in each phase"]
+  ]
+ }
+}

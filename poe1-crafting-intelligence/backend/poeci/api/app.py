@@ -11,6 +11,7 @@ import time
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -24,7 +25,7 @@ from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
-from ..knowledge import catalogue, importer
+from ..knowledge import act_route, atlas, catalogue, importer
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -36,6 +37,7 @@ from ..updates import versions
 WEB = Path(__file__).parents[1] / "web" / "index.html"
 IDEAS = Path(__file__).parents[1] / "knowledge" / "craft_ideas.json"
 GUIDES = Path(__file__).parents[1] / "knowledge" / "guides.json"
+STRATEGIES = Path(__file__).parents[1] / "knowledge" / "strategies.json"
 INTERACTIONS = Path(__file__).parents[1] / "knowledge" / "interactions.json"
 
 
@@ -142,6 +144,23 @@ class IdeaResultIn(BaseModel):
     best_route: str | None = None
     best_cost_chaos: float | None = Field(None, ge=0)
 
+class StrategyIn(BaseModel):
+    id: int | None = None  # set = change this one
+    category: Literal["atlas", "farming", "bosses", "levelling"]
+    name: str = Field(min_length=1, max_length=120)
+    patch: str = Field("", max_length=20)
+    setup: str = Field("", max_length=2000)
+    notes: str = Field("", max_length=20_000)
+    source_url: str = Field("", max_length=2000, pattern=r"^(https?://\S+)?$")
+    nodes: list[str] = Field(default_factory=list, max_length=255)
+    cost_chaos: float | None = Field(None, ge=0)
+    return_chaos: float | None = Field(None, ge=0)
+    minutes: float | None = Field(None, gt=0)
+
+class AtlasLinkIn(BaseModel):
+    link: str = Field("", max_length=4000)
+    nodes: list[str] = Field(default_factory=list, max_length=2000)
+
 class FetchIn(BaseModel):
     categories: list[str] = Field(default_factory=lambda: list(MARKET_CATEGORIES))
     force: bool = False
@@ -152,7 +171,7 @@ class OverrideIn(BaseModel):
     note: str | None = None
 
 
-MARKET_CATEGORIES = ["Currency", "Essence", "Fossil", "Resonator", "Beast"]
+MARKET_CATEGORIES = ["Currency", "Essence", "Fossil", "Resonator", "Beast", "Thread", "Fragment"]
 UPDATE_EVERY_S = 6 * 3600
 
 
@@ -565,6 +584,51 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def guides():
         """Guide library: Craft of Exile's guide index (links) and our recipes/notes from the written guides."""
         return json.loads(GUIDES.read_text(encoding="utf-8"))
+
+    # ------------------------------------------------------------ strategies, atlas tree, acts
+    @app.get("/api/strategies")
+    def strategies():
+        """Your saved strategies, our starter texts with today's prices, and the Thread and boss tables."""
+        saved = [{**dict(r), "nodes": json.loads(r["nodes"])} for r in st.conn.execute("SELECT * FROM strategies ORDER BY updated_at DESC, id DESC")]
+        info = json.loads(STRATEGIES.read_text(encoding="utf-8"))
+        for s in info["starters"]:
+            s["chaos"] = chaos_of(s["uses"]) if s["uses"] else None
+        prices = {row[k]: chaos_of({row[k]: 1}) for table, k in (("threads", 0), ("bosses", 1)) for row in info[table]["rows"]}
+        return {**info, "saved": saved, "prices": prices}
+
+    @app.post("/api/strategies")
+    def strategy_save(body: StrategyIn):
+        d = {**body.model_dump(exclude={"id"}), "nodes": json.dumps(body.nodes), "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        if body.id is None:
+            cur = st.conn.execute(f"INSERT INTO strategies({', '.join(d)}) VALUES ({', '.join('?' * len(d))})", tuple(d.values()))
+        else:
+            cur = st.conn.execute(f"UPDATE strategies SET {', '.join(f'{k} = ?' for k in d)} WHERE id = ?", (*d.values(), body.id))
+            if not cur.rowcount:
+                raise HTTPException(404, "this strategy no longer exists")
+        st.conn.commit()
+        return {"id": body.id or cur.lastrowid}
+
+    @app.delete("/api/strategies/{sid}")
+    def strategy_delete(sid: int):
+        st.conn.execute("DELETE FROM strategies WHERE id = ?", (sid,))
+        st.conn.commit()
+        return {"deleted": sid}
+
+    @app.get("/api/atlas-tree")
+    def atlas_tree():
+        return atlas.layout(gd())
+
+    @app.post("/api/atlas-tree/link")
+    def atlas_link(body: AtlasLinkIn):
+        """An official link -> passives, or passives -> an official link."""
+        try:
+            return atlas.decode(gd(), body.link) if body.link else {"link": atlas.encode(gd(), body.nodes)}
+        except atlas.BadLink as e:
+            raise HTTPException(422, str(e))
+
+    @app.get("/api/act-route")
+    def acts():
+        return act_route.route()
 
     @app.post("/api/recipes/suggest")
     def recipe_suggest(body: SuggestIn):
