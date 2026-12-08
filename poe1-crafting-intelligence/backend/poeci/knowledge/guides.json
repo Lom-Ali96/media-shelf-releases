@@ -3108,6 +3108,261 @@
     "Start item: a base you buy with that mod already fractured (its price is not included).",
     "Then: prefix lock and Harvest add fire until tier 3 or better (guide: about 7 tries), prefix lock and Veiled Orb for a suffix (not modelled)."
    ]
+  },
+  {
+   "name": "Crit, mana and ES Focused Amulet (Woe)",
+   "author": "og itemcraft spreadsheet",
+   "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=470336699#gid=470336699",
+   "status": "current",
+   "patch_note": "spreadsheet updated up to 3.29; checked against the 3.30 game data on 2026-12-08",
+   "base": "Focused Amulet",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "IncreasedMana",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "CriticalStrikeMultiplier",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Woe"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "IncreasedMana"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "annulment",
+     "params": {},
+     "repeat": "until_mods",
+     "mods": [
+      "open suffix"
+     ],
+     "check": [
+      "IncreasedMana"
+     ],
+     "on_fail": "goto:1"
+    },
+    {
+     "action": "bench_craft",
+     "params": {
+      "mod_id": "StrMasterItemGenerationCannotChangePrefixesC"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "harvest_reforge",
+     "params": {
+      "tag": "critical"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [
+      "CriticalStrikeMultiplier"
+     ],
+     "on_fail": "goto:1"
+    }
+   ],
+   "notes": [
+    "This base takes only 2 prefixes and 1 suffix, and doubles their values.",
+    "The third modifier is the energy shield from the essence.",
+    "Finish with Sinistral Catalysts."
+   ]
+  },
+  {
+   "name": "Physical two-handed axe (Contempt, fractured base)",
+   "author": "og itemcraft spreadsheet",
+   "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=550908759#gid=550908759",
+   "status": "current",
+   "patch_note": "spreadsheet updated up to 3.29; checked against the 3.30 game data on 2026-12-08",
+   "base": "Vaal Axe",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "LocalPhysicalDamagePercent",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "LocalIncreasedAttackSpeed",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Contempt"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+      "open suffix"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "bench_craft",
+     "params": {
+      "mod_id": "StrMasterItemGenerationCannotChangePrefixes"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "harvest_reforge",
+     "params": {
+      "tag": "speed"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [
+      "LocalIncreasedAttackSpeed"
+     ],
+     "on_fail": "goto:1"
+    }
+   ],
+   "notes": [
+    "Start with a Vaal Axe whose % physical damage is fractured.",
+    "The essence adds flat physical damage.",
+    "Craft the last suffix on the bench."
+   ]
+  },
+  {
+   "name": "Dexterity and resistance armour gloves (Envy, fractured base)",
+   "author": "og itemcraft spreadsheet",
+   "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1406930897#gid=1406930897",
+   "status": "current",
+   "patch_note": "spreadsheet updated up to 3.29; checked against the 3.30 game data on 2026-12-08",
+   "base": "Leviathan Gauntlets",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "Dexterity",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": true
+    },
+    {
+     "mod_type": "ColdResistance",
+     "max_tier": 2,
+     "bench": false,
+     "fractured": false
+    },
+    {
+     "mod_type": "IncreasedLife",
+     "max_tier": 3,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Envy"
+     },
+     "repeat": "until_mods",
+     "mods": [
+      "ColdResistance",
+      "open prefix"
+     ],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "bench_craft",
+     "params": {
+      "mod_id": "DexMasterItemGenerationCannotChangeSuffixesB"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    },
+    {
+     "action": "harvest_reforge",
+     "params": {
+      "tag": "life"
+     },
+     "repeat": "once",
+     "mods": [],
+     "check": [
+      "IncreasedLife"
+     ],
+     "on_fail": "goto:1"
+    }
+   ],
+   "notes": [
+    "Start with gloves whose dexterity is fractured.",
+    "The essence adds chaos resistance. Cold resistance stands for any of the three; Harvest can change the element afterwards."
+   ]
+  },
+  {
+   "name": "Cheap elemental spell wand (Hatred, fractured base)",
+   "author": "og itemcraft spreadsheet",
+   "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1857697112#gid=1857697112",
+   "status": "current",
+   "patch_note": "spreadsheet updated up to 3.29; checked against the 3.30 game data on 2026-12-08",
+   "base": "Convoking Wand",
+   "item_level": 86,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "CriticalStrikeMultiplier",
+     "max_tier": 1,
+     "bench": false,
+     "fractured": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "essence",
+     "params": {
+      "essence_name": "Deafening Essence of Hatred"
+     },
+     "repeat": "until_wanted",
+     "mods": [],
+     "check": [],
+     "on_fail": "restart"
+    }
+   ],
+   "notes": [
+    "Start with a wand whose lightning damage is fractured (the sheet makes it with Essence of Wrath and a Fracturing Orb).",
+    "The essence adds cold damage.",
+    "Then multimod with spell damage and critical chance."
+   ]
   }
  ],
  "notes_only": [
@@ -3328,6 +3583,1094 @@
     "Hunter's Exalted Orb for the physical multiplier suffix, bench and Exalt the rest."
    ],
    "why_not_simulated": "needs imprint and veiled mods"
+  }
+ ],
+ "sheet": {
+  "title": "OG Itemcraft spreadsheet",
+  "checked": "2026-12-08, patch 3.30",
+  "note": "Own summary of the crafts in the community spreadsheet \"og itemcraft\". Each craft was compared with the 3.30 game files, GGG's 3.30 patch notes and the price list. Nobody has repeated them in the game for this app.",
+  "crafts": [
+   {
+    "name": "Crit, mana and ES Focused Amulet",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=470336699#gid=470336699",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Focused Amulet",
+    "influences": [],
+    "mods": [
+     "to maximum Mana",
+     "Critical Strike Multiplier"
+    ],
+    "uses": [
+     "Deafening Essence of Woe",
+     "Orb of Annulment",
+     "Sinistral Catalyst"
+    ],
+    "summary": [
+     "Essence of Woe until the best mana tier.",
+     "Remove the third modifier with an Annulment Orb; start again if it hits the mana.",
+     "Lock the prefixes and use the Harvest critical reforge until the best critical multiplier.",
+     "Finish with Sinistral Catalysts."
+    ]
+   },
+   {
+    "name": "Tailwind and +2 Spectre boots",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1089575660#gid=1089575660",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Velour Boots",
+    "influences": [
+     "elder",
+     "hunter"
+    ],
+    "mods": [
+     "Raise Spectre Gems",
+     "Tailwind"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Orb of Dominance",
+     "Craicic Croaker",
+     "Black M\u00f3rrigan",
+     "Awakener's Orb",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Put Elder influence on the base, scour, then add Memory Strands and keep an imprint.",
+     "Harvest minion reforge until the spectre modifier comes with a second Elder modifier.",
+     "Elevate it with an Orb of Dominance, lock the suffixes and scour, so a magic base with one elevated modifier is left.",
+     "Buy or make Hunter boots with elevated Tailwind.",
+     "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
+     "Lock the suffixes, use a Veiled Chaos Orb for movement speed, then craft life."
+    ]
+   },
+   {
+    "name": "Minion weapon with +gem levels",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1794380124#gid=1794380124",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data.",
+    "base": null,
+    "influences": [],
+    "mods": [],
+    "uses": [
+     "Aetheric Fossil",
+     "Corroded Fossil",
+     "Faceted Fossil",
+     "Opulent Fossil",
+     "Veiled Exalted Orb"
+    ],
+    "summary": [
+     "Four-fossil resonator until the two +1 gem suffixes are there with an open suffix and no prefixes.",
+     "Craft 'Cannot roll Attack Modifiers' and use an Exalted Orb for +1 spell gems.",
+     "Cheap finish: multimod with the support gem and minion crafts. Expensive finish: veiled modifier."
+    ]
+   },
+   {
+    "name": "Life and cold resistance evasion/ES gloves",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=649328116#gid=649328116",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side. The optional Omen of Blanching could not be checked.",
+    "base": "Phantom Mitts",
+    "influences": [],
+    "mods": [
+     "to maximum Life",
+     "to Cold Resistance"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Aetheric Fossil",
+     "Frigid Fossil",
+     "Hollow Fossil",
+     "Sanctified Fossil",
+     "Veiled Chaos Orb",
+     "Eldritch Orb of Annulment"
+    ],
+    "summary": [
+     "Harvest life reforge until high life with exactly 4 modifiers, then fracture the life.",
+     "Four-fossil resonator until the best cold resistance with one open prefix and suffix.",
+     "Lock the suffixes and reforge fire for a second resistance.",
+     "Lock again and use a Veiled Chaos Orb for the area modifier.",
+     "Craft the damage conversion and finish the Eldritch implicits."
+    ]
+   },
+   {
+    "name": "Onslaught, Tailwind and Elusive boots",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=372554853#gid=372554853",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Fugitive Boots",
+    "influences": [
+     "redeemer",
+     "hunter"
+    ],
+    "mods": [
+     "gain Onslaught",
+     "Tailwind",
+     "gain Elusive"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Orb of Dominance",
+     "Craicic Croaker",
+     "Black M\u00f3rrigan",
+     "Awakener's Orb",
+     "Veiled Exalted Orb"
+    ],
+    "summary": [
+     "Put Redeemer influence on the base, scour, add Memory Strands and keep an imprint.",
+     "Harvest physical reforge until Onslaught comes with a second Redeemer modifier.",
+     "Elevate it with an Orb of Dominance, lock the suffixes and scour, so a magic base with one elevated modifier is left.",
+     "Buy or make Hunter boots with elevated Tailwind.",
+     "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
+     "Lock the suffixes and reforge critical: this adds Elusive.",
+     "Lock again, add movement speed with a Veiled Exalted Orb (about half the tries), then craft life."
+    ]
+   },
+   {
+    "name": "+1 physical spell shield with spell crit",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1905423652#gid=1905423652",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Titanium Spirit Shield",
+    "influences": [],
+    "mods": [
+     "increased Spell Damage",
+     "Physical Spell Skill Gems",
+     "Spell Critical Strike Chance"
+    ],
+    "uses": [
+     "Craicic Croaker",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Alterations for spell damage, then imprint and regal for a suffix.",
+     "Harvest physical reforge with locked prefixes until +1 physical spells.",
+     "'Cannot roll Caster Modifiers' protects both good prefixes while you annul the bad one.",
+     "Multimod with a lock, then Harvest add/remove life.",
+     "Lock the prefixes and reforge critical. A veiled suffix can finish the item."
+    ]
+   },
+   {
+    "name": "Projectile gloves with supported sockets",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1656498811#gid=1656498811",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Warlock Gloves",
+    "influences": [
+     "elder",
+     "shaper"
+    ],
+    "mods": [
+     "Faster Casting",
+     "Faster Projectiles"
+    ],
+    "uses": [
+     "Awakener's Orb",
+     "Essence of Horror"
+    ],
+    "summary": [
+     "Elder influence on the good base, then merge a Shaper pair into it with an Awakener's Orb.",
+     "Essence of Horror until the best Faster Casting with an open suffix.",
+     "Lock the suffixes and reforge critical, then lock again and reforge speed.",
+     "Craft projectile speed."
+    ]
+   },
+   {
+    "name": "+2 minion wand",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=86925774#gid=86925774",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Convoking Wand",
+    "influences": [],
+    "mods": [
+     "all Spell Skill Gems",
+     "all Minion Skill Gems"
+    ],
+    "uses": [
+     "Jagged Fossil",
+     "Metallic Fossil",
+     "Shuddering Fossil",
+     "Corroded Fossil",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Item level 84 base. Four-fossil resonator until +1 spell and +1 minion gems with an open suffix.",
+     "Lock the prefixes and scour if the suffixes are full.",
+     "Lock the prefixes again, then a Veiled Chaos Orb for minion cast speed.",
+     "Craft the spell trigger."
+    ]
+   },
+   {
+    "name": "+1 strength gems ES body armour",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=2052968334#gid=2052968334",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Twilight Regalia",
+    "influences": [],
+    "mods": [
+     "increased Energy Shield"
+    ],
+    "uses": [
+     "Faceted Fossil",
+     "Fundamental Fossil",
+     "Fracturing Orb",
+     "Dense Fossil",
+     "Veiled Chaos Orb",
+     "Tailoring Orb"
+    ],
+    "summary": [
+     "Faceted plus Fundamental Fossil until +1 strength gems, on an item with 4 modifiers.",
+     "Fracture that modifier (1 in 4).",
+     "Dense Fossils until the energy shield is good enough.",
+     "Lock the prefixes and use a Veiled Chaos Orb for the ES regeneration suffix."
+    ]
+   },
+   {
+    "name": "ES gloves with socketed cast speed",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1573885942#gid=1573885942",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data.",
+    "base": "Warlock Gloves",
+    "influences": [],
+    "mods": [
+     "to Intelligence",
+     "increased Energy Shield"
+    ],
+    "uses": [
+     "Essence of Insanity",
+     "Fracturing Orb",
+     "Deafening Essence of Woe",
+     "Lesser Eldritch Ichor",
+     "Eldritch Orb of Annulment"
+    ],
+    "summary": [
+     "Essence of Insanity on a high-quality base; with 4 modifiers, try to fracture its modifier.",
+     "Essence of Woe until the energy shield is good.",
+     "Lesser Ichor, block one suffix with a cheap craft, then Exalted Orbs and Eldritch Annulments until intelligence."
+    ]
+   },
+   {
+    "name": "Cogwork ring for fire damage over time",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=174964921#gid=174964921",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The app's own rules already give this ring 2 prefixes and 4 suffixes.",
+    "base": "Cogwork Ring",
+    "influences": [],
+    "mods": [
+     "to Chaos Resistance",
+     "to maximum Life"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Anger",
+     "Wild Bristle Matron"
+    ],
+    "summary": [
+     "Start with the damage over time multiplier (an essence modifier) and fracture it.",
+     "Fire damage essence until a top resistance with an open prefix and suffix.",
+     "Lock the suffixes and reforge chaos.",
+     "Use Wild Bristle Matron for another lock, scour, then Harvest add/remove life."
+    ]
+   },
+   {
+    "name": "Burning helmet with supported sockets",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1421092343#gid=1421092343",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Archdemon Crown",
+    "influences": [
+     "elder"
+    ],
+    "mods": [
+     "Burning Damage Support",
+     "Concentrated Effect"
+    ],
+    "uses": [
+     "Essence of Horror",
+     "Veiled Exalted Orb",
+     "Foulborn Exalted Orb"
+    ],
+    "summary": [
+     "Item level 82 on purpose: it keeps some unwanted modifiers out.",
+     "Add Elder influence, then Essence of Horror until Burning Damage.",
+     "Lock the suffixes and use the influence reforge until Concentrated Effect.",
+     "Craft area gems, or gamble on a veiled modifier."
+    ]
+   },
+   {
+    "name": "Extra strike target and frenzy gloves",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=700438424#gid=700438424",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Spiked Gloves",
+    "influences": [
+     "warlord",
+     "hunter"
+    ],
+    "mods": [
+     "Maximum Frenzy Charges",
+     "additional nearby Enemy"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Orb of Dominance",
+     "Craicic Croaker",
+     "Black M\u00f3rrigan",
+     "Awakener's Orb",
+     "Veiled Exalted Orb"
+    ],
+    "summary": [
+     "Warlord influence, scour, Memory Strands, imprint.",
+     "Harvest caster reforge until +1 frenzy charge with an open prefix, then elevate it.",
+     "Prepare Hunter gloves with the elevated extra strike target.",
+     "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
+     "Finish with attack speed or a veiled suffix and Aspect of the Cat."
+    ]
+   },
+   {
+    "name": "Long strike range gloves",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1095477849#gid=1095477849",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Spiked Gloves",
+    "influences": [
+     "warlord",
+     "elder"
+    ],
+    "mods": [
+     "Melee Strike Range"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Orb of Dominance",
+     "Craicic Croaker",
+     "Black M\u00f3rrigan",
+     "Awakener's Orb",
+     "Foulborn Exalted Orb"
+    ],
+    "summary": [
+     "Make one Warlord pair and one Elder pair, each with its own strike range modifier.",
+     "Elevate both with Orbs of Dominance.",
+     "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
+     "Lock the suffixes and reforge life, then craft the last prefix."
+    ]
+   },
+   {
+    "name": "Life and +2 physical gems Focused Amulet",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=234554938#gid=234554938",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data.",
+    "base": "Focused Amulet",
+    "influences": [],
+    "mods": [
+     "to maximum Life",
+     "all Physical Skill Gems"
+    ],
+    "uses": [
+     "Orb of Annulment",
+     "Fertile Catalyst"
+    ],
+    "summary": [
+     "Harvest life reforge until the best life, then annul until it stands alone.",
+     "Craft 'Cannot roll Attack Modifiers' and use Harvest add/remove physical.",
+     "Craft +1 minimum frenzy charge and use Fertile Catalysts."
+    ]
+   },
+   {
+    "name": "+2 physical damage over time wand",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=955994941#gid=955994941",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data.",
+    "base": "Convoking Wand",
+    "influences": [],
+    "mods": [
+     "all Spell Skill Gems",
+     "all Physical Spell Skill Gems"
+    ],
+    "uses": [
+     "Jagged Fossil",
+     "Metallic Fossil",
+     "Shuddering Fossil",
+     "Corroded Fossil"
+    ],
+    "summary": [
+     "Buy a wand with a fractured physical damage over time multiplier.",
+     "Four-fossil resonator until +1 spell gems with two open prefixes.",
+     "Craft 'Cannot roll Attack Modifiers' and use Harvest add/remove physical for +1 physical spells.",
+     "Multimod with damage and cast speed."
+    ]
+   },
+   {
+    "name": "+2 minion helmet with life regeneration",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=307265345#gid=307265345",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Giantslayer Helmet",
+    "influences": [],
+    "mods": [
+     "all Minion Skill Gems",
+     "to Fire Resistance",
+     "to maximum Life"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Envy",
+     "Lesser Eldritch Ember",
+     "Eldritch Orb of Annulment",
+     "Veiled Exalted Orb"
+    ],
+    "summary": [
+     "Buy the helmet with fractured +2 minion gems, or roll it with the Harvest minion reforge and fracture it.",
+     "Essence of Envy until the best life regeneration with an open suffix.",
+     "Lock the suffixes and reforge fire.",
+     "Lesser Ember, block a prefix with a craft, then Exalted Orbs and Eldritch Annulments until top life.",
+     "Craft the area gem level."
+    ]
+   },
+   {
+    "name": "+2 minion helmet with reservation",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1419537070#gid=1419537070",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Giantslayer Helmet",
+    "influences": [],
+    "mods": [
+     "all Minion Skill Gems",
+     "to Chaos Resistance",
+     "to maximum Life"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Loathing",
+     "Lesser Eldritch Ember",
+     "Eldritch Orb of Annulment",
+     "Veiled Exalted Orb"
+    ],
+    "summary": [
+     "Same start: a fractured +2 minion helmet.",
+     "Essence of Loathing until a top resistance with an open suffix.",
+     "Lock the suffixes and reforge chaos.",
+     "Roll the life prefix with Lesser Ember, Exalted Orbs and Eldritch Annulments."
+    ]
+   },
+   {
+    "name": "Armour gloves with life regeneration and conversion",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=2053741993#gid=2053741993",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Leviathan Gauntlets",
+    "influences": [],
+    "mods": [
+     "to maximum Life",
+     "to Fire Resistance"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Envy",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Fracture a top life roll on the gloves (Harvest life reforge, 4 modifiers).",
+     "Essence of Envy until the best life regeneration.",
+     "Lock the suffixes and reforge fire.",
+     "Lock again and unveil the fire conversion with a Veiled Chaos Orb."
+    ]
+   },
+   {
+    "name": "Intelligence and chaos resistance armour boots",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1519695831#gid=1519695831",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Leviathan Greaves",
+    "influences": [],
+    "mods": [
+     "to Chaos Resistance",
+     "increased Movement Speed",
+     "to maximum Life"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Spite",
+     "Lesser Eldritch Ember",
+     "Eldritch Orb of Annulment"
+    ],
+    "summary": [
+     "Fracture a top life roll.",
+     "Essence of Spite until a top resistance with an open suffix.",
+     "Lock the suffixes and reforge chaos.",
+     "Roll movement speed with Lesser Ember, Exalted Orbs and Eldritch Annulments."
+    ]
+   },
+   {
+    "name": "Dexterity and chaos resistance armour gloves",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1406930897#gid=1406930897",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Leviathan Gauntlets",
+    "influences": [],
+    "mods": [
+     "to Dexterity",
+     "to maximum Life"
+    ],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Sorrow",
+     "Deafening Essence of Envy",
+     "Eldritch Orb of Annulment"
+    ],
+    "summary": [
+     "Essence of Sorrow for dexterity, then fracture it.",
+     "Essence of Envy until a top resistance.",
+     "Lock the suffixes and reforge life, or roll life with Eldritch currency."
+    ]
+   },
+   {
+    "name": "Chaos damage claw",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1869240459#gid=1869240459",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Gemini Claw",
+    "influences": [],
+    "mods": [
+     "Chaos Damage",
+     "increased Attack Speed"
+    ],
+    "uses": [
+     "Deafening Essence of Woe",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Buy a claw with fractured attack speed or critical multiplier.",
+     "Essence of Woe until the best chaos damage with an open prefix and suffix.",
+     "Lock the prefixes and unveil chaos penetration with a Veiled Chaos Orb.",
+     "Lock the prefixes and use the Harvest critical or speed reforge."
+    ]
+   },
+   {
+    "name": "One-handed bleed axe",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1753013797#gid=1753013797",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side. Method 1 is meant here. Method 2 uses the recombinator, whose odds changed in 3.30.",
+    "base": "Runic Hatchet",
+    "influences": [
+     "elder"
+    ],
+    "mods": [
+     "Bleeding from Hits with this Weapon",
+     "Culling Strike"
+    ],
+    "uses": [
+     "Deafening Essence of Contempt",
+     "Veiled Chaos Orb",
+     "Tempering Orb"
+    ],
+    "summary": [
+     "Elder influence, then Essence of Contempt until the bleeding multiplier with an open prefix and suffix.",
+     "Lock the prefixes and use a Veiled Chaos Orb for % physical damage.",
+     "Lock again and reforge physical until Culling Strike.",
+     "Craft the last suffix."
+    ]
+   },
+   {
+    "name": "Reservation shield with life and maximum resistance",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1676212614#gid=1676212614",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data.",
+    "base": "Ezomyte Tower Shield",
+    "influences": [
+     "hunter"
+    ],
+    "mods": [
+     "Reservation Efficiency",
+     "Physical Damage Reduction",
+     "to maximum Fire Resistance"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Wild Bristle Matron",
+     "Farric Wolf Alpha",
+     "Orb of Unravelling"
+    ],
+    "summary": [
+     "Add Memory Strands, then Harvest physical reforge for damage reduction and maximum resistance.",
+     "With 2 prefixes and 2 suffixes: Hunter's Exalted Orb for the reservation modifier (about 1 in 4).",
+     "Wild Bristle Matron for a suffix lock, then reforge life."
+    ]
+   },
+   {
+    "name": "Strength stacking helmet, enemies take more chaos",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1723946312#gid=1723946312",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Giantslayer Helmet",
+    "influences": [
+     "warlord",
+     "hunter"
+    ],
+    "mods": [
+     "Accuracy Rating equal to your Strength",
+     "have -9% to Chaos Resistance"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Orb of Dominance",
+     "Craicic Croaker",
+     "Black M\u00f3rrigan",
+     "Awakener's Orb",
+     "Foulborn Exalted Orb"
+    ],
+    "summary": [
+     "Warlord helmet with 'accuracy equals strength', elevated.",
+     "Hunter helmet with the chaos resistance aura, elevated.",
+     "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
+     "Lock the suffixes and reforge life; the last prefix is luck."
+    ]
+   },
+   {
+    "name": "Totem and reservation strength shield",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=908120925#gid=908120925",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Heat-attuned Tower Shield",
+    "influences": [
+     "shaper",
+     "hunter"
+    ],
+    "mods": [
+     "Summoned Totems",
+     "Reservation Efficiency",
+     "Life when you Block"
+    ],
+    "uses": [
+     "Orb of Remembrance",
+     "Craicic Croaker",
+     "Black M\u00f3rrigan",
+     "Awakener's Orb",
+     "Foulborn Exalted Orb"
+    ],
+    "summary": [
+     "Shaper shield with 'recover life when you block' as its only modifier.",
+     "Buy a Hunter shield with the reservation modifier.",
+     "Use the Hinekora beastcraft on the magic base and preview the Awakener's Orb result; only accept it with the extra modifier you want and an open affix.",
+     "Lock the suffixes and use the influence reforge for +1 totem."
+    ]
+   },
+   {
+    "name": "Cheap elemental damage wand",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1857697112#gid=1857697112",
+    "viability": "works",
+    "why": "Every base, modifier and currency it needs is in the 3.30 game data.",
+    "base": "Convoking Wand",
+    "influences": [],
+    "mods": [
+     "Critical Strike Multiplier"
+    ],
+    "uses": [
+     "Deafening Essence of Wrath",
+     "Fracturing Orb",
+     "Deafening Essence of Hatred"
+    ],
+    "summary": [
+     "Essence of Wrath until a good roll, then fracture the lightning damage.",
+     "Essence of Hatred until the best critical multiplier.",
+     "Multimod with spell damage and the other critical modifier."
+    ]
+   },
+   {
+    "name": "Cheap physical two-handed axe",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=550908759#gid=550908759",
+    "viability": "changed",
+    "why": "Method 2 (fractured base and essence) works as written. Method 1: Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Vaal Axe",
+    "influences": [
+     "warlord"
+    ],
+    "mods": [
+     "increased Physical Damage",
+     "increased Attack Speed"
+    ],
+    "uses": [
+     "Deafening Essence of Contempt",
+     "Warlord's Exalted Orb"
+    ],
+    "summary": [
+     "Buy a Vaal Axe with fractured % physical damage (second-best tier or better).",
+     "Essence of Contempt until a good hybrid physical modifier with an open suffix.",
+     "Lock the prefixes, reforge speed, then craft the last modifier."
+    ]
+   },
+   {
+    "name": "Cheap elemental bow",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=2093101119#gid=2093101119",
+    "viability": "changed",
+    "why": "Method 2 (fractured base and essence) works as written. Method 1: Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Spine Bow",
+    "influences": [],
+    "mods": [
+     "Cold Damage",
+     "Fire Damage",
+     "Lightning Damage"
+    ],
+    "uses": [
+     "Deafening Essence of Wrath",
+     "Deafening Essence of Anger",
+     "Deafening Essence of Hatred",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Buy a Spine Bow with one fractured elemental damage modifier.",
+     "Essence of a second element until the third one appears too.",
+     "Lock the prefixes and use a Veiled Chaos Orb for attack speed or critical chance; craft the other."
+    ]
+   },
+   {
+    "name": "Cheap high ES body armour",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=509454375#gid=509454375",
+    "viability": "changed",
+    "why": "Method 2 (fractured base and essence) works as written. Method 1: Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says.",
+    "base": "Twilight Regalia",
+    "influences": [],
+    "mods": [
+     "increased Energy Shield",
+     "to Intelligence"
+    ],
+    "uses": [
+     "Deafening Essence of Woe",
+     "Lesser Eldritch Ichor",
+     "Eldritch Orb of Annulment",
+     "Tailoring Orb"
+    ],
+    "summary": [
+     "Buy a Regalia with fractured % energy shield.",
+     "Essence of Woe until the other ES prefix is good.",
+     "Lesser Ichor, block a suffix, then Exalted Orbs and Eldritch Annulments until intelligence.",
+     "Craft % attributes."
+    ]
+   },
+   {
+    "name": "ES block shield",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=131927144#gid=131927144",
+    "viability": "changed",
+    "why": "Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Titanium Spirit Shield",
+    "influences": [
+     "shaper"
+    ],
+    "mods": [
+     "Chance to Block",
+     "Energy Shield when you Block"
+    ],
+    "uses": [
+     "Shaper's Exalted Orb"
+    ],
+    "summary": [
+     "Alterations for the best block, % ES and flat ES on separate shields.",
+     "Recombine until all three prefixes are on one shield.",
+     "Shaper's Exalted Orb, then lock the prefixes and reforge defence until ES recovery on block."
+    ]
+   },
+   {
+    "name": "Elemental damage wand",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=285805338#gid=285805338",
+    "viability": "changed",
+    "why": "Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Convoking Wand",
+    "influences": [],
+    "mods": [
+     "Cold Damage",
+     "Fire Damage",
+     "Lightning Damage"
+    ],
+    "uses": [
+     "Veiled Chaos Orb",
+     "Veiled Exalted Orb"
+    ],
+    "summary": [
+     "Alterations for good fire, cold and lightning damage on separate wands.",
+     "Recombine until all three are on one wand.",
+     "Lock the prefixes, then a veiled suffix or the Harvest critical or speed craft."
+    ]
+   },
+   {
+    "name": "Block and fire resistance shield",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=973414311#gid=973414311",
+    "viability": "changed",
+    "why": "Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Heat-attuned Tower Shield",
+    "influences": [
+     "crusader"
+    ],
+    "mods": [
+     "Chance to Block Spell Damage",
+     "Extra Damage from Critical Strikes"
+    ],
+    "uses": [
+     "Crusader's Exalted Orb"
+    ],
+    "summary": [
+     "Alterations for the best attack block and spell block, then recombine them.",
+     "Lock the prefixes and reforge critical for less damage taken from critical strikes.",
+     "Harvest add/remove fire with locked prefixes.",
+     "Craft fire and chaos resistance, then a Crusader's Exalted Orb for the last prefix."
+    ]
+   },
+   {
+    "name": "Movement speed and area Focused Amulet",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=2031761991#gid=2031761991",
+    "viability": "changed",
+    "why": "Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Focused Amulet",
+    "influences": [
+     "hunter",
+     "elder"
+    ],
+    "mods": [
+     "increased Movement Speed",
+     "increased Area of Effect"
+    ],
+    "uses": [
+     "Awakener's Orb",
+     "Craicic Croaker",
+     "Deafening Essence of Scorn"
+    ],
+    "summary": [
+     "Alterations for movement speed on Hunter amulets; area of effect on an Elder Focused Amulet.",
+     "Merge them with an Awakener's Orb and annul the extra modifier.",
+     "Prepare an Astrolabe Amulet with critical multiplier and influence modifiers that cannot go on the Focused Amulet.",
+     "Recombine the two."
+    ]
+   },
+   {
+    "name": "Strength stacking Simplex Amulet",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=652852714#gid=652852714",
+    "viability": "changed",
+    "why": "Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Simplex Amulet",
+    "influences": [
+     "shaper",
+     "warlord"
+    ],
+    "mods": [
+     "increased Attributes",
+     "Damage per 15 Strength"
+    ],
+    "uses": [
+     "Awakener's Orb",
+     "Craicic Croaker",
+     "Wild Bristle Matron"
+    ],
+    "summary": [
+     "Alterations for damage per strength on Warlord amulets; % attributes on a Shaper Simplex Amulet.",
+     "Merge them with an Awakener's Orb and annul the extra modifier.",
+     "Prepare an Astrolabe Amulet with % strength and influence modifiers that cannot go on the Simplex.",
+     "Recombine the two."
+    ]
+   },
+   {
+    "name": "+4 gem level Focused Amulet",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1064557195#gid=1064557195",
+    "viability": "changed",
+    "why": "Since 3.30 the recombinator gives fewer modifiers on average when both items together have only 1 to 3 prefixes (or suffixes), so plan for more tries than the sheet says. The full prefix or suffix lock now costs 4 Divine Orbs plus extras; the 3.30 lock for 1 or 2 modifiers (1 or 2 Divine Orbs) is cheaper when no other modifier is on that side.",
+    "base": "Focused Amulet",
+    "influences": [],
+    "mods": [
+     "all Fire Skill Gems",
+     "Critical Strike Multiplier"
+    ],
+    "uses": [
+     "Deafening Essence of Scorn"
+    ],
+    "summary": [
+     "Essence of Scorn for critical multiplier, annul the rest, then Harvest add/remove fire for +1 fire gems.",
+     "Prepare a donor amulet with +1 all gems and +1 fire gems.",
+     "Fill the donor with influence modifiers, then recombine."
+    ]
+   },
+   {
+    "name": "Lightning damage per shocked enemy armour",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=34276286#gid=34276286",
+    "viability": "changed",
+    "why": "The beast that splits items is no longer in the 3.30 beast list (the sheet itself says it was removed in 3.29). Making the base yourself does not work as written. Buy the armour with the modifier already fractured and start at the sheet's step 15.",
+    "base": "Necrotic Armour",
+    "influences": [],
+    "mods": [
+     "to maximum Life",
+     "Suppress Spell Damage"
+    ],
+    "uses": [
+     "Dense Fossil",
+     "Deafening Essence of Anger",
+     "Eldritch Chaos Orb",
+     "Eldritch Exalted Orb",
+     "Eldritch Orb of Annulment"
+    ],
+    "summary": [
+     "Buy a Necrotic Armour with the fractured lightning modifier.",
+     "Start with the prefixes (Dense Fossils) or the suffixes (Essence of Anger for suppression).",
+     "Finish the other side with Eldritch Chaos, Exalted and Annulment Orbs."
+    ]
+   },
+   {
+    "name": "Intelligence and mana Simplex Amulet",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=118357826#gid=118357826",
+    "viability": "gone",
+    "why": "3.30 removed every source of Incursion temple modifiers on magic and rare items. This craft needs a temple mana amulet. It is only possible with old items in a permanent league.",
+    "base": "Simplex Amulet",
+    "influences": [],
+    "mods": [],
+    "uses": [],
+    "summary": [
+     "Used a % maximum mana temple modifier, two influences and several recombinations."
+    ]
+   },
+   {
+    "name": "Chill and conversion gloves",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=0#gid=0",
+    "viability": "gone",
+    "why": "3.30 removed every source of Incursion temple modifiers on magic and rare items. The beast that splits items is no longer in the 3.30 beast list (the sheet itself says it was removed in 3.29).",
+    "base": "Phantom Mitts",
+    "influences": [],
+    "mods": [],
+    "uses": [],
+    "summary": [
+     "Moved a temple suffix to a better base with the recombinator, then fractured it."
+    ]
+   },
+   {
+    "name": "+2 gem dagger on a synthesised base",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1979430738#gid=1979430738",
+    "viability": "gone",
+    "why": "The author marks this craft as removed.",
+    "base": null,
+    "influences": [],
+    "mods": [],
+    "uses": [],
+    "summary": [
+     "Started from a synthesised dagger with an explosion implicit."
+    ]
+   },
+   {
+    "name": "+2 minion gloves (ES)",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=49148060#gid=49148060",
+    "viability": "unclear",
+    "why": "3.30 removed every source of Incursion temple modifiers on magic and rare items. The only other version of '+2 socketed minion gems' in the 3.30 data is a Delve modifier, and it is not documented whether it still drops on gloves. The beast that splits items is no longer in the 3.30 beast list (the sheet itself says it was removed in 3.29).",
+    "base": "Velour Gloves",
+    "influences": [],
+    "mods": [],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Envy",
+     "Eldritch Chaos Orb"
+    ],
+    "summary": [
+     "Moved '+2 socketed minion gems' to a high-quality base with the recombinator, then fractured it.",
+     "Continued with Essence of Envy, a fire reforge and Eldritch Chaos Orbs."
+    ]
+   },
+   {
+    "name": "+2 minion gloves (armour)",
+    "url": "https://docs.google.com/spreadsheets/d/12Q1N1E586NfLqoyzIHXU3Y-mCKtTISykeGBUv-HWi5w/edit?gid=1970447578#gid=1970447578",
+    "viability": "unclear",
+    "why": "3.30 removed every source of Incursion temple modifiers on magic and rare items. The only other version of '+2 socketed minion gems' in the 3.30 data is a Delve modifier, and it is not documented whether it still drops on gloves. The beast that splits items is no longer in the 3.30 beast list (the sheet itself says it was removed in 3.29).",
+    "base": "Leviathan Gauntlets",
+    "influences": [],
+    "mods": [],
+    "uses": [
+     "Fracturing Orb",
+     "Deafening Essence of Envy",
+     "Veiled Chaos Orb"
+    ],
+    "summary": [
+     "Same idea as the ES version on an armour base.",
+     "Continued with Essence of Envy, a veiled resistance and Eldritch life rolling."
+    ]
+   }
+  ]
+ },
+ "basics": [
+  {
+   "title": "Crafting basics",
+   "source": "Craft of Exile",
+   "url": "https://www.craftofexile.com/basics",
+   "about": "How modifiers, weights and item levels work. Start here."
+  },
+  {
+   "title": "Beginner's guide to crafting and upgrading",
+   "source": "poe-vault",
+   "url": "https://www.poe-vault.com/guides/beginners-guide-to-crafting-and-upgrading-in-path-of-exile",
+   "about": "First steps with currency. Written before 3.30 and its socket colour part is outdated."
+  },
+  {
+   "title": "Alteration, Augmentation and Regal",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/alterations-augments-regals",
+   "about": "Rolling one or two modifiers on a magic item first."
+  },
+  {
+   "title": "Metacrafting",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/metacrafting",
+   "about": "Locks, 'cannot roll' crafts and multimod. Lock prices changed in 3.30: the Craft tab shows today's price."
+  },
+  {
+   "title": "Harvest crafting",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/harvest-crafting-guide",
+   "about": "Reforges with a chosen type of modifier."
+  },
+  {
+   "title": "Fossils and resonators",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/fossils-resonators",
+   "about": "Which fossil blocks or favours what."
+  },
+  {
+   "title": "Essences",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/leagues/essence-league-guide",
+   "about": "One guaranteed modifier per use."
+  },
+  {
+   "title": "Beastcrafting",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/beastcrafting",
+   "about": "Imprints and modifier swaps. Check the beasts in the All Crafts tab: the list changed."
+  },
+  {
+   "title": "Eldritch crafting",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/eldritch-crafting",
+   "about": "Changing only prefixes or only suffixes."
+  },
+  {
+   "title": "Eldritch implicits",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/eldritch-implicits",
+   "about": "Which implicits exist for each slot."
+  },
+  {
+   "title": "Veiled crafting",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/veiled-crafting",
+   "about": "Unveiling and blocking modifiers. Not simulated in this app."
+  },
+  {
+   "title": "Double influence crafting",
+   "source": "Maxroll",
+   "url": "https://maxroll.gg/poe/crafting/double-influence-crafting",
+   "about": "Awakener's Orb. Not simulated in this app."
+  },
+  {
+   "title": "Crafting bench list",
+   "source": "poedb",
+   "url": "https://poedb.tw/us/Crafting_Bench",
+   "about": "Every bench craft. The app's Bench list comes from the same game files."
+  },
+  {
+   "title": "Vendor recipes",
+   "source": "PoE Wiki",
+   "url": "https://www.poewiki.net/wiki/Vendor_recipe_system",
+   "about": "What the town vendors give for certain items."
   }
  ]
 }

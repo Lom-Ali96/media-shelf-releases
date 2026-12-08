@@ -85,7 +85,7 @@ def from_json(gd: GameData, d: dict) -> ItemState:
                      frozenset(d.get("influences") or ()), bool(d.get("corrupted")), bool(d.get("synthesised")),
                      exarch=d.get("exarch"), eater=d.get("eater"))
     view = ItemView(gd, item)
-    if max(view.count("prefix"), view.count("suffix")) > view.max_affixes():
+    if any(view.count(g) > view.max_affixes(g) for g in ("prefix", "suffix")):
         raise InvalidAction("too many modifiers for this rarity")
     return item
 
@@ -194,7 +194,7 @@ def add_mod(gd: GameData, item: ItemState, mod_id: str, rng: random.Random) -> I
     raise InvalidAction("this modifier does not fit: no free slot, item level too low, or a modifier of the same group is already there")
 
 
-def edit_mod(item: ItemState, index: int, what: str) -> ItemState:
+def edit_mod(gd: GameData, item: ItemState, index: int, what: str) -> ItemState:
     """'remove' a modifier or switch its 'fracture' mark, by hand."""
     if not 0 <= index < len(item.explicits):
         raise InvalidAction("no such modifier")
@@ -203,7 +203,7 @@ def edit_mod(item: ItemState, index: int, what: str) -> ItemState:
         del mods[index]
     else:
         m = mods[index]
-        if item.influences or m.crafted:
+        if ItemView(gd, item).influence_tags() or m.crafted:
             raise InvalidAction("influenced items and crafted modifiers cannot be fractured")
         mods[index] = ModInstance(m.mod_id, m.values, not m.fractured, m.crafted)
     return item.with_(explicits=tuple(mods))

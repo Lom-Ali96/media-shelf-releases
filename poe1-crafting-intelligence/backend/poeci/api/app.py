@@ -362,7 +362,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             elif body.do == "add":
                 item = workbench.add_mod(g, item, body.mod_id, rng)
             elif body.do in ("remove", "fracture"):
-                item = workbench.edit_mod(item, body.index, body.do)
+                item = workbench.edit_mod(g, item, body.index, body.do)
         except InvalidAction as e:
             raise HTTPException(422, str(e))
         view = workbench.describe(g, item, wants)

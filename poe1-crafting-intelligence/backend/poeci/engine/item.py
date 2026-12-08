@@ -54,27 +54,23 @@ class ItemView:
     def count(self, gen_type: str) -> int:
         return sum(1 for _, m in self.mods() if m.generation_type == gen_type)
 
-    def max_affixes(self) -> int:
-        """Maximum prefixes (= maximum suffixes) for this rarity/base."""
-        r = self.item.rarity
-        if r == "magic":
-            return 1
-        if r == "rare":
-            return 2 if self.base.domain in JEWEL_DOMAINS else 3
-        return 0
+    def max_affixes(self, gen_type: str) -> int:
+        """Maximum prefixes or suffixes for this rarity/base. "-2 Prefix Modifiers allowed" is read as
+        a change to the rare limit: a magic Focused or Simplex Amulet still takes one of each."""
+        rare = (2 if self.base.domain in JEWEL_DOMAINS else 3) + self.base.extra_affixes[gen_type == "suffix"]
+        return {"magic": min(1, rare), "rare": rare}.get(self.item.rarity, 0)
 
     def open_slots(self, gen_type: str) -> int:
-        return max(0, self.max_affixes() - self.count(gen_type))
+        return max(0, self.max_affixes(gen_type) - self.count(gen_type))
 
     def groups(self) -> set[str]:
         return {g for _, m in self.mods() for g in m.groups}
 
+    def influence_tags(self) -> set[str]:
+        return {t for i in self.item.influences if (t := self.gd.influence_tag(self.base, i))} | self.base.influence_tags
+
     def tags(self) -> set[str]:
-        tags = set(self.base.tags)
-        for infl in self.item.influences:
-            t = self.gd.influence_tag(self.base, infl)
-            if t:
-                tags.add(t)
+        tags = set(self.base.tags) | self.influence_tags()
         for _, m in self.mods():
             tags.update(m.adds_tags)
         return tags

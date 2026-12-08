@@ -295,11 +295,10 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
     #    Alchemy. (Chaos on a locked item would also remove the lock, so it is not used.)
     sides = {g: [w for w in rolled_wants if w.mod_type in pool_rare and pool_rare[w.mod_type].generation_type == g]
              for g in ("prefix", "suffix")}
-    max_aff = ItemView(gd, rare).max_affixes()
     req = lambda ws: tuple(ModRequirement(w.mod_type, w.max_tier) for w in ws)  # noqa: E731
     bench_room = {f"min_open_{bench.gen_type}es": 1} if bench else {}
     for locked, other in (("suffix", "prefix"), ("prefix", "suffix")):
-        if not sides[locked] or not sides[other] or len(sides[other]) > max_aff:
+        if not sides[locked] or not sides[other] or len(sides[other]) > ItemView(gd, rare).max_affixes(other):
             continue
         plural = "Suffixes" if locked == "suffix" else "Prefixes"
         # full lock, plus the cheaper 1/2-mod lock when that covers exactly the wanted mods
@@ -335,7 +334,7 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
 
     # 6. Fracture the hardest wanted mod, then Chaos for the rest (EXPERIMENTAL like the orb).
     #    A wrong fracture ruins the base: the try fails and starts again on a new base.
-    if len(rolled_wants) >= 2 and not influences:
+    if len(rolled_wants) >= 2 and not ItemView(gd, rare).influence_tags():
         tags_rare = ItemView(gd, rare).tags()
 
         def chance(w: Want) -> float:

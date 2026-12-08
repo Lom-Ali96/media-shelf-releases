@@ -240,7 +240,7 @@
       <div class="small muted">Crafting guides collected via Craft of Exile's guide index (links to the original authors). Written guides are turned into recipes you can load, simulate and compare; videos are linked. Each guide shows the patch it was written for: older ones may rely on changed mechanics.</div>
       <div class="row" style="margin-top:8px">
         <label>Search <input id="gdSearch" size="26" placeholder="boots, RF, minion, fossil..."></label>
-        <label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" id="gdCurrent"> only current (3.30)</label>
+        <label class="check"><input type="checkbox" id="gdCurrent"> only current (3.30)</label>
       </div>
       <div id="gdOut" class="small scroll" style="max-height:420px"></div>
     </div>
@@ -964,6 +964,7 @@ let guideData = null;
 async function loadGuides() {
   try { guideData = await api("/api/guides"); renderGuides(); } catch (e) { $("gdOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
+const VIABILITY = {works: ["still works", "ok"], changed: ["works with changes", "part"], gone: ["no longer works", "no"], unclear: ["could not be confirmed", "exp"]};
 function renderGuides() {
   if (!guideData) return;
   const q = $("gdSearch").value.trim().toLowerCase(), onlyCurrent = $("gdCurrent").checked;
@@ -972,16 +973,23 @@ function renderGuides() {
   const recipes = guideData.recipes.filter(r => (!onlyCurrent || r.status === "current") && hit(r.name, r.author, r.base, r.notes.join(" ")));
   const notes = guideData.notes_only.filter(r => (!onlyCurrent || r.status === "current") && hit(r.name, r.author, r.summary.join(" ")));
   const index = guideData.index.filter(g => !onlyCurrent && hit(g.title, g.author, g.tags.join(" ")));
+  const sheet = guideData.sheet, crafts = sheet.crafts.filter(c => (!onlyCurrent || c.viability === "works") && hit(c.name, c.base, c.why, c.summary.join(" ")));
+  const groups = Object.entries(VIABILITY).map(([v, [label, cls]]) => [label, cls, crafts.filter(c => c.viability === v)]).filter(g => g[2].length);
+  const basics = guideData.basics.filter(b => hit(b.title, b.source, b.about));
   $("gdOut").innerHTML =
-    `<h3 style="margin:8px 0 4px;color:var(--gold);font-size:13px">Recipes you can simulate (${recipes.length})</h3>
+    `<h3>Recipes you can simulate (${recipes.length})</h3>
      <table><tr><th>Guide</th><th>Base</th><th>Steps</th><th></th></tr>${recipes.map(r => `<tr>
        <td><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)}<br><span class="muted">by ${esc(r.author)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></span></td>
        <td>${esc(r.base)} <span class="muted">ilvl ${r.item_level}${r.influences.length ? ", " + esc(r.influences.join("/")) : ""}</span></td>
        <td class="muted">${r.steps.length} steps</td><td><button data-gload="${guideData.recipes.indexOf(r)}">Load</button></td></tr>`).join("")}</table>
-     <h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">Written guides (summary only) (${notes.length})</h3>
+     ${crafts.length ? `<h3>${esc(sheet.title)}: does it still work? (${crafts.length})</h3><p class="small muted">${esc(sheet.note)} Checked: ${esc(sheet.checked)}.</p>
+     ${groups.map(([label, cls, list]) => `<details ${q ? "open" : ""}><summary><span class="pill ${cls}">${label}</span> ${list.length} crafts</summary>${list.map(c => `<details style="margin-left:18px"><summary><b>${esc(c.name)}</b> <span class="muted">${esc(c.base || "")}</span></summary>
+       <p>${esc(c.why)}</p><ol>${c.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${c.uses.length ? `<p class="muted">Uses: ${esc(c.uses.join(", "))}</p>` : ""}<p><a href="${esc(c.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>`).join("")}` : ""}
+     ${basics.length ? `<h3>Learn the basics (${basics.length})</h3><ul>${basics.map(b => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a> <span class="muted">${esc(b.source)}. ${esc(b.about)}</span></li>`).join("")}</ul>` : ""}
+     <h3>Written guides (summary only) (${notes.length})</h3>
      ${notes.map(r => `<details><summary><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)} <span class="muted">by ${esc(r.author)}</span></summary>
        <ol>${r.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="muted">Not simulated: ${esc(r.why_not_simulated)}. <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}
-     ${index.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">All guides in Craft of Exile's index (${index.length})</h3>
+     ${index.length ? `<h3>All guides in Craft of Exile's index (${index.length})</h3>
      <table><tr><th>Title</th><th>By</th><th>Type</th><th>Patch</th><th>Tags</th></tr>${index.map(g => `<tr>
        <td><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td>${esc(g.author)}</td><td>${esc(g.type)}</td>
        <td>${esc(g.patch)} <span class="muted">(${esc(g.league)})</span></td><td class="muted">${esc(g.tags.join(", "))}</td></tr>`).join("")}</table>` : ""}`;

@@ -167,7 +167,7 @@ class ItemParser:
             on_bench = [self.gd.mods[i] for i in bench if i in self.gd.mods]
             # fall back to every crafted mod (e.g. legacy crafts) only if nothing on the bench fits
             return on_bench or [m for m in self.gd.mods.values() if m.domain == "crafted" and m.is_affix]
-        tags = set(base.tags) | {t for i in item.influences if (t := self.gd.influence_tag(base, i))}
+        tags = set(base.tags) | {t for i in item.influences if (t := self.gd.influence_tag(base, i))} | base.influence_tags
         essence_mods = {
             mid for _, e in self.gd.essences.items() if (mid := (e.get("mods") or {}).get(base.item_class))
         }
@@ -297,7 +297,7 @@ class ItemParser:
     # --------------------------------------------------------- resolution
     def _resolve_advanced(self, item: ParsedItem) -> None:
         base = self.gd.bases[item.base_id]
-        tags = set(base.tags) | {t for i in item.influences if (t := self.gd.influence_tag(base, i))}
+        tags = set(base.tags) | {t for i in item.influences if (t := self.gd.influence_tag(base, i))} | base.influence_tags
         for pm in item.mods:
             name = pm.candidates[0] if pm.candidates else ""
             pool = [m for m in self._candidate_mods(item, pm.crafted) if m.generation_type == pm.kind]

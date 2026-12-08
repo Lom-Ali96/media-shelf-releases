@@ -284,7 +284,7 @@ def harvest_reforge_influence(gd, item, rng, **_):
     """Reforge an influenced rare with random modifiers, including an influence modifier."""
     v = ItemView(gd, item)
     _common_checks(v)
-    _require(item.rarity == "rare" and bool(item.influences), "needs an influenced rare item")
+    _require(item.rarity == "rare" and bool(v.influence_tags()), "needs an influenced rare item")
     kept = item.with_(explicits=tuple(mi for mi in item.explicits if v.is_protected(mi)))
     pool = _influence_pool(gd, kept)
     _require(bool(pool), "no influence modifier can be added")
@@ -298,7 +298,7 @@ def harvest_add_remove(gd, item, rng, *, tag: str, **_):
     v = ItemView(gd, item)
     _common_checks(v)
     _require(item.rarity == "rare", "this Harvest craft needs a rare item")
-    _require(not item.influences, "not usable on influenced items")
+    _require(not v.influence_tags(), "not usable on influenced items")
     out = _add_tagged(gd, _remove_random(item, v, rng), rng, tag)
     _require(out is not None, f"no '{tag}' modifier can be added")
     return out
@@ -357,7 +357,7 @@ def fracturing(gd, item, rng, **_):
     _common_checks(v)
     _require(item.rarity == "rare", "Fracturing Orb needs a rare item")
     _require(len(item.explicits) >= 4, "Fracturing Orb needs at least 4 modifiers")
-    _require(not item.influences, "Fracturing Orb cannot be used on influenced items")
+    _require(not v.influence_tags(), "Fracturing Orb cannot be used on influenced items")
     _require(not any(mi.fractured for mi in item.explicits), "item is already fractured")
     skip_crafted = assumption("fracture_excludes_crafted")["value"]
     idx = [i for i, mi in enumerate(item.explicits) if not (skip_crafted and mi.crafted)]
@@ -420,8 +420,9 @@ INFLUENCES = ("shaper", "elder", "crusader", "hunter", "redeemer", "warlord")
 
 def _influence_pool(gd: GameData, item: ItemState) -> list:
     """Mods that only the item's influences allow."""
-    plain = {e.mod.id for e in eligible_pool(gd, item.with_(influences=frozenset()))}
-    return [e for e in eligible_pool(gd, item) if e.mod.id not in plain]
+    v = ItemView(gd, item)
+    plain = v.tags() - v.influence_tags()
+    return [e for e in eligible_pool(gd, item) if spawn_weight(e.mod, plain) <= 0]
 
 
 def influence_exalt(gd, item, rng, *, influence: str, **_):
@@ -431,7 +432,7 @@ def influence_exalt(gd, item, rng, *, influence: str, **_):
     _common_checks(v)
     _require(influence in INFLUENCES, f"influence must be one of {', '.join(INFLUENCES)}")
     _require(item.rarity == "rare", "influence Exalted Orbs need a rare item")
-    _require(not item.influences, "item is already influenced")
+    _require(not v.influence_tags(), "item is already influenced")
     _require(not (item.exarch or item.eater), "an item with Eldritch implicits cannot be influenced")
     _require(v.open_slots("prefix") + v.open_slots("suffix") > 0, "no open affix")
     with_infl = item.with_(influences=frozenset({influence}))
@@ -469,7 +470,7 @@ def eldritch_currency(gd, item, rng, *, side: str, tier: int, **_):
     _common_checks(v)
     _require(side in ELDRITCH_SIDES and tier in (1, 2, 3, 4), "side must be exarch/eater and tier 1-4")
     _require(item.rarity != "unique", "not usable on unique items")
-    _require(not item.influences, "Eldritch implicits cannot be added to Shaper, Elder or conqueror items")
+    _require(not v.influence_tags(), "Eldritch implicits cannot be added to Shaper, Elder or conqueror items")
     tags = v.tags()
     pool = [m for m in gd.mods.values() if m.generation_type == ELDRITCH_SIDES[side] and m.domain == v.base.domain
             and eldritch_tier(m.id) == tier and spawn_weight(m, tags) > 0]

@@ -36,6 +36,7 @@ def eligible_pool(
       * no mod sharing a modifier group with a mod already on the item
       * spawn weight from the first matching tag (base tags + influence tags +
         tags added by existing mods) times the generation-weight multiplier
+      * the base's own implicit ("Cannot roll Caster Modifiers", "... of Non-Cold Damage Types")
       * metamods: "Cannot roll Attack/Caster Modifiers" remove those mods
       * optional weight_fn (fossils etc.)
     """
@@ -46,7 +47,8 @@ def eligible_pool(
     no_attack = apply_metamods and view.cannot_roll_attack
     no_caster = apply_metamods and view.cannot_roll_caster
     # The pool depends only on these inputs; simulations hit the same ones constantly.
-    key = (view.base.domain, tags, item.item_level, frozenset(taken), open_types, no_attack, no_caster)
+    blocked = view.base.blocked_tags
+    key = (view.base.domain, tags, blocked, item.item_level, frozenset(taken), open_types, no_attack, no_caster)
     cache = gd.__dict__.setdefault("_pool_cache", {}) if weight_fn is None else None
     if cache is not None and key in cache:
         return cache[key]
@@ -55,6 +57,8 @@ def eligible_pool(
         if m.generation_type not in open_types:
             continue
         if not taken.isdisjoint(m.groups):
+            continue
+        if blocked and not blocked.isdisjoint(m.implicit_tags):
             continue
         if no_attack and "attack" in m.implicit_tags:
             continue

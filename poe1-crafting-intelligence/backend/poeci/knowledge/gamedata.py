@@ -96,6 +96,10 @@ class Base:
     release_state: str
     attack_time_ms: int | None = None  # weapons only
     description: str = ""  # the game's own text (currency)
+    # what the base's own implicit changes about crafting (see GameData._special_implicits)
+    extra_affixes: tuple[int, int] = (0, 0)  # more or fewer prefixes / suffixes on a rare
+    blocked_tags: frozenset[str] = frozenset()  # modifiers with one of these tags cannot roll
+    influence_tags: frozenset[str] = frozenset()  # Astrolabe Amulet: has every influence
 
     @property
     def game_name(self) -> str:
@@ -127,6 +131,8 @@ class GameData:
             )
             for k, v in raw["base_items.json"].items()
         }
+        self.item_classes: dict = raw.get("item_classes.json", {})
+        self._special_implicits()
         # Which notables a cluster jewel can roll depends on its enchantment ("Bow Damage", "Life", ...),
         # so each type is its own base here and the jewel without a type is not craftable.
         self.cluster_types: dict[str, list[tuple[Base, frozenset[str]]]] = {}
@@ -141,10 +147,24 @@ class GameData:
                 self.bases[b.id] = b
                 self.cluster_types[bid].append((b, frozenset(t.lower() for t in p["stat_text"])))
         self.atlas_tree: dict = raw.get("atlas_tree.json", {})
-        self.item_classes: dict = raw.get("item_classes.json", {})
         self.essences: dict = raw.get("essences.json", {})
         self.fossils: dict = raw.get("fossils.json", {})
         self.bench_options: list = raw.get("crafting_bench_options.json", [])
+
+    def _special_implicits(self) -> None:
+        """Bases whose implicit changes which or how many modifiers fit."""
+        types = {"fire", "cold", "lightning", "physical", "chaos"}
+        blocks = {"kinetic_wand_implicit_cannot_roll_caster_modifiers": {"caster"}} | {
+            f"breach_ring_{lord}_implicit": types - {own} for lord, own in
+            (("xoph", "fire"), ("tul", "cold"), ("esh", "lightning"), ("uulnetol", "physical"), ("chayula", "chaos"))}
+        for b in list(self.bases.values()):
+            stats = {s: lo for i in b.implicits if i in self.mods for s, lo, _ in self.mods[i].stats}
+            if stats:
+                every = "local_item_can_roll_all_influences" in stats
+                self.bases[b.id] = replace(
+                    b, extra_affixes=(stats.get("local_maximum_prefixes_allowed_+", 0), stats.get("local_maximum_suffixes_allowed_+", 0)),
+                    blocked_tags=frozenset(t for s in stats for t in blocks.get(s, ())),
+                    influence_tags=frozenset(every and self.item_classes.get(b.item_class, {}).get("influence_tags") or ()))
 
     # ---------------------------------------------------------------- loading
     @classmethod

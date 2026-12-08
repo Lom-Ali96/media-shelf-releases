@@ -6,8 +6,8 @@ import random
 
 import pytest
 
-from poeci.engine.actions import apply, assumption
-from poeci.engine.item import ItemState, ModInstance, tier_index
+from poeci.engine.actions import InvalidAction, apply, assumption
+from poeci.engine.item import ItemState, ItemView, ModInstance, tier_index
 from poeci.engine.modpool import eligible_pool
 from poeci.parsing.clipboard import ItemParser
 
@@ -173,3 +173,42 @@ def test_cluster_jewel_type_decides_the_notables(real_gd):
 def test_bases_with_tags_missing_in_the_export(real_gd):
     blade = real_gd.bases_by_name["Ghostflame Blade"]
     assert any("deepwater_sword" in dict(e.mod.spawn_weights) for e in eligible_pool(real_gd, ItemState(blade.id, 86, "rare")))
+
+
+def test_bases_whose_implicit_changes_crafting(real_gd):
+    """Focused/Simplex Amulets and the Cogwork family change the number of affixes, breach rings and
+    kinetic wands refuse some modifiers, and the Astrolabe Amulet has every influence."""
+    def view(name, rarity="rare"):
+        return ItemView(real_gd, ItemState(real_gd.bases_by_name[name].id, 86, rarity))
+
+    slots = {n: (view(n).open_slots("prefix"), view(n).open_slots("suffix")) for n in
+             ("Focused Amulet", "Simplex Amulet", "Cogwork Ring", "Ratcheting Ring", "Onyx Amulet")}
+    assert slots == {"Focused Amulet": (2, 1), "Simplex Amulet": (1, 2), "Cogwork Ring": (2, 4), "Ratcheting Ring": (0, 6), "Onyx Amulet": (3, 3)}
+    assert view("Focused Amulet", "magic").open_slots("suffix") == 1
+    tags = {t for e in eligible_pool(real_gd, view("Cryonic Ring").item) for t in e.mod.implicit_tags}
+    assert "cold" in tags and not tags & {"fire", "lightning", "physical", "chaos"}
+    assert not any("caster" in e.mod.implicit_tags for e in eligible_pool(real_gd, view("Kinetic Wand").item))
+    astro = apply(real_gd, view("Astrolabe Amulet").item, "harvest_reforge_influence", random.Random(1))
+    assert len(astro.explicits) >= 4
+    with pytest.raises(InvalidAction, match="influenced"):
+        apply(real_gd, astro, "harvest_add_remove", random.Random(1), tag="life")
+
+
+def test_spreadsheet_crafts_match_the_game_data(real_gd):
+    """Crafts marked as working (or working with changes) may only use things that exist in this patch."""
+    import json
+    from collections import Counter
+    from pathlib import Path
+
+    know = Path(__file__).parents[1] / "poeci" / "knowledge"
+    sheet = json.loads((know / "guides.json").read_text(encoding="utf-8"))["sheet"]["crafts"]
+    beasts = {b for c in json.loads((know / "craft_catalogue.json").read_text(encoding="utf-8"))["beasts"] for b in c["beasts"]}
+    known = beasts | set(real_gd.bases_by_name) | set(real_gd.essences_by_name) | set(real_gd.fossils_by_name)
+    assert set(Counter(c["viability"] for c in sheet)) == {"works", "changed", "gone", "unclear"} and len(sheet) == 42
+    for c in sheet:
+        assert set(c["uses"]) <= known, (c["name"], set(c["uses"]) - known)
+        if c["base"]:
+            item = ItemState(real_gd.bases_by_name[c["base"]].id, 86, "rare", influences=frozenset(c["influences"]))
+            texts = [e.mod.text for e in eligible_pool(real_gd, item)]
+            missing = [m for m in c["mods"] if not any(m in t for t in texts)]
+            assert not missing, (c["name"], missing)
