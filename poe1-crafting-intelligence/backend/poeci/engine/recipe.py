@@ -132,6 +132,8 @@ def cost_of(gd: GameData, action: str, params: dict, item: ItemState) -> dict[st
         return {f"{ELDRITCH_TIERS[int(params['tier'])]} Eldritch {'Ember' if params['side'] == 'exarch' else 'Ichor'}": 1}
     if action == "harvest_reforge_same":
         return {HARVEST["_lifeforce"][k]: v for k, v in HARVEST["reforge_same_types"].items()}
+    if action == "harvest_reforge_influence":
+        return {HARVEST["_lifeforce"][k]: v for k, v in HARVEST["reforge_influence"].items()}
     if action == "harvest_swap":
         sw = HARVEST["swap"]
         out: dict[str, float] = {}

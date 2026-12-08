@@ -27,7 +27,11 @@ REPOE_FILES = [
     "crafting_bench_options.json",
     "tags.json",
     "mod_types.json",
+    "cluster_jewels.json",
 ]
+# Official atlas passive tree, published by Grinding Gear Games for tools like this one.
+ATLAS_TREE_URL = "https://raw.githubusercontent.com/grindinggear/atlastree-export/master/data.json"
+SNAPSHOT_FILES = {n: f"{REPOE_RAW_BASE}/data/{n}" for n in REPOE_FILES} | {"atlas_tree.json": ATLAS_TREE_URL}
 
 # poe.ninja economy endpoints (the only part of poe.ninja documented for third parties).
 POE_NINJA_BASE = os.environ.get("POECI_POE_NINJA_BASE", "https://poe.ninja")

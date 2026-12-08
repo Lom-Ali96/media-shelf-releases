@@ -93,3 +93,18 @@ def test_unreadable_new_data_is_put_aside(snapshot_dir, tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         importer.install_latest()
     assert GameData.from_dir(importer.latest_snapshot()).version == "3.30.0.1"
+
+
+def test_update_adds_files_an_older_snapshot_lacks(snapshot_dir, tmp_path, monkeypatch):
+    monkeypatch.setattr(importer.config, "SNAPSHOT_DIR", tmp_path)
+    shutil.copytree(snapshot_dir, tmp_path / "3.30.0.1")
+    (tmp_path / "3.30.0.1" / "manifest.json").write_text('{"game_version": "3.30.0.1", "files": {}}')
+    monkeypatch.setattr(importer, "fetch_remote_version", lambda client=None: "3.30.0.1")
+    before = (tmp_path / "3.30.0.1" / "mods.json").read_text()
+
+    def fake_get(self, url, **k):
+        return importer.httpx.Response(200, content=b"{}", request=importer.httpx.Request("GET", url))
+    monkeypatch.setattr(importer.httpx.Client, "get", fake_get)
+    assert "cluster_jewels.json" in importer.missing_files("3.30.0.1")
+    importer.install_latest()
+    assert importer.missing_files("3.30.0.1") == [] and (tmp_path / "3.30.0.1" / "mods.json").read_text() == before

@@ -1100,7 +1100,7 @@
     "Primal Crystallised Lifeforce": 5000,
     "Sacred Crystallised Lifeforce": 1
    },
-   "engine": null
+   "engine": "harvest_reforge_influence"
   }
  ]
 }

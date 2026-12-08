@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import subprocess
 import sys
 import threading
@@ -15,7 +16,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from ..engine.actions import ACTIONS, INFLUENCES, InvalidAction, apply
+from ..engine import workbench
+from ..engine.actions import ACTIONS, ELDRITCH_TIERS, InvalidAction, dominant_side, eldritch_tier
 from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
@@ -62,6 +64,21 @@ class SimIn(BaseModel):
     runs: int = Field(500, ge=1, le=20000)
     max_attempts: int = Field(1000, ge=1, le=20000)
     seed: int = 1
+
+class CraftIn(BaseModel):
+    """One change to the item in the Craft tab. Without `item`, a new one is made from the base or the pasted text."""
+    item: dict | None = None
+    item_text: str | None = Field(None, max_length=20_000)
+    base: str = ""
+    item_level: int = Field(84, ge=1, le=100)
+    influences: list[str] = Field(default_factory=list)
+    do: str = Field("show", pattern="^(show|action|add|remove|fracture)$")
+    action: str = ""
+    params: dict = Field(default_factory=dict)
+    mod_id: str = ""
+    index: int = -1
+    wants: list[Requirement] = Field(default_factory=list, max_length=12)
+    at_least: int = Field(0, ge=0, le=12)  # repeat until this many wanted mods are there
 
 class WantIn(BaseModel):
     mod_type: str
@@ -174,6 +191,10 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def league() -> str:
         return db.get_setting(st.conn, "league", "") or ""
 
+    def chaos_of(cost: dict[str, float]) -> float | None:
+        prices = [poeninja.price_of(st.conn, league(), n) if league() else None for n in cost]
+        return sum(p["chaos_value"] * v for p, v in zip(prices, cost.values())) if all(prices) else None
+
     # ------------------------------------------------------------ system
     @app.get("/", response_class=HTMLResponse)
     def index():
@@ -200,7 +221,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             remote = versions.check_remote(st.conn)
             if remote is None:
                 problems.append("could not reach the game-data source")
-            elif st.gd is None or versions.is_newer(remote, st.gd.version):
+            elif st.gd is None or versions.is_newer(remote, st.gd.version) or (remote == st.gd.version and importer.missing_files(remote)):
                 try:
                     st.gd = importer.install_latest()
                     done.append(f"installed game data {st.gd.version}")
@@ -305,14 +326,55 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             view = ItemView(g, state)
             resp["open_prefixes"] = view.open_slots("prefix")
             resp["open_suffixes"] = view.open_slots("suffix")
-            resp["valid_actions"] = _valid_actions(g, state)
+            resp["valid_actions"] = workbench.action_states(g, state)
             resp["not_modelled"] = [{"name": n, "why": w} for n, w in NOT_MODELLED]
-            from ..engine.actions import ELDRITCH_TIERS, dominant_side, eldritch_tier
             resp["eldritch"] = {side: {"text": g.mods[mid].text, "tier": ELDRITCH_TIERS.get(eldritch_tier(mid), "?")}
                                 for side, mid in (("exarch", state.exarch), ("eater", state.eater)) if mid}
             resp["eldritch_dominant"] = dominant_side(state)
-            resp["bench_options"] = _bench_options(g, state, st.conn, league())
+            bench = next(a for a in resp["valid_actions"] if a["id"] == "bench_craft")
+            resp["bench_options"] = [{"text": o["label"], "affix": g.mods[o["params"]["mod_id"]].generation_type, "cost": o["cost"],
+                                      "chaos": chaos_of(o["cost"])} for o in bench["options"]]
         return resp
+
+    # ------------------------------------------------------------ Craft tab (engine/workbench.py)
+    @app.post("/api/craft")
+    def craft(body: CraftIn):
+        """Simulated crafting by click. The item lives in the browser; nothing happens in the game."""
+        g, rng = gd(), random.Random()
+        wants = [ModRequirement(w.mod_type, w.max_tier) for w in body.wants]
+        used, uses = {}, 0
+        try:
+            if body.item is not None:
+                item = workbench.from_json(g, body.item)
+            elif body.item_text:
+                parsed = ItemParser(g).parse(body.item_text)
+                item = parsed.to_item_state()
+                if item is None:
+                    raise InvalidAction("Not every mod could be identified. Copy the item in game with Ctrl+Alt+C (not Ctrl+C). " + " ".join(parsed.warnings))
+                item = workbench.from_json(g, workbench.to_json(item))
+            else:
+                item = workbench.from_json(g, {"base_id": _base(body.base).id, "item_level": body.item_level,
+                                               "influences": [i.lower() for i in body.influences]})
+            if body.do == "action":
+                if body.at_least > len(wants):
+                    raise InvalidAction("choose wanted mods first (click tiers in the tables below)")
+                item, used, uses = workbench.craft(g, item, body.action, body.params, rng, wants, body.at_least)
+            elif body.do == "add":
+                item = workbench.add_mod(g, item, body.mod_id, rng)
+            elif body.do in ("remove", "fracture"):
+                item = workbench.edit_mod(item, body.index, body.do)
+        except InvalidAction as e:
+            raise HTTPException(422, str(e))
+        view = workbench.describe(g, item, wants)
+        for a in view["actions"]:
+            a["chaos"] = chaos_of(a["cost"]) if a["cost"] else None
+        return {"item": workbench.to_json(item), "view": view, "used": used, "chaos": chaos_of(used) if used else 0, "uses": uses,
+                "reached": not body.at_least or view["wanted_hit"] >= body.at_least}
+
+    @app.get("/api/icons")
+    def icons():
+        """Currency name -> official picture address (from the stored price lists)."""
+        return poeninja.icons(st.conn, league())
 
     # ------------------------------------------------------------ overlay (poeci/overlay.py)
     def overlay_goal() -> dict | None:
@@ -384,7 +446,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         skipped = sum(1 for m in parsed.mods if not m.mod_id)
         if skipped:
             notes.append(f"{skipped} mod(s) not identified exactly (ambiguous/unmatched) are left out.")
-        return {"url": trade.search_url(league(), b.name, filters, min_edps), "notes": notes}
+        return {"url": trade.search_url(league(), b.game_name, filters, min_edps), "notes": notes}
 
     @app.post("/api/pob")
     def pob_import(body: PobIn):
@@ -470,13 +532,13 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         out = _price_routes(st.conn, lg, routes)
         out.sort(key=lambda d: (d["expected_chaos"] is None, d["expected_chaos"] or d["at_least_chaos"] or float("inf")))
         divine = poeninja.price_of(st.conn, lg, "Divine Orb") if lg else None
-        base_price = poeninja.price_of(st.conn, lg, b.name) if lg else None
+        base_price = poeninja.price_of(st.conn, lg, b.game_name) if lg else None
         trade_url, trade_notes = None, []
         if lg:
             try:
                 filters, trade_notes, min_edps = trade.stat_filters(
                     g, ItemState(b.id, body.item_level, influences=infl), wants, trade.load_stats(g.version))
-                trade_url = trade.search_url(lg, b.name, filters, min_edps)
+                trade_url = trade.search_url(lg, b.game_name, filters, min_edps)
             except Exception as e:  # noqa: BLE001 - the plan is still useful without a link
                 trade_notes = [f"No trade link: {e}"]
         worst = worst_accepted_mods(g, ItemState(b.id, body.item_level, influences=infl), wants)
@@ -813,28 +875,6 @@ def _plan_key(body: PlanIn) -> str:
     return hashlib.sha1(raw.encode()).hexdigest()[:16]
 
 
-def _bench_options(g: GameData, item: ItemState, conn, lg: str) -> list[dict]:
-    """Bench crafts that fit this item right now (validated by the bench_craft action), with cost."""
-    import random
-
-    view = ItemView(g, item)
-    out, seen = [], set()
-    for o in g.bench_options:
-        mid = (o.get("actions") or {}).get("add_explicit_mod")
-        if mid not in g.mods or view.base.item_class not in o.get("item_classes", []) or g.mods[mid].text in seen:
-            continue
-        try:
-            ACTIONS["bench_craft"].fn(g, item, random.Random(0), mod_id=mid)
-        except InvalidAction:
-            continue
-        seen.add(g.mods[mid].text)
-        cost = {(g.bases[k].name if k in g.bases else k): v for k, v in (o.get("cost") or {}).items()}
-        prices = [poeninja.price_of(conn, lg, n) if lg else None for n in cost]
-        chaos = sum(v * p["chaos_value"] for v, p in zip(cost.values(), prices)) if all(prices) else None
-        out.append({"text": g.mods[mid].text, "affix": g.mods[mid].generation_type, "cost": cost, "chaos": chaos})
-    return sorted(out, key=lambda d: (d["affix"], d["text"]))
-
-
 # Mechanics that exist in 3.30 but are not modelled yet (shown so nothing looks silently missing).
 NOT_MODELLED = [
     ("Eldritch Chaos Orb", "how many mods it rerolls on the dominant side is not documented"),
@@ -847,38 +887,3 @@ NOT_MODELLED = [
     ("Foulborn orbs, Ducats, Memory Strands, Hinekora's Lock, tainted currency, Reflecting Mist", "outcome odds not published; their game texts are in the All Crafts tab"),
     ("Gwennen coin-flip crafting (3.30 league)", "option list not published"),
 ]
-
-
-def _valid_actions(g: GameData, item: ItemState) -> list[dict]:
-    """Every action with its state on this item: 'now' (usable), 'choice' (usable once you pick an
-    option such as an essence, a Harvest tag or an influence) or 'no' (with the reason)."""
-    import random
-
-    sample_params = {  # options tried to see whether at least one works on this item
-        "essence": [{"essence_name": n} for n in g.essences_by_name],
-        "fossil": [{"fossil_names": [n]} for n in g.fossils_by_name],
-        "harvest_reforge": [{"tag": t} for t in ("life", "fire", "cold", "lightning", "attack", "caster", "speed", "critical", "defences", "chaos", "physical")],
-        "harvest_add_remove": [{"tag": t} for t in ("life", "fire", "cold", "lightning", "attack", "caster", "speed", "critical", "defences", "chaos", "physical")],
-        "harvest_swap": [{"kind": k, "from_element": a, "to_element": b} for k in ("resistance", "damage")
-                         for a in ("fire", "cold", "lightning") for b in ("fire", "cold", "lightning") if a != b],
-        "influence_exalt": [{"influence": i} for i in INFLUENCES],
-        "eldritch_currency": [{"side": s, "tier": t} for s in ("exarch", "eater") for t in (1, 4)],
-        "bench_craft": [{"mod_id": (o.get("actions") or {}).get("add_explicit_mod")} for o in g.bench_options
-                        if (o.get("actions") or {}).get("add_explicit_mod") in g.mods],
-    }
-    out = []
-    for a in ACTIONS.values():
-        options = sample_params.get(a.id, [{}])
-        reason = None
-        for params in options:
-            try:
-                apply(g, item, a.id, random.Random(0), **params)
-                out.append({"id": a.id, "name": a.name, "valid": True, "state": "choice" if a.id in sample_params else "now",
-                            "experimental": a.status == "experimental"})
-                break
-            except (InvalidAction, KeyError) as e:
-                reason = reason or str(e)
-        else:
-            out.append({"id": a.id, "name": a.name, "valid": False, "state": "no", "reason": reason,
-                        "experimental": a.status == "experimental"})
-    return out

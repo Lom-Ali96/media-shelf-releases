@@ -142,3 +142,34 @@ def test_alteration_odds_match_published_numbers(real_gd, base, ilvl, text, publ
     hit = lambda p: sum(e.probability for e in p if text in e.mod.text)  # noqa: E731
     second = sum(e.probability * hit(eligible_pool(real_gd, item.with_(explicits=(ModInstance(e.mod.id),)))) for e in pool if text not in e.mod.text)
     assert 1 / (hit(pool) + counts["2"] / sum(counts.values()) * second) == pytest.approx(published, rel=0.01)
+
+
+CLUSTER = """Item Class: Jewels
+Rarity: Normal
+Large Cluster Jewel
+--------
+Item Level: 84
+--------
+Adds 8 Passive Skills (enchant)
+2 Added Passive Skills are Jewel Sockets (enchant)
+Added Small Passive Skills grant: 12% increased Damage with Bows (enchant)
+Added Small Passive Skills grant: 12% increased Damage Over Time with Bow Skills (enchant)
+--------
+Place into an allocated Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radius. Right click to remove from the Socket.
+"""
+
+
+def test_cluster_jewel_type_decides_the_notables(real_gd):
+    parsed = ItemParser(real_gd).parse(CLUSTER)
+    assert parsed.base_name == "Large Cluster Jewel (Bow Damage)" and not parsed.mods and not parsed.warnings
+    bow = real_gd.bases[parsed.base_id]
+    assert bow.game_name == "Large Cluster Jewel"
+    pool = lambda name: {e.mod.id for e in eligible_pool(real_gd, ItemState(real_gd.bases_by_name[name].id, 84, "rare"))}  # noqa: E731
+    only_bow = pool(bow.name) - pool("Large Cluster Jewel (Spell Damage)")
+    assert any("Notable" in m for m in only_bow)
+    assert not real_gd.bases_by_name["Large Cluster Jewel"].craftable
+
+
+def test_bases_with_tags_missing_in_the_export(real_gd):
+    blade = real_gd.bases_by_name["Ghostflame Blade"]
+    assert any("deepwater_sword" in dict(e.mod.spawn_weights) for e in eligible_pool(real_gd, ItemState(blade.id, 86, "rare")))

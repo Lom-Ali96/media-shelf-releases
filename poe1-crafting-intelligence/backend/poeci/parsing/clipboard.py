@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..engine.item import ItemState, ModInstance, spawn_weight, tier_index
+from ..engine.workbench import stat_values
 from ..knowledge.gamedata import GameData, Mod
 
 SEP = "--------"
@@ -28,7 +29,7 @@ SKIP_PREFIXES = (
     "Elemental Damage:", "Critical Strike Chance:", "Attacks per Second:", "Weapon Range:",
     "Stack Size:", "Limited to:", "Radius:", "Searing Exarch Item", "Eater of Worlds Item",
     "Unidentified", "Mirrored", "Split", "Corrupted", "Synthesised Item", "Fractured Item",
-    "Recovers", "Consumes", "Currently has",
+    "Recovers", "Consumes", "Currently has", "Place into", "Right click",
 )
 ADV_HEADER = re.compile(
     r'^\{ (?P<kind>(?:Fractured |Master Crafted |Crafted |Essence )?(?:Prefix|Suffix)) Modifier'
@@ -36,6 +37,7 @@ ADV_HEADER = re.compile(
 )
 ADV_OTHER_HEADER = re.compile(r"^\{ (Implicit|Unique|Enchant|Searing Exarch|Eater of Worlds|Corruption)")
 RANGE_AFTER_VALUE = re.compile(r"(?<=\d)\((-?[\d.]+)-(-?[\d.]+)\)")
+CLUSTER_GRANT = re.compile(r"Added Small Passive Skills grant: (.+?)(?: \((?:enchant|implicit|crafted)\))?$", re.M)
 NUM = r"(-?\d+(?:\.\d+)?)"
 
 
@@ -49,6 +51,7 @@ class ParsedMod:
     mod_id: str | None = None
     tier: int | None = None
     values: list[float] = field(default_factory=list)
+    stat_values: tuple[int, ...] = ()
     status: str = "unmatched"  # matched / ambiguous / unmatched
 
 
@@ -81,7 +84,7 @@ class ParsedItem:
             item_level=self.item_level,
             rarity=self.rarity.lower(),
             explicits=tuple(
-                ModInstance(m.mod_id, tuple(int(round(v)) for v in m.values), m.fractured, m.crafted) for m in self.mods
+                ModInstance(m.mod_id, m.stat_values, m.fractured, m.crafted) for m in self.mods
             ),
             influences=frozenset(self.influences),
             corrupted=self.corrupted,
@@ -193,6 +196,14 @@ class ItemParser:
         item.name = names[0] if names else ""
         item.base_name = self._base_from_names(item.rarity, names)
         base = self.gd.bases_by_name.get(item.base_name)
+        if base and base.id in self.gd.cluster_types:
+            grants = {RANGE_AFTER_VALUE.sub("", m).lower() for m in CLUSTER_GRANT.findall(text)}
+            fits = [b for b, stats in self.gd.cluster_types[base.id] if grants and grants <= stats]
+            base = fits[0] if len(fits) == 1 else None
+            if base:
+                item.base_name = base.name
+            else:
+                item.warnings.append("the type of this cluster jewel was not recognised (line 'Added Small Passive Skills grant: ...')")
         if base:
             item.base_id = base.id
         else:
@@ -343,6 +354,7 @@ class ItemParser:
         if len(hits) == 1:
             m, vals = hits[0]
             pm.mod_id, pm.values, pm.kind, pm.status = m.id, vals, m.generation_type, "matched"
+            pm.stat_values = stat_values(m, vals)
         elif len(hits) > 1:
             pm.status = "ambiguous"
         else:

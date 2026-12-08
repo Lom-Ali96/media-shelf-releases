@@ -30,7 +30,7 @@ KEYWORDS: list[tuple[str, str, dict]] = [
     (r"\bwolf\b", "beast_prefix_for_suffix", {}),
     (r"\bbench ?craft\w*|\bcraft(ed)? (on|at) the bench\b", "bench_craft", {}),
 ]
-REPEATING = {"chaos", "alteration", "essence", "fossil", "harvest_reforge", "harvest_reforge_same"}
+REPEATING = {"chaos", "alteration", "essence", "fossil", "harvest_reforge", "harvest_reforge_same", "harvest_reforge_influence"}
 NEEDS_RARE = {"chaos", "exalted", "harvest_reforge", "harvest_reforge_same", "fracturing", "harvest_add_remove",
               "beast_suffix_for_prefix", "beast_prefix_for_suffix"}
 

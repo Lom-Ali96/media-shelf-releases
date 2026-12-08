@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path
 
@@ -76,6 +76,14 @@ class Mod:
         )
 
 
+# Tags the RePoE export lacks on these bases although the game's mod pools need them. Found by comparing
+# every base with Craft of Exile's data (3.30.0.4.3, read 2026-12-08).
+MISSING_BASE_TAGS = {
+    "Ghostflame Blade": "deepwater_sword",
+    "Capacity Rod": "warstaff", "Eventuality Rod": "warstaff", "Potentiality Rod": "warstaff",
+}
+
+
 @dataclass(frozen=True)
 class Base:
     id: str
@@ -88,6 +96,11 @@ class Base:
     release_state: str
     attack_time_ms: int | None = None  # weapons only
     description: str = ""  # the game's own text (currency)
+
+    @property
+    def game_name(self) -> str:
+        """Name in the game and on the trade site: cluster jewels are split by type here, not there."""
+        return self.name.partition(" (")[0] if self.domain == "affliction_jewel" else self.name
 
     @property
     def craftable(self) -> bool:
@@ -105,7 +118,7 @@ class GameData:
                 name=v.get("name") or "",
                 item_class=v.get("item_class") or "",
                 domain=v.get("domain") or "",
-                tags=tuple(v.get("tags") or ()),
+                tags=tuple(dict.fromkeys([*filter(None, [MISSING_BASE_TAGS.get(v.get("name"))]), *(v.get("tags") or ())])),
                 implicits=tuple(v.get("implicits") or ()),
                 drop_level=int(v.get("drop_level") or 0),
                 release_state=v.get("release_state") or "",
@@ -114,6 +127,20 @@ class GameData:
             )
             for k, v in raw["base_items.json"].items()
         }
+        # Which notables a cluster jewel can roll depends on its enchantment ("Bow Damage", "Life", ...),
+        # so each type is its own base here and the jewel without a type is not craftable.
+        self.cluster_types: dict[str, list[tuple[Base, frozenset[str]]]] = {}
+        for bid, c in raw.get("cluster_jewels.json", {}).items():
+            plain = self.bases.get(bid)
+            if plain is None:
+                continue
+            self.bases[bid] = replace(plain, release_state="needs a type")
+            self.cluster_types[bid] = []
+            for p in c["passive_skills"]:
+                b = replace(plain, id=f"{bid}#{p['id']}", name=f"{plain.name} ({p['name']})", tags=(p["tag"], *plain.tags))
+                self.bases[b.id] = b
+                self.cluster_types[bid].append((b, frozenset(t.lower() for t in p["stat_text"])))
+        self.atlas_tree: dict = raw.get("atlas_tree.json", {})
         self.item_classes: dict = raw.get("item_classes.json", {})
         self.essences: dict = raw.get("essences.json", {})
         self.fossils: dict = raw.get("fossils.json", {})

@@ -280,6 +280,19 @@ def harvest_reforge(gd, item, rng, *, tag: str, **_):
     return fill_to(gd, out, _count_from(rng, _rare_count_name(v)), rng)
 
 
+def harvest_reforge_influence(gd, item, rng, **_):
+    """Reforge an influenced rare with random modifiers, including an influence modifier."""
+    v = ItemView(gd, item)
+    _common_checks(v)
+    _require(item.rarity == "rare" and bool(item.influences), "needs an influenced rare item")
+    kept = item.with_(explicits=tuple(mi for mi in item.explicits if v.is_protected(mi)))
+    pool = _influence_pool(gd, kept)
+    _require(bool(pool), "no influence modifier can be added")
+    entry = _weighted_choice(rng, pool, [e.weight for e in pool])
+    out = kept.with_(explicits=kept.explicits + (_instance(entry.mod, rng),))
+    return fill_to(gd, out, _count_from(rng, _rare_count_name(v)), rng)
+
+
 def harvest_add_remove(gd, item, rng, *, tag: str, **_):
     """Add a new <tag> modifier and remove a random modifier (non-influenced items)."""
     v = ItemView(gd, item)
@@ -405,6 +418,12 @@ def _metamod_ids(gd: GameData) -> list[str]:
 INFLUENCES = ("shaper", "elder", "crusader", "hunter", "redeemer", "warlord")
 
 
+def _influence_pool(gd: GameData, item: ItemState) -> list:
+    """Mods that only the item's influences allow."""
+    plain = {e.mod.id for e in eligible_pool(gd, item.with_(influences=frozenset()))}
+    return [e for e in eligible_pool(gd, item) if e.mod.id not in plain]
+
+
 def influence_exalt(gd, item, rng, *, influence: str, **_):
     """<Influence>'s Exalted Orb: give an uninfluenced rare that influence and add one of its
     mods (weights from that influence's own pool, verified against Craft of Exile)."""
@@ -414,9 +433,8 @@ def influence_exalt(gd, item, rng, *, influence: str, **_):
     _require(item.rarity == "rare", "influence Exalted Orbs need a rare item")
     _require(not item.influences, "item is already influenced")
     _require(v.open_slots("prefix") + v.open_slots("suffix") > 0, "no open affix")
-    plain = {e.mod.id for e in eligible_pool(gd, item)}
     with_infl = item.with_(influences=frozenset({influence}))
-    pool = [e for e in eligible_pool(gd, with_infl) if e.mod.id not in plain]
+    pool = _influence_pool(gd, with_infl)
     _require(bool(pool), f"no {influence} modifier can roll on this item")
     entry = _weighted_choice(rng, pool, [e.weight for e in pool])
     return with_infl.with_(explicits=item.explicits + (_instance(entry.mod, rng),))
@@ -514,6 +532,8 @@ ACTIONS: dict[str, ActionInfo] = {
         ActionInfo("remove_crafted", "Crafting bench: remove crafted modifiers", remove_crafted, None),
         ActionInfo("harvest_reforge", "Harvest: reforge with a tagged modifier", harvest_reforge, None, ("rare_mod_count",), status="experimental"),
         ActionInfo("harvest_add_remove", "Harvest: add a tagged modifier, remove a random one", harvest_add_remove, None, status="experimental"),
+        ActionInfo("harvest_reforge_influence", "Harvest: reforge an influenced rare with an influence modifier", harvest_reforge_influence, None,
+                   ("rare_mod_count",), status="experimental"),
         ActionInfo("harvest_reforge_same", "Harvest: reforge, more likely the same modifier types", harvest_reforge_same, None,
                    ("rare_mod_count", "harvest_same_type_multiplier", "harvest_same_type_keeps_mod_count"), status="experimental"),
         ActionInfo("harvest_swap", "Harvest: change a resistance/damage modifier to another element", harvest_swap, None, status="experimental"),

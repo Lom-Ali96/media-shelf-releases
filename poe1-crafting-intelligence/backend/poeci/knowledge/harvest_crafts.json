@@ -122,5 +122,9 @@
   },
   "reforge_same_types": {
     "Wild": 200
+  },
+  "reforge_influence": {
+    "Primal": 5000,
+    "Sacred": 1
   }
 }

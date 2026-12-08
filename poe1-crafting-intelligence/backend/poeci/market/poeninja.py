@@ -148,6 +148,19 @@ def price_of(conn: "db.LockedConnection", league: str, name: str) -> dict | None
             "source": row["source"], "as_of": row["fetched_at"], "is_listing_price": True}
 
 
+def icons(conn: "db.LockedConnection", league: str) -> dict[str, str]:
+    """Item name -> picture on the game's own image server, from the newest stored price lists."""
+    out: dict[str, str] = {}
+    for category in ("Beast", "Resonator", "Fossil", "Essence", "Currency"):
+        row = conn.execute("SELECT payload FROM market_snapshots WHERE league=? AND category=? ORDER BY id DESC LIMIT 1", (league, category)).fetchone()
+        payload = json.loads(row["payload"]) if row else {}
+        for it in (payload.get("items") or []) + (payload.get("lines") or []):
+            image = it.get("image") or it.get("icon") or ""
+            if it.get("name") and image:
+                out[it["name"]] = image if image.startswith("https://") else "https://web.poecdn.com" + image
+    return out
+
+
 def set_override(conn: "db.LockedConnection", league: str, name: str, chaos_value: float, note: str | None = None) -> None:
     conn.execute(
         "INSERT INTO price_overrides(league, name, chaos_value, note, updated_at) VALUES (?,?,?,?,?) "

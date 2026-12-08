@@ -54,27 +54,42 @@ def _version_key(v: str) -> tuple:
     return tuple(int(x) if x.isdigit() else x for x in v.replace("-", ".").split("."))
 
 
+def missing_files(version: str) -> list[str]:
+    """Files this app version needs that an installed snapshot does not have yet."""
+    folder = snapshot_path(version)
+    return [n for n in config.SNAPSHOT_FILES if not (folder / n).exists()] if folder.exists() else []
+
+
+def _download(client: httpx.Client, folder: Path, names: list[str], progress) -> dict[str, dict]:
+    files = {}
+    for name in names:
+        url = config.SNAPSHOT_FILES[name]
+        progress(f"Downloading {url}")
+        r = client.get(url)
+        r.raise_for_status()
+        json.loads(r.content)  # refuse to store anything that is not valid JSON
+        (folder / name).write_bytes(r.content)
+        files[name] = {"url": url, "sha256": hashlib.sha256(r.content).hexdigest(), "bytes": len(r.content)}
+    return files
+
+
 def import_snapshot(force: bool = False, progress=print) -> Path:
-    """Download all configured files into a new snapshot folder. Idempotent."""
+    """Download all configured files into a new snapshot folder, or add files that an older snapshot lacks."""
     with httpx.Client(timeout=300, headers={"User-Agent": config.USER_AGENT}, follow_redirects=True) as client:
         version = fetch_remote_version(client)
         target = snapshot_path(version)
         if (target / "manifest.json").exists() and not force:
-            progress(f"Snapshot {version} already present at {target}")
+            if missing := missing_files(version):
+                manifest = json.loads((target / "manifest.json").read_text())
+                manifest["files"] |= _download(client, target, missing, progress)
+                (target / "manifest.json").write_text(json.dumps(manifest, indent=2))
+            progress(f"Snapshot {version} is complete at {target}")
             return target
         tmp = target.with_name(target.name + ".partial")
         if tmp.exists():
             shutil.rmtree(tmp)
         tmp.mkdir(parents=True)
-        files = {}
-        for name in config.REPOE_FILES:
-            url = f"{config.REPOE_RAW_BASE}/data/{name}"
-            progress(f"Downloading {url}")
-            r = client.get(url)
-            r.raise_for_status()
-            json.loads(r.content)  # refuse to store anything that is not valid JSON
-            (tmp / name).write_bytes(r.content)
-            files[name] = {"url": url, "sha256": hashlib.sha256(r.content).hexdigest(), "bytes": len(r.content)}
+        files = _download(client, tmp, list(config.SNAPSHOT_FILES), progress)
         manifest = {
             "game_version": version,
             "source": "RePoE fork (repoe-fork.github.io), generated from the PoE1 game files",
