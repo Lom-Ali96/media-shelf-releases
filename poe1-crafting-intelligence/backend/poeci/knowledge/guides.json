@@ -3363,6 +3363,55 @@
     "The essence adds cold damage.",
     "Then multimod with spell damage and critical chance."
    ]
+  },
+  {
+   "name": "Viridian jewel money-making (Harvest life reforge)",
+   "author": "Vascor (video)",
+   "url": "https://www.youtube.com/watch?v=h4d9sNAy1IQ",
+   "status": "current",
+   "patch_note": "video from 2026-11-17 (3.30, prices from the end of day 3 of the league)",
+   "base": "Viridian Jewel",
+   "item_level": 84,
+   "influences": [],
+   "wants": [
+    {
+     "mod_type": "PercentIncreasedLifeForJewel",
+     "max_tier": 1,
+     "bench": false
+    },
+    {
+     "mod_type": "MaximumFireResistanceForJewel",
+     "max_tier": 1,
+     "bench": false
+    }
+   ],
+   "steps": [
+    {
+     "action": "alchemy",
+     "params": {},
+     "repeat": "once",
+     "mods": []
+    },
+    {
+     "action": "harvest_reforge",
+     "params": {
+      "tag": "life"
+     },
+     "repeat": "until_wanted",
+     "mods": []
+    }
+   ],
+   "notes": [
+    "Buy cheap Viridian Jewels (bought jewels are usually rare already; the Orb of Alchemy step stands for that) (1-2 chaos; item level does not matter, a low one costs less gold). Viridian is used because the life reforge gives % life far more often than on Crimson or Cobalt (video: 41% vs 24%; this app's game data: about 43% vs 26%).",
+    "Reforge with life (75 Wild lifeforce, under 1 chaos). When clicking fast, only look for % life and maximum resistance; little else is worth money.",
+    "A good two-mod result can be finished with an Exalted Orb.",
+    "Best with life: +2% maximum resistance (fire is sought most, for Righteous Fire): 1-2 divines in the video. A +1% can be changed to +2% fire with the Harvest swap craft.",
+    "Also good with life: fire damage over time multiplier; critical strike multiplier for elemental skills, lightning skills or two-handed weapons; chaos resistance; mana reservation; spell block. Lower: mana leech from physical attack damage, mine throwing speed, damage over time multipliers, attack damage, melee critical multiplier.",
+    "Without life, two fitting critical multipliers or 22+ of one attribute (strength especially) can still sell.",
+    "Selling: check prices with exact values, list at or just under the cheapest, lower by about 20% after a few hours. Most two-mod prices fall each day of the league.",
+    "Later in the league Cobalt Jewels become worth rolling too (minion damage, spell critical multiplier with life).",
+    "Prices are the author's from day 3 of 3.30 and change fast; this app's simulator gives today's cost per try."
+   ]
   }
  ],
  "notes_only": [
@@ -3583,6 +3632,21 @@
     "Hunter's Exalted Orb for the physical multiplier suffix, bench and Exalt the rest."
    ],
    "why_not_simulated": "needs imprint and veiled mods"
+  },
+  {
+   "name": "Ghastly Eye jewels (Harvest chaos or physical reforge)",
+   "author": "Vascor (video)",
+   "url": "https://www.youtube.com/watch?v=h4d9sNAy1IQ",
+   "status": "current",
+   "patch_note": "video from 2026-11-17 (3.30)",
+   "summary": [
+    "Item level matters: 84 for the chaos reforge (best chaos damage tier), 83 is enough for the physical reforge.",
+    "Both reforges use Vivid (yellow) lifeforce. Since 3.30 card gambling uses all lifeforce colours evenly, so yellow is not scarce after the first week (author's view).",
+    "Chaos reforge: 'Minions have a chance to poison' is the key mod; with a good chaos damage roll it is worth several divines, more with a damage-over-time speed or physical damage mod.",
+    "Physical reforge: aim for minion physical damage, then attack speed; chaos damage, damage after using a minion skill and poison on hit are also good.",
+    "Good extra mods on both: maximum life, chaos resistance, taunt, blind, cast speed."
+   ],
+   "why_not_simulated": "abyss jewel mods for minions are not set up as a recipe in this app yet"
   }
  ],
  "sheet": {
