@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     from ..storage import db
 
 # Stackable goods traded on the currency exchange vs. items priced from stash listings.
-EXCHANGE_CATEGORIES = {"Currency", "Fragment", "Thread", "Essence", "Fossil", "Resonator", "Oil", "DeliriumOrb"}
+EXCHANGE_CATEGORIES = {"Currency", "Fragment", "Thread", "Artifact", "Essence", "Fossil", "Resonator", "Oil", "DeliriumOrb"}
 STASH_ITEM_CATEGORIES = {
     "Beast", "BaseType", "ClusterJewel", "UniqueJewel", "UniqueAccessory", "UniqueArmour", "UniqueWeapon",
 }
@@ -151,7 +151,7 @@ def price_of(conn: "db.LockedConnection", league: str, name: str) -> dict | None
 def icons(conn: "db.LockedConnection", league: str) -> dict[str, str]:
     """Item name -> picture on the game's own image server, from the newest stored price lists."""
     out: dict[str, str] = {}
-    for category in ("Thread", "Fragment", "Beast", "Resonator", "Fossil", "Essence", "Currency"):
+    for category in ("Artifact", "Thread", "Fragment", "Beast", "Resonator", "Fossil", "Essence", "Currency"):
         row = conn.execute("SELECT payload FROM market_snapshots WHERE league=? AND category=? ORDER BY id DESC LIMIT 1", (league, category)).fetchone()
         payload = json.loads(row["payload"]) if row else {}
         for it in (payload.get("items") or []) + (payload.get("lines") or []):

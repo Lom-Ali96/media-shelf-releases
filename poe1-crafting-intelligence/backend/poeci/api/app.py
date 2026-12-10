@@ -199,7 +199,7 @@ class OverrideIn(BaseModel):
     note: str | None = None
 
 
-MARKET_CATEGORIES = ["Currency", "Essence", "Fossil", "Resonator", "Beast", "Thread", "Fragment"]
+MARKET_CATEGORIES = ["Currency", "Essence", "Fossil", "Resonator", "Beast", "Thread", "Fragment", "Artifact"]
 UPDATE_EVERY_S = 6 * 3600
 
 

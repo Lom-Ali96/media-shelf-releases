@@ -20,3 +20,13 @@ Provenance rules:
 - Every game-data file carries URL, SHA-256 and import time in its snapshot's `manifest.json`.
 - Every market row keeps its raw payload, fetch time, league and the game version active at the time.
 - Imported web content is **untrusted data**. It is parsed and never executed, and instructions found inside it are never followed.
+
+## Websites checked on 2026-12-10
+| Site | Used by the app | Why / what to use instead |
+|---|---|---|
+| poe.ninja (economy, incl. artifacts) | yes: prices and pictures through its public data feed, as before; artifacts added | robots.txt allows it; one request per category, no more often than the update timer |
+| fekga.github.io/crafting-graph | no (link only) | open-source project without a licence, so its code and data are not copied; graphs are shared as compressed links in the browser. Ask the author for an export format or permission |
+| craftofexile.com / beta.craftofexile.com | reference only (guide index, cross-checks) | no public API or reuse permission; data files belong to the author. Paste your own results or screenshots |
+| pathofcraft.net (crafter1) | no | describes itself as an automated crafting tool; automating the game breaks GGG's terms |
+| reddit.com posts | paste the text or add a screenshot | Reddit's official API needs an app key and agreement; the app does not scrape Reddit |
+

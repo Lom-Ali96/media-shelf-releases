@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Expedition artifacts** (Burial Medallion, Astragali, Exotic Coinage, Scrap Metal) are now fetched from poe.ninja with the other prices, with their pictures (Gwennen's 3.30 crafts are paid with artifacts).
+- A screenshot of a guide suggests its craft steps at once, to check before saving.
 - **Remembers your settings:** last tab, window size, position and maximised state (restored by `scripts/start.ps1`), appearance (dark, light or like Windows) and language (`GET/POST /api/ui`).
 - **German:** the whole app can be switched to German (Settings). Game names (items, mods, currencies, league mechanics) stay English so they match the English game client (`knowledge/i18n_de.json`, `GET /api/i18n/de`).
 - **Game pictures** for item groups and classes, taken from each base's picture path in the game data and served by the game's own image server; a plain gold diamond when a picture is missing.

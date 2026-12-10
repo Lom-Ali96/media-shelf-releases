@@ -1204,6 +1204,7 @@ async function addPicture(blob) {
     const [{ref}, read] = await Promise.all([send("/api/recipes/pictures"), send("/api/screen/read?" + new URLSearchParams($("rxBase").value.trim() ? {base: $("rxBase").value.trim()} : {}))]);
     rxSources.push({kind: "picture", ref, note: ""}); renderSources();
     $("rxText").value = ($("rxText").value ? $("rxText").value + "\n\n" : "") + read.lines.join("\n");
+    if (!rxSteps.length) $("rxSuggest").click();  // a screenshot of a guide: suggest its steps right away, for the user to check
     $("rxRead").innerHTML = `<p>${read.base ? `Base: <b>${esc(read.base)}</b>` : '<span class="warn">No base found in the picture: type it in step 2.</span>'}${read.item_level ? `, item level ${read.item_level}` : ""}</p>
       ${read.mods.length ? `<table><tr><th>Use</th><th>Line in the picture</th><th>Mod type (change it if wrong)</th><th>Tier</th></tr>${read.mods.map((m, i) => `<tr>
         <td><input type="checkbox" data-use="${i}" checked aria-label="Use this mod"></td><td>${esc(m.line)}</td>
