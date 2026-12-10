@@ -81,3 +81,18 @@ def test_settings_are_remembered_and_german_texts_load(gd, conn):
 def test_bases_carry_the_game_picture(gd, conn):
     bases = TestClient(create_app(gd, conn)).get("/api/bases").json()
     assert {b["name"]: b["icon"] for b in bases} == {"Test Ring": "https://web.poecdn.com/image/Art/2DItems/Rings/Ring1.png"}
+
+
+def test_craft_guide_keeps_ticks_and_sources(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    body = {"name": "Ring", "base": "Test Ring", "wants": [{"mod_type": "Life", "max_tier": 1}],
+            "steps": [{"action": "transmutation"}, {"action": "augmentation"}],
+            "notes": "my note", "sources": [{"kind": "link", "ref": "https://example.org/post"}]}
+    rid = c.post("/api/recipes", json=body).json()["id"]
+    c.put(f"/api/recipes/{rid}/progress", json={"done": [2, 1, 99]})
+    saved = c.get("/api/recipes").json()[0]
+    assert (saved["progress"], saved["notes"], saved["sources"][0]["ref"]) == ([1, 2], "my note", "https://example.org/post")
+    c.post("/api/recipes", json={**body, "id": rid, "steps": body["steps"][:1]})  # changing the plan keeps it, drops ticks of removed steps
+    saved = c.get("/api/recipes").json()
+    assert len(saved) == 1 and saved[0]["progress"] == [1]
+    assert c.put("/api/recipes/999/progress", json={"done": []}).status_code == 404

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
@@ -127,7 +127,13 @@ class RecipeStepIn(BaseModel):
     check: list[str] = Field(default_factory=list)  # mods that must be present after the step
     on_fail: str = "restart"  # restart | goto:<step number from 1>
 
+class SourceIn(BaseModel):
+    kind: Literal["link", "picture"]
+    ref: str = Field(max_length=500)  # web address, or the name of a stored screenshot
+    note: str = Field("", max_length=2000)
+
 class RecipeIn(BaseModel):
+    id: int | None = None  # set: change this saved recipe instead of adding a new one
     name: str = Field("My recipe", max_length=200)
     base: str
     item_level: int = Field(84, ge=1, le=100)
@@ -136,6 +142,8 @@ class RecipeIn(BaseModel):
     steps: list[RecipeStepIn] = Field(min_length=1, max_length=40)
     source_url: str | None = Field(None, max_length=500)
     source_text: str | None = Field(None, max_length=50_000)
+    notes: str = Field("", max_length=20_000)
+    sources: list[SourceIn] = Field(default_factory=list, max_length=30)
     compare: bool = True
     budget_s: float = Field(2.0, ge=0.2, le=3.0)
 
@@ -735,14 +743,31 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     @app.post("/api/recipes")
     def recipe_save(body: RecipeIn):
         _base(body.base)
+        values = (body.name, body.source_url, body.source_text, body.base, body.item_level, json.dumps(body.influences),
+                  json.dumps([w.model_dump() for w in body.wants]), json.dumps([s.model_dump() for s in body.steps]),
+                  body.notes, json.dumps([s.model_dump() for s in body.sources]))
+        if body.id is not None:
+            row = st.conn.execute("SELECT progress FROM saved_recipes WHERE id = ?", (body.id,)).fetchone()
+            if not row:
+                raise HTTPException(404, "this recipe no longer exists")
+            done = [n for n in json.loads(row["progress"]) if n <= len(body.steps)]  # ticks of removed steps go
+            st.conn.execute("UPDATE saved_recipes SET name=?, source_url=?, source_text=?, base=?, item_level=?, influences=?, wants=?, "
+                            "steps=?, notes=?, sources=?, progress=? WHERE id=?", (*values, json.dumps(done), body.id))
+            st.conn.commit()
+            return {"id": body.id}
         cur = st.conn.execute(
-            "INSERT INTO saved_recipes(name, source_url, source_text, base, item_level, influences, wants, steps, created_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?)",
-            (body.name, body.source_url, body.source_text, body.base, body.item_level, json.dumps(body.influences),
-             json.dumps([w.model_dump() for w in body.wants]), json.dumps([s.model_dump() for s in body.steps]),
-             datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            "INSERT INTO saved_recipes(name, source_url, source_text, base, item_level, influences, wants, steps, notes, sources, created_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (*values, datetime.now(timezone.utc).isoformat(timespec="seconds")))
         st.conn.commit()
         return {"id": cur.lastrowid}
+
+    @app.put("/api/recipes/{rid}/progress")
+    def recipe_progress(rid: int, done: list[int] = Body(embed=True, max_length=40)):
+        """Ticked steps of the craft guide, so a craft can be resumed later."""
+        if st.conn.execute("UPDATE saved_recipes SET progress = ? WHERE id = ?", (json.dumps(sorted({n for n in done if 1 <= n <= 40})), rid)).rowcount == 0:
+            raise HTTPException(404, "this recipe no longer exists")
+        st.conn.commit()
+        return {"done": done}
 
     @app.get("/api/recipes")
     def recipe_list(base: str | None = None):
@@ -750,7 +775,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         out = []
         for r in rows:
             d = dict(r)
-            for k in ("influences", "wants", "steps"):
+            for k in ("influences", "wants", "steps", "progress", "sources"):
                 d[k] = json.loads(d[k])
             out.append(d)
         return out

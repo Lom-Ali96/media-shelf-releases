@@ -79,6 +79,12 @@
   .picks.groups button { flex-direction: column; width: 84px; padding: 8px 4px 6px; font-size: 12px; text-align: center; line-height: 1.15; }
   .picks.groups .sym { width: 30px; height: 30px; }
   .nopic { color: var(--gold); opacity: .6; }
+  .guide { padding-left: 0; list-style: none; }
+  .guide li { display: flex; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; }
+  .guide li.next { border-color: var(--gold); }
+  .guide li.done { opacity: .55; }
+  .guide input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+  .guide .decide { color: var(--gold); }
   /* craft tab */
   .bench { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; align-items: start; }
   .bench > aside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
@@ -363,6 +369,13 @@
         <button id="rxOverlay" title="Opens a small window above the game. Press Ctrl+Alt+C on your item in game and it shows the wanted mods and the next step.">Show in overlay</button>
         <span id="rxStatus" class="small muted"></span>
       </div>
+    </div>
+    <div class="card" id="rxGuideCard" hidden>
+      <h2>Craft guide: <span id="rxGuideName"></span></h2>
+      <p class="small muted">Tick each step when you have done it in the game. Your ticks are saved, so you can stop and go on later.</p>
+      <div class="row"><progress id="rxGuideBar" max="1" value="0" style="width:220px"></progress> <span id="rxGuideCount" class="small"></span>
+        <button id="rxGuideReset">Untick all</button></div>
+      <ol id="rxGuide" class="guide"></ol>
     </div>
     <div class="card"><h2>3. This recipe vs the app's best route</h2><div id="rxOut" class="small muted">Nothing simulated yet.</div></div>
   </section>
@@ -1062,7 +1075,8 @@ function renderRx() {
 }
 const parseWants = (text) => text.split(",").map(x => x.trim()).filter(Boolean).map(x => { const [t, tier, frac] = x.split(":").map(y => y.trim()); return {mod_type: t.trim(), max_tier: tier ? +tier : 99, fractured: frac === "fractured"}; });
 const wantsText = (wants) => wants.map(w => `${w.mod_type}:${w.max_tier}${w.fractured ? ":fractured" : ""}`).join(", ");
-const rxBody = () => ({name: $("rxName").value || "My recipe", base: $("rxBase").value.trim(), item_level: +$("rxIlvl").value,
+let rxId = null, rxProgress = [], rxSources = [];  // the saved recipe that is open, its ticked steps and attached sources
+const rxBody = () => ({id: rxId, notes: $("rxOwnNotes")?.value || "", sources: rxSources, name: $("rxName").value || "My recipe", base: $("rxBase").value.trim(), item_level: +$("rxIlvl").value,
   influences: $("rxInfl").value.split(",").map(x => x.trim()).filter(Boolean), wants: parseWants($("rxWants").value),
   steps: rxSteps.map(({action, params, repeat, mods, check, on_fail}) => ({action, params: params || {}, repeat, mods: mods || [], check: check || [], on_fail: on_fail || "restart"})),
   source_url: $("rxUrl").value || null, source_text: $("rxText").value || null});
@@ -1073,7 +1087,7 @@ $("rxSuggest").onclick = async () => {
     if (r.base) $("rxBase").value = r.base;
     const ilvl = $("rxText").value.match(/(?:ilvl|item level)\s*(\d{1,3})/i);
     if (ilvl) $("rxIlvl").value = ilvl[1];
-    rxSteps = r.steps;
+    rxSteps = r.steps; newRecipe();
     await loadBenchOpts(); renderRx();
     $("rxNotes").innerHTML = (r.steps.length ? `<span class="good">${r.steps.length} steps suggested.</span> ` : '<span class="warn">No known crafting method found in the text.</span> ') +
       (r.notes.length ? `<ul class="warnings">${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "") +
@@ -1103,7 +1117,7 @@ $("rxSim").onclick = async () => {
   } catch (e) { $("rxOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 };
 $("rxSave").onclick = async () => {
-  try { await api("/api/recipes", {method: "POST", body: JSON.stringify(rxBody())}); $("rxStatus").textContent = " Saved ✓"; loadRecipes(); }
+  try { rxId = (await api("/api/recipes", {method: "POST", body: JSON.stringify(rxBody())})).id; $("rxStatus").textContent = " Saved ✓"; renderGuide(); loadRecipes(); }
   catch (e) { $("rxStatus").innerHTML = ` <span class="bad">${esc(e.message)}</span>`; }
 };
 async function loadRecipes() {
@@ -1111,7 +1125,7 @@ async function loadRecipes() {
     const base = $("rxFilter").value.trim();
     const rows = await api("/api/recipes" + (base ? "?" + new URLSearchParams({base}) : ""));
     $("rxLibrary").innerHTML = rows.length ? `<table><tr><th>Name</th><th>Base</th><th>Steps</th><th>Source</th><th></th></tr>` + rows.map(d =>
-      `<tr><td>${esc(d.name)}</td><td>${esc(d.base)} <span class="muted">ilvl ${d.item_level}</span></td><td>${d.steps.length}</td>
+      `<tr><td>${esc(d.name)}</td><td>${esc(d.base)} <span class="muted">ilvl ${d.item_level}</span></td><td>${d.progress.length ? `${d.progress.length} of ${d.steps.length} done` : d.steps.length}</td>
        <td>${d.source_url ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">link</a>` : '<span class="muted">–</span>'}</td>
        <td><button data-open="${d.id}">Open</button> <button data-del="${d.id}">✕</button></td></tr>`).join("") + "</table>"
       : (base ? `No saved recipe for ${esc(base)} yet.` : "Nothing saved yet.");
@@ -1121,11 +1135,42 @@ async function loadRecipes() {
       $("rxName").value = d.name; $("rxBase").value = d.base; $("rxIlvl").value = d.item_level; $("rxInfl").value = d.influences.join(", ");
       $("rxWants").value = wantsText(d.wants);
       $("rxUrl").value = d.source_url || ""; $("rxText").value = d.source_text || "";
-      rxSteps = d.steps; await loadBenchOpts(); renderRx();
+      rxSteps = d.steps; rxId = d.id; rxProgress = d.progress; rxSources = d.sources; if ($("rxOwnNotes")) $("rxOwnNotes").value = d.notes;
+      await loadBenchOpts(); renderRx(); renderGuide();
+      $("rxGuideCard").scrollIntoView({behavior: "smooth", block: "start"});
     });
   } catch (e) { $("rxLibrary").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
 $("rxFilterGo").onclick = loadRecipes;
+const newRecipe = () => { rxId = null; rxProgress = []; rxSources = []; renderGuide(); };  // a suggestion or a library guide is not the saved one
+// ---- craft guide: the saved steps as a checklist with action, currency, expected result and decision points
+const modList = (list) => list.map(esc).join(", ");
+function stepGuide(s, i) {
+  const a = actionsList.find(x => x.id === s.action), what = s.action === "bench_craft" ? benchOpts.list.find(o => o.mod_id === (s.params || {}).mod_id)?.text.split("\n").join(" / ") : paramText(s);
+  const result = s.repeat === "until_wanted" ? `Repeat until all wanted mods are there (${modList(parseWants($("rxWants").value).map(w => w.mod_type))}). <b class="decide">Stop as soon as they appear.</b>`
+    : s.repeat === "until_mods" ? `Repeat until: ${modList(s.mods || [])}. <b class="decide">Stop as soon as it appears.</b>` : "Use once.";
+  const check = (s.check || []).length ? `<br><b class="decide">Decision:</b> check for ${modList(s.check)}. If it is missing: ${s.on_fail?.startsWith("goto:") ? `go back to step ${esc(s.on_fail.slice(5))}` : "start over from step 1"}.` : "";
+  const currency = a?.currency ? [a.currency] : [(s.params || {}).essence_name, ...((s.params || {}).fossil_names || [])].filter(Boolean);
+  return `<b>${esc(a?.name || s.action)}</b>${what ? ` <span class="muted">${esc(what)}</span>` : ""}
+    ${currency.length ? `<br>Currency: ${currency.map(c => pic(c, 20) + esc(c)).join(", ")}` : ""}<br>${result}${check}`;
+}
+function renderGuide() {
+  $("rxGuideCard").hidden = rxId === null;
+  if (rxId === null) return;
+  const next = rxSteps.findIndex((_, i) => !rxProgress.includes(i + 1));
+  $("rxGuideName").textContent = $("rxName").value;
+  $("rxGuideBar").max = rxSteps.length; $("rxGuideBar").value = rxProgress.length;
+  $("rxGuideCount").textContent = next < 0 ? "All steps done." : `${rxProgress.length} of ${rxSteps.length} steps done. Next: step ${next + 1}.`;
+  $("rxGuide").innerHTML = rxSteps.map((s, i) => `<li class="${rxProgress.includes(i + 1) ? "done" : i === next ? "next" : ""}">
+    <input type="checkbox" data-step="${i + 1}" ${rxProgress.includes(i + 1) ? "checked" : ""} aria-label="Step ${i + 1} done"><div>Step ${i + 1}: ${stepGuide(s, i)}</div></li>`).join("") +
+    `<li><div class="muted">Finished when the item has every wanted mod. Saved steps you change above apply after you click Save to library.</div></li>`;
+  $("rxGuide").querySelectorAll("[data-step]").forEach(c => c.onchange = () => saveProgress(c.checked ? [...rxProgress, +c.dataset.step] : rxProgress.filter(n => n !== +c.dataset.step)));
+}
+async function saveProgress(done) {
+  try { rxProgress = (await api(`/api/recipes/${rxId}/progress`, {method: "PUT", body: JSON.stringify({done})})).done; renderGuide(); loadRecipes(); }
+  catch (e) { $("rxGuideCount").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+$("rxGuideReset").onclick = () => saveProgress([]);
 
 // ---------------------------------------------------------------- guide library
 let guideData = null;
@@ -1213,7 +1258,7 @@ async function loadGuideRecipe(r) {
   $("rxName").value = r.name; $("rxBase").value = r.base; $("rxIlvl").value = r.item_level; $("rxInfl").value = r.influences.join(", ");
   $("rxWants").value = wantsText(r.wants);
   $("rxUrl").value = r.url || ""; $("rxText").value = r.source_text || "";
-  rxSteps = r.steps.map(s => ({...s, matched: "from the guide"}));
+  rxSteps = r.steps.map(s => ({...s, matched: "from the guide"})); newRecipe();
   await loadBenchOpts(); renderRx();
   $("rxNotes").innerHTML = `<b>${esc(r.name)}</b> ${r.patch_note ? `(${esc(r.patch_note)})` : ""}<ul>${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`;
   $("rxName").scrollIntoView({behavior: "smooth", block: "center"});
