@@ -63,3 +63,16 @@ def test_spreadsheet_is_saved_read_and_served(gd, conn, tmp_path, monkeypatch):
 def test_app_symbol_is_served(gd, conn):
     r = TestClient(create_app(gd, conn)).get("/icon.svg")
     assert r.headers["content-type"] == "image/svg+xml" and r.text.startswith("<svg")
+
+
+def test_settings_are_remembered_and_german_texts_load(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    assert c.get("/api/ui").json() == {}
+    c.post("/api/ui", json={"page": "recipes", "theme": "light"})
+    c.post("/api/ui", json={"language": "de", "window": {"x": -8, "y": 0, "width": 1200, "height": 800, "maximized": True}})
+    assert c.get("/api/ui").json() == {"page": "recipes", "theme": "light", "language": "de",
+                                       "window": {"x": -8, "y": 0, "width": 1200, "height": 800, "maximized": True}}
+    for bad in ({"theme": "pink"}, {"language": "fr"}, {"page": "<script>"}, {"window": {"x": 0, "y": 0, "width": 10, "height": 800}}):
+        assert c.post("/api/ui", json=bad).status_code == 422
+    de = c.get("/api/i18n/de").json()
+    assert de["texts"]["Settings"] == "Einstellungen" and all(len(p) == 2 for p in de["patterns"])

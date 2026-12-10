@@ -44,6 +44,20 @@ INTERACTIONS = Path(__file__).parents[1] / "knowledge" / "interactions.json"
 class SettingsIn(BaseModel):
     league: str
 
+class Window(BaseModel):
+    x: int = Field(ge=-20000, le=20000)
+    y: int = Field(ge=-20000, le=20000)
+    width: int = Field(ge=300, le=20000)
+    height: int = Field(ge=200, le=20000)
+    maximized: bool = False
+
+class UiIn(BaseModel):
+    """Remembered between starts. Only the fields sent are changed."""
+    page: str | None = Field(None, pattern=r"^[a-z]{2,20}$")
+    theme: Literal["dark", "light", "system"] | None = None
+    language: Literal["en", "de"] | None = None
+    window: Window | None = None
+
 class ParseIn(BaseModel):
     text: str = Field(max_length=20_000)
 
@@ -273,6 +287,21 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def save_settings(body: SettingsIn):
         db.set_setting(st.conn, "league", body.league.strip())
         return {"league": body.league.strip()}
+
+    @app.get("/api/ui")
+    def ui_get():
+        return json.loads(db.get_setting(st.conn, "ui") or "{}")
+
+    @app.post("/api/ui")
+    def ui_set(body: UiIn):
+        ui = ui_get() | body.model_dump(exclude_none=True)
+        db.set_setting(st.conn, "ui", json.dumps(ui))
+        return ui
+
+    @app.get("/api/i18n/de")
+    def german():
+        """English text -> German. Game names (items, mods, currencies) stay English like the English game client."""
+        return json.loads((Path(atlas.__file__).parent / "i18n_de.json").read_text(encoding="utf-8"))
 
     @app.get("/api/coverage")
     def coverage():
