@@ -76,3 +76,8 @@ def test_settings_are_remembered_and_german_texts_load(gd, conn):
         assert c.post("/api/ui", json=bad).status_code == 422
     de = c.get("/api/i18n/de").json()
     assert de["texts"]["Settings"] == "Einstellungen" and all(len(p) == 2 for p in de["patterns"])
+
+
+def test_bases_carry_the_game_picture(gd, conn):
+    bases = TestClient(create_app(gd, conn)).get("/api/bases").json()
+    assert {b["name"]: b["icon"] for b in bases} == {"Test Ring": "https://web.poecdn.com/image/Art/2DItems/Rings/Ring1.png"}

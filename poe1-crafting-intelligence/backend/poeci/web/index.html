@@ -78,6 +78,7 @@
   .picks button[aria-pressed="true"], .picks button[aria-selected="true"] { border-color: var(--c, var(--gold)); background: #2b2217; box-shadow: inset 0 0 0 1px var(--c, var(--gold)); }
   .picks.groups button { flex-direction: column; width: 84px; padding: 8px 4px 6px; font-size: 12px; text-align: center; line-height: 1.15; }
   .picks.groups .sym { width: 30px; height: 30px; }
+  .nopic { color: var(--gold); opacity: .6; }
   /* craft tab */
   .bench { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; align-items: start; }
   .bench > aside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
@@ -595,7 +596,13 @@ const SYMBOLS = {
   paw: "M12 12c-4 0-6 3-5 6 1 2 3 1 5 1s4 1 5-1c1-3-1-6-5-6zM5 9v2M9.5 5v3M14.5 5v3M19 9v2", rune: "M6 3h12v18H6zM10 7v10M10 7l5 4-5 3", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   skull: "M5 11a7 7 0 1 1 14 0c0 3-2 4-2 5v3H7v-3c0-1-2-2-2-5zM9 10v2M15 10v2M10 19v2M14 19v2", levelup: "M12 20V5M6 11l6-6 6 6M5 21h14", route: "M6 4a2 2 0 1 0 .1 0M18 16a2 2 0 1 0 .1 0M6 8v5c0 3 3 3 6 3h4M16 18H6",
 };
-const pic = (n, size = 24) => icons[n] ? `<img src="${esc(icons[n])}" alt="" width="${size}" height="${size}" style="vertical-align:middle;object-fit:contain" referrerpolicy="no-referrer"> ` : "";
+// game picture, or a plain gold diamond when the picture is unknown or does not load
+const NOPIC = (size) => `<svg class="sym nopic" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9z"/></svg> `;
+const img = (url, size) => url ? `<img src="${esc(url)}" alt="" width="${size}" height="${size}" style="vertical-align:middle;object-fit:contain" referrerpolicy="no-referrer" onerror="this.outerHTML=NOPIC(${size})"> ` : NOPIC(size);
+const pic = (n, size = 24) => Object.keys(icons).length ? img(icons[n], size) : "";
+// picture of a group or class: the highest-level base in it, as in the game's own item filter screens
+const basePic = (group, cls, size) => img(allBases.filter(b => (cls ? [cls] : ITEM_GROUPS.find(g => g[0] === group)[2].map(c => c[0])).some(c => inGroup(b, group, c)) && b.icon)
+  .sort((a, b) => b.drop_level - a.drop_level)[0]?.icon, size);
 const sym = (n) => `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[n]}"/></svg>`;
 const INFLUENCES = {shaper: "#8fb8ff", elder: "#b79bd8", crusader: "#ffd98a", hunter: "#9be08a", redeemer: "#9fdcf0", warlord: "#f09a7a"};
 // [group, symbol, [[item class, label, symbol]...]]; cluster jewels are told apart by their domain
@@ -620,7 +627,7 @@ let pick = {group: "", cls: "", attr: ""}, pickInfl = new Set();
 const inGroup = (b, group, cls) => b.item_class === cls && (group === "Cluster jewels") === (b.domain === "affliction_jewel");
 const pickButtons = (el, list, chosen, onPick) => {
   el.style.display = list.length ? "" : "none";
-  el.innerHTML = list.map(([id, label, symbol, colour]) => `<button data-id="${esc(id)}" aria-pressed="${id === chosen}" ${colour ? `style="--c:${colour}"` : ""}>${symbol ? sym(symbol) : ""}${esc(label)}</button>`).join("");
+  el.innerHTML = list.map(([id, label, symbol, colour, picture]) => `<button data-id="${esc(id)}" aria-pressed="${id === chosen}" ${colour ? `style="--c:${colour}"` : ""}>${picture ?? (symbol ? sym(symbol) : "")}${esc(label)}</button>`).join("");
   el.querySelectorAll("button").forEach(b => b.onclick = () => onPick(b.dataset.id));
 };
 const pickGroup = (group) => { pick.group = group; pickClass(ITEM_GROUPS.find(g => g[0] === group)[2][0][0]); };
@@ -632,9 +639,9 @@ function pickClass(cls) {
 function pickAttr(attr) { pick.attr = attr; renderPick(); newItem($("pkBase").value); }
 function renderPick(baseName) {
   const bases = allBases.filter(b => inGroup(b, pick.group, pick.cls)), attrs = [...new Set(bases.map(attrOf))];
-  pickButtons($("pkGroups"), ITEM_GROUPS.map(g => [g[0], g[0], g[1]]), pick.group, pickGroup);
+  pickButtons($("pkGroups"), ITEM_GROUPS.map(g => [g[0], g[0], g[1], null, basePic(g[0], "", 32)]), pick.group, pickGroup);
   const classes = ITEM_GROUPS.find(g => g[0] === pick.group)[2];
-  pickButtons($("pkClasses"), classes.length > 1 ? classes : [], pick.cls, pickClass);
+  pickButtons($("pkClasses"), classes.length > 1 ? classes.map(c => [...c, null, basePic(pick.group, c[0], 24)]) : [], pick.cls, pickClass);
   pickButtons($("pkAttr"), attrs.length > 1 ? [...Object.keys(ATTRIBUTES).filter(a => attrs.includes(a)).map(a => [a, ATTRIBUTES[a][0], null, ATTRIBUTES[a][1]]), ...(attrs.includes("") ? [["", "Other"]] : [])] : [], pick.attr, pickAttr);
   const list = bases.filter(b => attrOf(b) === pick.attr).sort((a, b) => b.drop_level - a.drop_level || a.name.localeCompare(b.name));
   $("pkBase").innerHTML = list.map(b => `<option value="${esc(b.name)}" ${b.name === baseName ? "selected" : ""}>${esc(pick.group === "Cluster jewels" ? b.name.replace(/^.*?\((.*)\)$/, "$1") : `${b.name} (level ${b.drop_level})`)}</option>`).join("");
@@ -1487,7 +1494,7 @@ function renderCatalogue() {
   const pickItem = (cls) => { ct.cls = cls; loadCatalogue(); };
   pickButtons($("ctGroups"), CRAFT_TYPES, group, (t) => { ct.type = t; renderCatalogue(); });
   $("ctItems").style.display = ["", "Bench", "Essence"].includes(group) ? "" : "none";
-  pickButtons($("ctItemGroups"), items.map(g => g.slice(0, 3)), ct.group, (g) => { ct.group = g; pickItem(items.find(x => x[0] === g)[3][0]?.[0] || ""); });
+  pickButtons($("ctItemGroups"), items.map(g => [...g.slice(0, 3), null, ITEM_GROUPS.some(x => x[0] === g[0]) ? basePic(g[0], "", 32) : undefined]), ct.group, (g) => { ct.group = g; pickItem(items.find(x => x[0] === g)[3][0]?.[0] || ""); });
   pickButtons($("ctClasses"), classes, ct.cls, pickItem);
   const found = craftList.rows.filter(r => (!group || r.group === group) &&
     words.every(w => `${r.text} ${Object.keys(r.cost).join(" ")} ${r.group} ${r.unlock} ${r.affix}`.toLowerCase().includes(w)));

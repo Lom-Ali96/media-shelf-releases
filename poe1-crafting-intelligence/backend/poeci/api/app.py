@@ -329,7 +329,9 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     @app.get("/api/bases")
     def bases(q: str = "", limit: int = 50):
         return [
-            {"id": b.id, "name": b.name, "item_class": b.item_class, "domain": b.domain, "drop_level": b.drop_level, "tags": b.tags}
+            {"id": b.id, "name": b.name, "item_class": b.item_class, "domain": b.domain, "drop_level": b.drop_level, "tags": b.tags,
+             # the game's own image server serves every item picture under its path in the game files
+             "icon": "https://web.poecdn.com/image/" + b.art.removesuffix(".dds") + ".png" if b.art.startswith("Art/") else ""}
             for b in gd().search_bases(q, limit)
         ]
 

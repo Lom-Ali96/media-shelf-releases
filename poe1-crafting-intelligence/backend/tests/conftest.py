@@ -55,7 +55,8 @@ MODS = {
 
 BASES = {
     "Metadata/Items/Rings/Ring1": {"domain": "item", "item_class": "Ring", "name": "Test Ring", "tags": ["ring", "default"],
-                                     "implicits": [], "drop_level": 1, "release_state": "released"},
+                                     "implicits": [], "drop_level": 1, "release_state": "released",
+                                     "visual_identity": {"dds_file": "Art/2DItems/Rings/Ring1.dds"}},
     "Metadata/Items/Rings/Old": {"domain": "item", "item_class": "Ring", "name": "Legacy Ring", "tags": ["ring", "default"],
                                    "implicits": [], "drop_level": 1, "release_state": "legacy"},
 }

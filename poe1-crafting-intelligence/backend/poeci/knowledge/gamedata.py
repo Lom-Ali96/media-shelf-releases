@@ -96,6 +96,7 @@ class Base:
     release_state: str
     attack_time_ms: int | None = None  # weapons only
     description: str = ""  # the game's own text (currency)
+    art: str = ""  # picture path in the game files, e.g. Art/2DItems/Armours/Gloves/GlovesStr4.dds
     # what the base's own implicit changes about crafting (see GameData._special_implicits)
     extra_affixes: tuple[int, int] = (0, 0)  # more or fewer prefixes / suffixes on a rare
     blocked_tags: frozenset[str] = frozenset()  # modifiers with one of these tags cannot roll
@@ -128,6 +129,7 @@ class GameData:
                 release_state=v.get("release_state") or "",
                 attack_time_ms=(v.get("properties") or {}).get("attack_time"),
                 description=(v.get("properties") or {}).get("description") or "",
+                art=(v.get("visual_identity") or {}).get("dds_file") or "",
             )
             for k, v in raw["base_items.json"].items()
         }
