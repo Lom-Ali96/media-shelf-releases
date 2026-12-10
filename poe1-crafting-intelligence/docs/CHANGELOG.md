@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **App symbol:** a hammer and anvil on a medallion in the game's style (own drawing, not the official logo), shown in the app window (`/icon.svg`) and available for the desktop shortcut (`scripts/icon.ico`).
 - **The whole "og itemcraft" spreadsheet with its pictures** opens inside the app (Recipes tab): all 47 tabs, offline after the first save, with a button for the newest version (`GET/POST /api/sheet`, `GET /api/sheet/image/{name}`). The file stays in `data/` on this PC and is not in the repository.
 - Each of the 42 spreadsheet crafts lists the modifiers of the finished item, read from its picture, and the search finds them.
 - Fix: the act route files were missing from the package list in `pyproject.toml`.

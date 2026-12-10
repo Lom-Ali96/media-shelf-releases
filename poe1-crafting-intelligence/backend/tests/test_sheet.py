@@ -58,3 +58,8 @@ def test_spreadsheet_is_saved_read_and_served(gd, conn, tmp_path, monkeypatch):
     picture = c.get("/api/sheet/image/image1.png")
     assert picture.content == b"picture" and picture.headers["content-type"] == "image/png"
     assert c.get("/api/sheet/image/styles.xml").status_code == 404
+
+
+def test_app_symbol_is_served(gd, conn):
+    r = TestClient(create_app(gd, conn)).get("/icon.svg")
+    assert r.headers["content-type"] == "image/svg+xml" and r.text.startswith("<svg")

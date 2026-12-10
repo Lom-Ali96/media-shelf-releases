@@ -21,7 +21,7 @@ build-backend = "setuptools.build_meta"
 include = ["poeci*"]
 
 [tool.setuptools.package-data]
-poeci = ["web/*.html", "knowledge/*.json", "knowledge/act_route_data/*", "storage/migrations/*.sql"]
+poeci = ["web/*.html", "web/*.svg", "knowledge/*.json", "knowledge/act_route_data/*", "storage/migrations/*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

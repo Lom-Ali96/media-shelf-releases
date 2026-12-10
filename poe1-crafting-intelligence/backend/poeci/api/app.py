@@ -219,6 +219,10 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def index():
         return WEB.read_text(encoding="utf-8")
 
+    @app.get("/icon.svg")
+    def icon():
+        return Response(WEB.with_name("icon.svg").read_bytes(), media_type="image/svg+xml")
+
     @app.get("/api/status")
     def status():
         s = versions.status(st.conn, st.gd.version if st.gd else None)
