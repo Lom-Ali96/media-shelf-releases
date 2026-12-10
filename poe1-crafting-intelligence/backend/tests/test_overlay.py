@@ -61,12 +61,35 @@ def test_api_sets_goal_and_checks(gd, conn, monkeypatch):
 def test_screen_text_is_compared_with_the_goal(gd, conn, monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: type("P", (), {"poll": lambda self: None})())
     c = TestClient(create_app(gd, conn))
-    assert c.post("/api/overlay/screen", json={"lines": []}).status_code == 422  # no goal yet
+    r = c.post("/api/overlay/screen", json={"lines": ["Test Ring"]}).json()  # no goal yet: only looks for an item to save
+    assert r["seen"] == 0 and r["captured"] is None
     c.post("/api/overlay", json={"name": "Ring", "base": "Test Ring", "wants": [
         {"mod_type": "FireResistance", "max_tier": 1}, {"mod_type": "IncreasedLife", "max_tier": 1}, {"mod_type": "ColdResistance", "max_tier": 1}]})
     r = c.post("/api/overlay/screen", json={"lines": ["Test Ring", "+43% to Fire Resistance", "+45 to maximum Life", "+7% to Cld Resstance"]}).json()
     assert [m["state"] for m in r["mods"]] == ["hit", "low tier", "maybe"]
     assert r["mods"][2]["line"] == "+7% to Cld Resstance" and r["seen"] == 3
+
+
+def test_captured_items_are_saved_and_their_analysis_reported(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    assert c.get("/api/captures/latest").json() == {"id": 0}
+    assert c.post("/api/captures", json={"text": "hello"}).status_code == 422  # not an item
+    text = "Item Class: Rings\nRarity: Rare\nDoom Loop\nTest Ring\n--------\nItem Level: 84\n--------\n+43% to Fire Resistance"
+    cap = c.post("/api/captures", json={"text": text}).json()
+    assert (cap["id"], cap["name"], cap["base"], cap["item_level"], cap["status"]) == (1, "Doom Loop", "Test Ring", 84, "new")
+    assert c.post("/api/captures/1/status", json={"status": "done", "note": "1 of 1 modifiers identified"}).json()["status"] == "done"
+    assert c.post("/api/captures", json={"text": text}).json()["id"] == 2
+    assert c.post("/api/captures/1/status", json={"status": "done"}).status_code == 404  # a newer item came in
+    assert c.get("/api/captures/latest").json()["status"] == "new"
+
+
+def test_screen_reading_saves_a_new_item_once(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    lines = ["Doom Loop", "Test Ring", "Item Level: 84", "+43% to Fire Resistance"]
+    cap = c.post("/api/overlay/screen", json={"lines": lines}).json()["captured"]
+    assert cap["source"] == "screen" and cap["base"] == "Test Ring" and cap["name"] == "Doom Loop" and cap["item_level"] == 84
+    assert "Rarity: Rare" in cap["text"] and "+43% to Fire Resistance" in cap["text"]
+    assert c.post("/api/overlay/screen", json={"lines": lines}).json()["captured"] is None  # still the same tooltip
 
 
 def test_server_stops_when_the_window_is_gone():

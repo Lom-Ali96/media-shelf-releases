@@ -16,6 +16,7 @@ backend/poeci/
 │   ├── gamedata.py            typed, indexed read-only view (Mod, Base, GameData)
 │   ├── catalogue.py + craft_catalogue.json  all crafts in one list (bench, Harvest, beasts, ...)
 │   ├── atlas.py               atlas tree layout and official link format
+│   ├── parts.py               which currencies, essences, fossils, beasts a recipe uses + kind labels
 │   ├── act_route.py + act_route_data/  acts 1 to 10 checklist (MIT, exile-leveling)
 │   ├── strategies.json        starter strategies, Thread bonuses, boss fragments
 │   ├── mechanics_registry.json  every known mechanic + status  (coverage source of truth)
@@ -30,6 +31,7 @@ backend/poeci/
 │   └── planner.py             route planner: standard methods ranked by expected cost
 ├── parsing/     clipboard.py  Ctrl+C / Ctrl+Alt+C item parser
 │                pob.py        Path of Building code -> equipped items as Ctrl+C text
+│                screen.py     item text read from the screen (Windows OCR) -> mods, or Ctrl+C-like text
 ├── market/      poeninja.py   Market Engine (adapter, cache, overrides, price lookup)
 ├── updates/     versions.py   Update Engine (patch gate, version checks)
 ├── storage/     db.py + migrations/*.sql   SQLite for user + market state

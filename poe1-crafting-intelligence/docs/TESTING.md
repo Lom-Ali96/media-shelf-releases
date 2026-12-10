@@ -18,11 +18,12 @@ Run all tests:
 | `test_trade_roi.py` | Trade link building (worst-tier minimums, "reduced" sign, eDPS filter), stat-list cache per game version, ROI board, analyzer bench list and "find similar" |
 | `test_pob.py` | Path of Building codes: decoding, `{range}`/`{crafted}`/implicits, active item set, assumed item level, refused inputs (links, garbage, broken XML, decompression bomb) |
 | `test_realdata.py::test_mod_pools_match_craft_of_exile` | The 30 Craft of Exile reference cases (skipped until `data/craftofexile_poec_data.json` exists) |
-| `test_overlay.py` | Overlay verdicts, next-step advice, goal and check API. The window itself was tried by hand with a fake clipboard |
+| `test_overlay.py` | Overlay verdicts, next-step advice, goal and check API, saved items from the game and their analysis status. The window itself was tried by hand with a fake clipboard |
 | `test_recipe.py` | Harvest/beast actions, recipe engine (until, check, goto, restart, validation), costs, Harvest and lock routes in the planner |
 | `test_recipes_api.py` | Step suggestions from text, recipe validation, simulate + compare, recipe library, collected ideas and their price groups |
 | `test_influence_eldritch.py` | Influence Exalted Orbs, Eldritch currencies, dominance (incl. refused ties), Eldritch Exalted/Annulment, parser recognition of Eldritch implicits |
 | `test_web.py` | The page's JavaScript has no syntax error (`node --check`; skipped without Node.js). Regression for the broken-tabs bug |
+| `test_reference.py` | Item base reference limits, recipe parts and their kind labels |
 | `test_strategies.py` | Saving, changing and deleting strategies, refused input, act route readable, atlas tree fully connected, official link there and back |
 | `test_storage.py` | The shared database connection under 16 threads (regression for the stress-test crash) |
 
@@ -38,7 +39,7 @@ Run all tests:
 
 **Promotion rule:** a mechanic moves to `implemented_verified` only after at least 3 reference cases agree with an independent source (Craft of Exile or a logged in-game test) within the Monte Carlo confidence interval. Those cases are then added as tests.
 
-M1 result: **31 passed** (including the real-data tests). Now: **121 passed** (incl. every guide recipe checked against the real data).
+M1 result: **31 passed** (including the real-data tests). Now: **126 passed** (incl. every guide recipe checked against the real data).
 
 ### Cross-check with Craft of Exile
 

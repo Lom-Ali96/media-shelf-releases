@@ -10,7 +10,7 @@
     --bg: #0c0a08; --panel: #15110d; --panel2: #1f1913; --line: #3b2f21; --line2: #6d5635;
     --text: #e9dfcd; --muted: #a39680; --gold: #d0ae6c; --prefix: #93b3ff; --suffix: #b9e39c;
     --warn: #e8a33c; --bad: #e8786a; --good: #7ccf7c; --crafted: #b8daf2; --fract: #b5a06a;
-    --normal: #d2d2d2; --magic: #9a9aff; --rare: #f2ec7b;
+    --normal: #d2d2d2; --magic: #9a9aff; --rare: #f2ec7b; --currency: #aa9e82; --essence: #c9a0ff; --fossil: #d6b26d;
     --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --out: cubic-bezier(.23, 1, .32, 1);
   }
   :root[data-theme="light"] { color-scheme: light;
@@ -23,21 +23,21 @@
   :root[data-theme="light"] .mod.hit, :root[data-theme="light"] .wanted-row { background: #dcebd5; } :root[data-theme="light"] tr.onitem td { background: #f1e3c4; }
   :root[data-theme="light"] .atlas { background: #1a1410; } /* game art stays dark, as in the game */
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); }
+  body { margin: 0; color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); }
   header { display: flex; align-items: center; gap: 8px 20px; padding: 10px 18px; border-bottom: 1px solid var(--line2); background: var(--panel); flex-wrap: wrap; }
-  header h1 { font: 600 19px/1.2 var(--serif); margin: 0; color: var(--gold); }
+  header h1 { font: 600 20px/1.2 var(--serif); margin: 0; color: var(--gold); }
   nav { display: flex; gap: 2px; flex-wrap: wrap; }
   main { padding: 18px; max-width: 1480px; margin: 0 auto; }
   a { color: var(--gold); }
   section { display: none; } section.active { display: block; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
-  .card h2 { margin: 0 0 10px; font: 600 17px/1.25 var(--serif); color: var(--gold); }
-  .card h3 { margin: 12px 0 4px; font-size: 13px; color: var(--gold); }
+  .card h2 { margin: 0 0 10px; font: 600 18px/1.25 var(--serif); color: var(--gold); }
+  .card h3 { margin: 12px 0 4px; font-size: 14px; color: var(--gold); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .kv { background: var(--panel2); border-radius: 4px; padding: 8px 10px; }
-  .kv .k { color: var(--muted); font-size: 12px; } .kv .v { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .kv .k { color: var(--muted); font-size: 13px; } .kv .v { font-size: 16px; font-variant-numeric: tabular-nums; }
   input, select, textarea { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font: inherit; max-width: 100%; }
-  textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
   button { font: inherit; cursor: pointer; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; transition: transform 140ms var(--out); }
   button:active { transform: scale(.97); }
   button.primary { background: #5a4422; color: #f6ead2; border-color: #94733b; padding: 6px 14px; }
@@ -47,9 +47,9 @@
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
   @media (hover: hover) { button:hover { border-color: var(--line2); } button.primary:hover { background: #6d5229; } nav button:hover { color: var(--text); } }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-  label { color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+  label { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
   label.check { flex-direction: row; align-items: center; gap: 5px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); z-index: 1; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -58,11 +58,11 @@
   #sheet[open] { display: flex; flex-direction: column; gap: 8px; } #sheet::backdrop { background: #000a; }
   #shView { flex: 1; overflow: auto; background: var(--panel); border: 1px solid var(--line); }
   #shPage { position: relative; font-family: Arial, sans-serif; } #shPage > * { position: absolute; } #shPage img { z-index: 1; }
-  .fold > summary { color: var(--gold); font-size: 15px; font-weight: 600; padding: 7px 0; }
+  .fold > summary { color: var(--gold); font-size: 16px; font-weight: 600; padding: 7px 0; }
   .scroll { max-height: 560px; overflow: auto; }
   .prefix { color: var(--prefix); } .suffix { color: var(--suffix); } .crafted { color: var(--crafted); } .fractured { color: var(--fract); }
   .warn { color: var(--warn); } .bad { color: var(--bad); } .good { color: var(--good); } .muted { color: var(--muted); }
-  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; border: 1px solid var(--line); white-space: nowrap; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12.5px; border: 1px solid var(--line); white-space: nowrap; }
   .pill.ok { color: var(--good); border-color: #3c6b3c; } .pill.part { color: var(--warn); border-color: #6b5326; }
   .pill.bad { color: var(--bad); border-color: #7a3a3a; }
   .pill.no { color: var(--bad); border-color: #6b2f28; } .pill.exp { color: #c79be8; border-color: #563a6b; }
@@ -71,13 +71,13 @@
   .bar > i { display: block; height: 100%; background: var(--gold); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .two > * { min-width: 0; }
-  .small { font-size: 12px; }
+  .small { font-size: 13px; }
   .sym { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   /* pickers: one choice out of a row */
   .picks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .picks button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; color: var(--c, var(--text)); }
   .picks button[aria-pressed="true"], .picks button[aria-selected="true"] { border-color: var(--c, var(--gold)); background: #2b2217; box-shadow: inset 0 0 0 1px var(--c, var(--gold)); }
-  .picks.groups button { flex-direction: column; width: 84px; padding: 8px 4px 6px; font-size: 12px; text-align: center; line-height: 1.15; }
+  .picks.groups button { flex-direction: column; width: 84px; padding: 8px 4px 6px; font-size: 13px; text-align: center; line-height: 1.15; }
   .picks.groups .sym { width: 30px; height: 30px; }
   .nopic { color: var(--gold); opacity: .6; }
   .guide { padding-left: 0; list-style: none; }
@@ -90,7 +90,17 @@
   .bench { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; align-items: start; }
   .bench > aside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
   .curs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; }
-  .cur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 7px 4px; font-size: 11.5px; line-height: 1.2; text-align: center; }
+  /* recipe parts and kind labels, coloured like the game's own item texts where it has one */
+  .chip { display: inline-flex; align-items: center; gap: 4px; margin: 2px 4px 2px 0; padding: 1px 7px 1px 3px; border: 1px solid color-mix(in srgb, var(--k) 55%, transparent); border-radius: 4px; color: var(--k); background: color-mix(in srgb, var(--k) 10%, transparent); font-size: 13.5px; white-space: nowrap; }
+  .chip img { width: 20px; height: 20px; }
+  .tag { display: inline-block; margin: 1px 3px 1px 0; padding: 0 6px; border-radius: 3px; background: var(--k); color: #120e0a; font: 700 11.5px/1.6 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .k-base { --k: var(--normal); } .k-currency { --k: var(--currency); } .k-essence { --k: var(--essence); } .k-fossil { --k: var(--fossil); }
+  .k-harvest { --k: #7fc96b; } .k-catalyst { --k: #e3c25a; } .k-eldritch { --k: #e0684f; } .k-fracture { --k: var(--fract); } .k-veiling { --k: #c7a6e0; }
+  .k-recombinator { --k: #6fc2d0; } .k-beast { --k: #d98b4a; } .k-bench, .k-metamods { --k: var(--crafted); } .k-influenced { --k: #8fb8ff; } .k-other { --k: var(--muted); }
+  .k-ssf { --k: #a3c48f; } .k-life { --k: #e8786a; } .k-es { --k: #93b3ff; } .k-fossil.tag, .k-essence.tag { color: #120e0a; }
+  .bases td { vertical-align: top; } .bases td:first-child { min-width: 210px; } .bases img { margin-right: 6px; }
+  .scroll.wide { max-height: 70vh; overflow-x: auto; }
+  .cur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 7px 4px; font-size: 12.5px; line-height: 1.2; text-align: center; }
   .cur img, .cur .orb { width: 38px; height: 38px; object-fit: contain; }
   .cur small { color: var(--muted); font-variant-numeric: tabular-nums; }
   .cur[aria-disabled="true"] { color: var(--muted); cursor: help; }
@@ -101,13 +111,13 @@
   .benchlist button { display: flex; gap: 10px; justify-content: space-between; text-align: left; white-space: pre-line; }
   .item { --r: var(--normal); background: #0a0806; border: 1px solid var(--r); border-radius: 4px; overflow: hidden; }
   .item.magic { --r: var(--magic); } .item.rare { --r: var(--rare); }
-  .item h3 { margin: 0; padding: 9px 10px; text-align: center; font: 600 18px/1.2 var(--serif); color: var(--r); border-bottom: 1px solid var(--r); background: color-mix(in srgb, var(--r) 13%, #0a0806); }
-  .item h3 small { display: block; font: 12px system-ui; color: var(--muted); margin-top: 2px; }
-  .item .props { text-align: center; padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; white-space: pre-line; }
+  .item h3 { margin: 0; padding: 9px 10px; text-align: center; font: 600 19px/1.2 var(--serif); color: var(--r); border-bottom: 1px solid var(--r); background: color-mix(in srgb, var(--r) 13%, #0a0806); }
+  .item h3 small { display: block; font: 13px system-ui; color: var(--muted); margin-top: 2px; }
+  .item .props { text-align: center; padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13.5px; white-space: pre-line; }
   .mod { display: grid; grid-template-columns: 42px 1fr auto; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #241c14; align-items: start; }
-  .mod .t { font-size: 11px; padding-top: 2px; } .mod .x { white-space: pre-line; }
+  .mod .t { font-size: 12px; padding-top: 2px; } .mod .x { white-space: pre-line; }
   .mod.hit, .wanted-row { background: #1a2a17; }
-  .mod button { padding: 0 6px; font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .mod button { padding: 0 6px; font-size: 13px; color: var(--muted); margin-left: 3px; }
   .mod.open { color: #85785f; }
   tr.onitem td { background: #241d10; }
   /* atlas tree */
@@ -119,9 +129,9 @@
   .atlas g.on > circle { stroke: rgba(255, 220, 140, .5); stroke-width: 10; }
   .atlas circle.found { stroke: #7fe0ff; stroke-width: 16; } .atlas text { fill: #b3a081; opacity: .6; font: 90px var(--serif); text-anchor: middle; pointer-events: none; }
   .steps { list-style: none; margin: 0; padding: 0; } .steps li { padding: 4px 0; border-bottom: 1px solid #241c14; }
-  .steps label { flex-direction: row; gap: 8px; font-size: 14px; color: var(--text); align-items: flex-start; } .steps input { margin-top: 4px; }
+  .steps label { flex-direction: row; gap: 8px; font-size: 15px; color: var(--text); align-items: flex-start; } .steps input { margin-top: 4px; }
   .steps input:checked + span { color: var(--muted); text-decoration: line-through; }
-  .steps .hint { display: block; color: var(--muted); font-size: 12.5px; }
+  .steps .hint { display: block; color: var(--muted); font-size: 13.5px; }
   @media (max-width: 1080px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > aside { position: static; max-height: none; } }
   select, input { max-width: 100%; } label { max-width: 100%; }
   @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
@@ -143,10 +153,12 @@
     <button data-s="recipes">Recipes</button>
     <button data-s="sim">Simulator</button>
     <button data-s="coverage">All Crafts</button>
+    <button data-s="bases">Item Bases</button>
     <button data-s="settings">Settings</button>
   </nav>
 </header>
 <div id="pnBanner" class="card" style="display:none;margin:8px 12px;border-color:var(--warn)"></div>
+<div id="capBanner" class="card" role="status" aria-live="polite" style="display:none;margin:8px 12px;border-color:var(--magic)"></div>
 <main>
   <section id="overview" class="active">
     <div class="card"><h2>Status</h2><div id="statusGrid" class="grid"></div></div>
@@ -468,6 +480,14 @@
     <div class="card"><h2>Mechanics registry</h2><div class="scroll"><table id="covTable"></table></div></div>
   </section>
 
+  <section id="bases">
+    <div class="card"><h2>Item bases</h2>
+      <p class="muted">Every base you can craft on, from the game data. "Best tiers from" is the item level that unlocks the highest modifier tier on that base. Requirements are for the plain base: modifiers can raise the level needed.</p>
+      <div class="row"><input id="bsSearch" size="30" placeholder="search: Hubris, wand, abyssal socket..." aria-label="Search item bases">
+        <select id="bsClass" aria-label="Item class"><option value="">all item classes</option></select> <span id="bsCount" class="small muted"></span></div>
+      <div class="scroll wide"><table id="bsOut" class="bases"></table></div></div>
+  </section>
+
   <section id="settings">
     <div class="card">
       <h2>Appearance and language</h2>
@@ -512,6 +532,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === b.dataset.s));
   if (b.dataset.s === "coverage") loadCoverage();
   if (b.dataset.s === "strat") loadStrategies();
+  if (b.dataset.s === "bases") loadBaseRef();
   if (ui.page !== b.dataset.s) saveUi({page: b.dataset.s});
 });
 const showTab = (id) => document.querySelector(`#nav button[data-s="${id}"]`).click();
@@ -577,6 +598,42 @@ async function loadUi() {
   if (ui.page && ui.page !== "overview" && document.querySelector(`#nav button[data-s="${ui.page}"]`)) showTab(ui.page);
   ui.window ||= windowNow();
   setTimeout(() => setInterval(watchWindow, 2000), 6000);  // the start script needs a moment to put the window in place
+  setInterval(watchCapture, 1500);
+}
+// ---- item saved from the game by the overlay (Ctrl+Alt+C, or "Watch the screen"): analyse it here
+let capBusy = false;
+async function watchCapture() {
+  if (capBusy) return;
+  let c;
+  try { c = await api("/api/captures/latest"); } catch { return; }
+  if (!c.id || c.status !== "new" || Date.now() - new Date(c.at) > 10 * 60e3) return;  // nothing new, or saved long before the app was opened
+  capBusy = true;
+  try { await analyseCapture(c); } finally { capBusy = false; }
+}
+async function analyseCapture(c) {
+  const box = $("capBanner"), what = esc([c.name, c.base].filter(Boolean).join(" · ") || "item"), from = c.source === "screen" ? "read from the screen" : "copied in game";
+  const say = (html) => { box.style.display = ""; box.innerHTML = `<b>Item ${from}: ${what}</b> <span class="muted">${new Date(c.at).toLocaleTimeString()}</span><br>${html}`; };
+  const report = (status, note) => api(`/api/captures/${c.id}/status`, {method: "POST", body: JSON.stringify({status, note})}).catch(() => {});
+  await report("analysing", "");
+  say("Saved. Analysis started: reading base, item level and modifiers…");
+  showTab("analyzer"); $("itemText").value = c.text; lastParsed = null;
+  await $("parseGo").onclick();
+  const r = lastParsed;
+  if (!r) { say(`<span class="bad">Could not read this item.</span> Correct the text in Item Analyzer and click Analyze.`); return report("failed", "the item text could not be read"); }
+  const found = r.mods.filter(m => m.mod_type).length, open = r.item_state_complete ? `, ${r.open_prefixes} open prefix and ${r.open_suffixes} open suffix slots` : "";
+  let note = `${found} of ${r.mods.length} modifiers identified${open}`;
+  if (found && r.rarity !== "Unique" && $("toPlan")) {
+    say(`${note}. Working out crafting routes and their chances…`);
+    $("toPlan").onclick();  // the item's own mods become the goal in Route Planner
+    await $("planGo").onclick();
+    showTab("analyzer");
+    note += ", crafting routes ready";
+  }
+  say(`<span class="good">✓ Analysis complete:</span> ${esc(note)}.
+    <div class="row" style="margin-top:6px"><button data-cap="analyzer">Detected details (correct them here)</button>${note.endsWith("ready") ? '<button data-cap="plan">Crafting routes and chances</button>' : ""}<button data-cap="">Close</button></div>
+    <span class="small muted">Something read wrong? Fix the text in Item Analyzer and click Analyze again.</span>`);
+  box.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => b.dataset.cap ? showTab(b.dataset.cap) : (box.style.display = "none"));
+  await report("done", note);
 }
 const kv = (k, v) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
 
@@ -655,6 +712,11 @@ const pic = (n, size = 24) => Object.keys(icons).length ? img(icons[n], size) : 
 // picture of a group or class: the highest-level base in it, as in the game's own item filter screens
 const basePic = (group, cls, size) => img(allBases.filter(b => (cls ? [cls] : ITEM_GROUPS.find(g => g[0] === group)[2].map(c => c[0])).some(c => inGroup(b, group, c)) && b.icon)
   .sort((a, b) => b.drop_level - a.drop_level)[0]?.icon, size);
+const KINDS = ["base", "currency", "essence", "fossil", "harvest", "catalyst", "eldritch", "fracture", "veiling", "recombinator", "beast", "bench", "metamods", "influenced", "ssf", "life", "es"];
+const kindClass = (k) => `k-${KINDS.includes(k) ? k : "other"}`;
+const chips = (parts) => parts.map(([k, n]) => `<span class="chip ${kindClass(k)}" title="${esc(k)}">${k === "base" ? basePicOf(n) : pic(n, 20)}${esc(n)}</span>`).join("");
+const tags = (list) => list.map(t => `<span class="tag ${kindClass(t)}">${esc(t)}</span>`).join("");
+const basePicOf = (name) => img(allBases.find(b => b.name === name)?.icon, 20);
 const sym = (n) => `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[n]}"/></svg>`;
 const INFLUENCES = {shaper: "#8fb8ff", elder: "#b79bd8", crusader: "#ffd98a", hunter: "#9be08a", redeemer: "#9fdcf0", warlord: "#f09a7a"};
 // [group, symbol, [[item class, label, symbol]...]]; cluster jewels are told apart by their domain
@@ -1141,7 +1203,7 @@ function routeCard(title, d, divine) {
   const cost = d.successes ? (c(d.expected_chaos) ?? `<span class="muted">missing price: ${esc(d.missing_prices.join(", "))}</span>`)
     : d.at_least_chaos != null ? `<span class="bad">more than ${c(d.at_least_chaos)}</span>` : '<span class="bad">not realistic</span>';
   return `<div class="card" style="background:var(--panel2)"><b>${esc(title)}</b>: ${esc(d.name)}
-    <div style="font-size:16px;margin:6px 0">${cost}</div>
+    <div style="font-size:17px;margin:6px 0">${cost}</div>
     <ol>${d.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
     <div class="muted">Chance per try ${pct(d.tries ? d.successes / d.tries : 0)}, ${num(d.tries, 0)} tries simulated.</div>
     ${d.notes.length ? `<ul class="warnings">${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -1278,12 +1340,12 @@ function renderGuides() {
   $("gdOut").innerHTML =
     `${recipes.length ? `${part(`Recipes you can simulate (${recipes.length})`)}
      <table><tr><th>Guide</th><th>Base</th><th>Steps</th><th></th></tr>${recipes.map(r => `<tr>
-       <td><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)}<br><span class="muted">by ${esc(r.author)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></span></td>
+       <td><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)} ${tags(r.labels)}<div>${chips(r.parts)}</div><span class="muted">by ${esc(r.author)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></span></td>
        <td>${esc(r.base)} <span class="muted">ilvl ${r.item_level}${r.influences.length ? ", " + esc(r.influences.join("/")) : ""}</span></td>
        <td class="muted">${r.steps.length}</td><td><button data-gload="${guideData.recipes.indexOf(r)}">Load</button></td></tr>`).join("")}</table></details>` : ""}
      ${crafts.length ? `${part(`${esc(sheet.title)}: does it still work? (${crafts.length})`)}<p class="small muted">${esc(sheet.note)} Checked: ${esc(sheet.checked)}.</p>
-     ${groups.map(([label, cls, list]) => `<details ${q ? "open" : ""}><summary><span class="pill ${cls}">${label}</span> ${list.length} crafts</summary>${list.map(c => `<details style="margin-left:18px"><summary><b>${esc(c.name)}</b> <span class="muted">${esc(c.base || "")}</span></summary>
-       <p>${esc(c.why)}</p><ol>${c.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${c.uses.length ? `<p class="muted">Uses: ${esc(c.uses.join(", "))}</p>` : ""}
+     ${groups.map(([label, cls, list]) => `<details ${q ? "open" : ""}><summary><span class="pill ${cls}">${label}</span> ${list.length} crafts</summary>${list.map(c => `<details style="margin-left:18px"><summary><b>${esc(c.name)}</b> ${tags(c.labels)} <span class="muted">${esc(c.base || "")}</span></summary>
+       <p>${esc(c.why)}</p><ol>${c.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${c.parts.length ? `<p>Uses: ${chips(c.parts)}</p>` : ""}
        <p>Finished item in the author's picture:</p><ul class="small">${c.finished.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
        ${(c.stash_search || []).map(s => `<p>Stash search: <code>${esc(s)}</code> <button data-copy="${esc(s)}">Copy</button></p>`).join("")}
        ${guideData.league ? `<p>Shopping searches (made in an older league, opened for ${esc(guideData.league)}): ${c.trade.map(([n, id]) => `<a href="https://www.pathofexile.com/trade/search/${encodeURIComponent(guideData.league)}/${esc(id)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}<p><button data-sheet="${esc(c.tab)}">Original steps with pictures</button> <a href="${esc(c.url)}" target="_blank" rel="noopener">online</a></p></details>`).join("")}</details>`).join("")}</details>` : ""}
@@ -1292,16 +1354,34 @@ function renderGuides() {
        <ul>${e.text.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${e.now ? `<p class="warn">${esc(e.now)}</p>` : ""}${e.links.length ? `<p>${e.links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>` : ""}</details>`).join("")}`).join("")}</details>` : ""}
      ${basics.length ? `${part(`Learn the basics (${basics.length})`)}<ul>${basics.map(b => `<li><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a> <span class="muted">${esc(b.source)}. ${esc(b.about)}</span></li>`).join("")}</ul></details>` : ""}
      ${notes.length ? `${part(`Written guides, summary only (${notes.length})`)}
-     ${notes.map(r => `<details><summary><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)} <span class="muted">by ${esc(r.author)}</span></summary>
+     ${notes.map(r => `<details><summary><b>${esc(r.name)}</b> ${badge(r.status, r.patch_note)} ${tags(r.labels)} <span class="muted">by ${esc(r.author)}</span></summary>
        <ol>${r.summary.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="muted">Not simulated: ${esc(r.why_not_simulated)}. <a href="${esc(r.url)}" target="_blank" rel="noopener">original</a></p></details>`).join("")}</details>` : ""}
      ${index.length ? `${part(`All guides in Craft of Exile's index (${index.length})`)}
      <table><tr><th>Title</th><th>By</th><th>Type</th><th>Patch</th><th>Tags</th></tr>${index.map(g => `<tr>
        <td><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td>${esc(g.author)}</td><td>${esc(g.type)}</td>
-       <td>${esc(g.patch)} <span class="muted">(${esc(g.league)})</span></td><td class="muted">${esc(g.tags.join(", "))}</td></tr>`).join("")}</table></details>` : ""}`;
+       <td>${esc(g.patch)} <span class="muted">(${esc(g.league)})</span></td><td>${tags(g.tags)}</td></tr>`).join("")}</table></details>` : ""}`;
   $("gdOut").querySelectorAll("[data-sheet]").forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
   $("gdOut").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; } catch { b.textContent = "Select and copy by hand"; } });
   $("gdOut").querySelectorAll("[data-gload]").forEach(b => b.onclick = () => loadGuideRecipe(guideData.recipes[+b.dataset.gload]));
 }
+// ---- item base reference
+let bsTimer, bsAsked = 0;
+async function loadBaseRef() {
+  const asked = ++bsAsked;
+  const r = await api(`/api/base-reference?q=${encodeURIComponent($("bsSearch").value)}&item_class=${encodeURIComponent($("bsClass").value)}&limit=150`);
+  if (asked !== bsAsked) return;  // a newer search is under way
+  if ($("bsClass").options.length === 1) $("bsClass").innerHTML += r.classes.map(c => `<option>${esc(c)}</option>`).join("");
+  $("bsCount").textContent = r.total > r.bases.length ? `${r.bases.length} of ${r.total} shown, search to narrow down` : `${r.total} bases`;
+  const req = (q) => [q.level && `level ${q.level}`, q.strength && `${q.strength} Str`, q.dexterity && `${q.dexterity} Dex`, q.intelligence && `${q.intelligence} Int`].filter(Boolean).join(", ") || "none";
+  $("bsOut").innerHTML = `<tr><th>Base</th><th>Drops from item level</th><th>Requires</th><th>Base values and implicit</th><th>Crafting limits</th></tr>` + r.bases.map(b => `<tr>
+    <td>${img(b.icon, 32)}<b style="color:var(--normal)">${esc(b.name)}</b><br><span class="muted">${esc(b.item_class)}</span></td>
+    <td>${b.drop_level}</td><td>${req(b.requires)}</td>
+    <td>${b.stats.map(([n, v]) => `${esc(n)}: <b>${esc(v)}</b>`).join("<br>")}${b.implicits.map(t => `<div style="color:var(--magic)">${esc(t).replace(/\n/g, "<br>")}</div>`).join("")}</td>
+    <td>${b.prefixes} prefixes, ${b.suffixes} suffixes<br>Best tiers from item level ${b.top_tier_ilvl}<br>${b.influences.length ? `Influences: ${b.influences.map(i => `<span style="color:${INFLUENCES[i]}">${esc(i)}</span>`).join(", ")}` : `<span class="muted">Cannot be influenced</span>`}
+      ${b.blocked.length ? `<br><span class="warn">Cannot roll ${esc(b.blocked.join(", "))} modifiers</span>` : ""}</td></tr>`).join("");
+}
+$("bsSearch").oninput = () => { clearTimeout(bsTimer); bsTimer = setTimeout(loadBaseRef, 250); };
+$("bsClass").onchange = loadBaseRef;
 // ---- the original spreadsheet with its pictures
 let sheetData = null, shZoom = .8;
 async function openSheet(tab) {
@@ -1376,7 +1456,7 @@ async function loadCollected() {
     if (!all.length) { $("colOut").textContent = "Nothing collected yet."; return; }
     divineChaos = collected.divine_chaos;
     $("colOut").innerHTML = Object.entries(GROUP_TITLES).filter(([k]) => (collected.groups[k] || []).length).map(([k, title]) =>
-      `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">${title} (${collected.groups[k].length})</h3>
+      `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:14px">${title} (${collected.groups[k].length})</h3>
        <table><tr><th>Item</th><th>Wanted mods (tier)</th><th class="num">Price</th><th>Cheapest route</th><th class="num">Cost</th><th class="num">Profit</th><th></th></tr>` +
       collected.groups[k].map(d => `<tr><td><b>${esc(d.name)}</b><br><span class="muted">${esc(d.base)}, ilvl ${d.item_level}, from ${esc(d.source)}</span></td>
         <td>${d.wants.map(w => `${esc((w.text || w.mod_type).split("\n").join(" / "))} <span class="muted">T${w.max_tier}${w.bench ? " bench" : ""}</span>`).join("<br>")}</td>
@@ -1519,7 +1599,7 @@ $("planGo").onclick = async () => {
           : rt.at_least_chaos != null ? `<span class="bad">more than ${money(rt.at_least_chaos)}</span>` : '<span class="bad">not realistic</span>';
         const range = rt.range_chaos && rt.range_chaos[0] != null ? `95% range ${num(rt.range_chaos[0], 0)} – ${num(rt.range_chaos[1], 0)} c` : "";
         return `<div class="card" style="background:var(--panel2)">
-          <div class="row" style="justify-content:space-between"><b class="${i === 0 && rt.successes ? "good" : ""}">${i + 1}. ${esc(rt.name)}</b><span style="font-size:15px">${cost}</span></div>
+          <div class="row" style="justify-content:space-between"><b class="${i === 0 && rt.successes ? "good" : ""}">${i + 1}. ${esc(rt.name)}</b><span style="font-size:16px">${cost}</span></div>
           <ol>${rt.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
           <div class="muted">${rt.successes ? "Expected currency: " + units(rt.expected_units) : rt.at_least_units ? "At least: " + units(rt.at_least_units) : ""}</div>
           <div data-profit="${i}"></div>
@@ -1601,7 +1681,7 @@ function renderMechanics() {
   $("mxOut").innerHTML = `<table><tr><th>Topic</th><th>Rule</th><th>Proof</th><th>Simulator</th></tr>${rules.map(r => `<tr><td>${esc(r.topic)}</td>
       <td>${esc(r.text)}</td><td><span class="pill ${proof[r.proof][0]}">${proof[r.proof][1]}</span> ${r.links.map(link).join(", ")}</td>
       <td>${r.engine ? "yes" : r.engine === false ? "no" : "craft not built yet"}</td></tr>`).join("")}</table>
-    ${tricks.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:13px">Tricks</h3><ul>${tricks.map(t => `<li>${esc(t.text)} <span class="muted">(${link(t.link)})</span></li>`).join("")}</ul>` : ""}`;
+    ${tricks.length ? `<h3 style="margin:12px 0 4px;color:var(--gold);font-size:14px">Tricks</h3><ul>${tricks.map(t => `<li>${esc(t.text)} <span class="muted">(${link(t.link)})</span></li>`).join("")}</ul>` : ""}`;
 }
 $("mxSearch").oninput = renderMechanics;
 const CRAFT_TYPES = [["", "All", "grid"], ["Bench", "Bench", "anvil", "#d0ae6c"], ["Harvest", "Harvest", "leaf", "#9be08a"], ["Beast", "Beasts", "paw", "#f09a7a"], ["Essence", "Essences", "flame", "#b79bd8"],

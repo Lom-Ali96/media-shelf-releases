@@ -1503,9 +1503,43 @@
 "vtomes: 3.30 Essence farming (Lucien, 2026-12-04)": "vtomes: 3.30 Essenzen farmen (Lucien, 2026-12-04)",
 "GGG: 3.30.0e patch notes": "GGG: Patchnotes 3.30.0e",
 "Vascor: Mageblood in 3 days, jewel rolling (YouTube)": "Vascor: Mageblood in 3 Tagen, Juwelen würfeln (YouTube)",
-"maps": "Maps"
+"maps": "Maps",
+"Base values and implicit": "Basiswerte und Implizit",
+"Cannot be influenced": "Kann keinen Einfluss bekommen",
+"Correct the text in Item Analyzer and click Analyze.": "Korrigiere den Text im Item-Analyzer und klicke auf Analysieren.",
+"Could not read this item.": "Dieses Item konnte nicht gelesen werden.",
+"Crafting limits": "Grenzen beim Craften",
+"Crafting routes and chances": "Crafting-Wege und Chancen",
+"Detected details (correct them here)": "Erkannte Angaben (hier korrigieren)",
+"Drops from item level": "Droppt ab Item-Level",
+"Every base you can craft on, from the game data. \"Best tiers from\" is the item level that unlocks the highest modifier tier on that base. Requirements are for the plain base: modifiers can raise the level needed.": "Jede Basis, auf der du craften kannst, aus den Spieldaten. \"Beste Stufen ab\" ist das Item-Level, ab dem die höchste Mod-Stufe auf dieser Basis möglich ist. Die Anforderungen gelten für die reine Basis: Mods können das nötige Level erhöhen.",
+"Item Bases": "Item-Basen",
+"Item bases": "Item-Basen",
+"Requires": "Benötigt",
+"Saved. Analysis started: reading base, item level and modifiers…": "Gespeichert. Analyse gestartet: Basis, Item-Level und Mods werden gelesen…",
+"Something read wrong? Fix the text in Item Analyzer and click Analyze again.": "Etwas falsch gelesen? Korrigiere den Text im Item-Analyzer und klicke erneut auf Analysieren.",
+"all item classes": "alle Item-Klassen",
+"none": "keine",
+"✓ Analysis complete:": "✓ Analyse fertig:",
+"Influences:": "Einflüsse:"
 },
 "patterns": [
+[
+"(\\d+) prefixes, (\\d+) suffixes",
+"{1} Präfixe, {2} Suffixe"
+],
+[
+"Best tiers from item level (\\d+)",
+"Beste Stufen ab Item-Level {1}"
+],
+[
+"Cannot roll (.+) modifiers",
+"Kann keine {1}-Mods bekommen"
+],
+[
+"level (\\d+)((?:, \\d+ (?:Str|Dex|Int))*)",
+"Level {1}{2}"
+],
 [
 "Profit: (.+)",
 "Gewinn: {1}"
@@ -1665,6 +1699,38 @@
 [
 "Show \"(.+)\" in the tree",
 "\"{1}\" im Baum zeigen"
+],
+[
+"(\\d+) bases",
+"{1} Basen"
+],
+[
+"(\\d+) of (\\d+) shown, search to narrow down",
+"{1} von {2} gezeigt, suche, um einzugrenzen"
+],
+[
+"Item copied in game: (.+)",
+"Im Spiel kopiertes Item: {1}"
+],
+[
+"Item read from the screen: (.+)",
+"Vom Bildschirm gelesenes Item: {1}"
+],
+[
+"(\\d+) of (\\d+) modifiers identified, (\\d+) open prefix and (\\d+) open suffix slots, crafting routes ready\\.",
+"{1} von {2} Mods erkannt, {3} freie Präfix- und {4} freie Suffix-Plätze, Crafting-Wege berechnet."
+],
+[
+"(\\d+) of (\\d+) modifiers identified, (\\d+) open prefix and (\\d+) open suffix slots\\.",
+"{1} von {2} Mods erkannt, {3} freie Präfix- und {4} freie Suffix-Plätze."
+],
+[
+"(\\d+) of (\\d+) modifiers identified(.*)\\. Working out crafting routes and their chances…",
+"{1} von {2} Mods erkannt{3}. Crafting-Wege und ihre Chancen werden berechnet…"
+],
+[
+"(\\d+) of (\\d+) modifiers identified\\.",
+"{1} von {2} Mods erkannt."
 ]
 ]
 }

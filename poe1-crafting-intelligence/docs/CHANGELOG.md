@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Send an item from the game to the app:** in game, hover an item and press **Ctrl+Alt+C** (the game's own copy key). The overlay saves it in the app and says "Saved … analysis started"; the app window reads the base, item level and modifiers, works out crafting routes with their chances and shows "Analysis complete" in a banner and in the overlay. With "Watch the screen" ticked, items shown on screen are saved the same way, also without a goal. The detected text stays editable in Item Analyzer (`POST /api/captures`, `GET /api/captures/latest`, `POST /api/captures/{id}/status`).
+- **Item Bases tab:** search every craftable base with its picture, item class, drop level, level and attribute requirements, base values, implicit, prefix/suffix limits, the item level that unlocks the best tiers, possible influences and blocked modifier types (`GET /api/base-reference`).
+- **Recipes show their parts:** each recipe lists its base, currencies, essences, fossils, beasts and bench crafts as coloured chips with the game pictures, and coloured kind labels (FOSSIL, ESSENCE, HARVEST, ELDRITCH, …), also for the Craft of Exile index (`knowledge/parts.py`).
+- **Faster start:** the game data loads in the background while the window opens, the start script no longer waits in steps of half a second, and a window that should be maximised is no longer restored first (about 6.3 s → 4.8 s until the window shows).
+- Text is about 1 px larger everywhere.
 - **Atlas tree in the game's look:** original passive icons, frames, cluster backgrounds, curved lines and the atlas background, from the picture sheets GGG publishes with its atlas tree export (loaded from GGG's image server, nothing copied into the project).
 - Fix: the app window opens at its saved size and place again, also when Edge is already open (the start script places it itself).
 - **No black window any more:** the server runs hidden and stops by itself, together with the overlay, 5 minutes after the app window was closed (PC sleep does not count). Messages go to `data\server.log`, errors show a message box.

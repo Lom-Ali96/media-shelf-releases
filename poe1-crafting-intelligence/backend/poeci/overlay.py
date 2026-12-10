@@ -1,5 +1,7 @@
 """Small always-on-top window for crafting: lists the rolls you want, and after Ctrl+Alt+C on an
-item in game it shows which of them the item has and what to do next.
+item in game it shows which of them the item has and what to do next. Every copied item is also
+saved in the app, which analyses it (base, item level, mods, crafting routes); this window says
+when it was saved and when the analysis is complete.
 
 It starts with the app, shows itself while Path of Exile is open (or when you click 'Show in
 overlay') and closes when the app is closed.
@@ -58,6 +60,8 @@ class Overlay:
         self.mods.pack(fill="x")
         self.next = self._label(FG, 10)
         self.info = self._label(MUTED, 8)
+        self.notice = self._label(COLOURS["hit"], 9)
+        self.capture_id, self.capture_at = None, 0.0
         bar = tk.Frame(root, bg=BG)
         bar.pack(fill="x", padx=6, pady=(0, 6))
         self.watching, self.sound = tk.BooleanVar(value=False), tk.BooleanVar(value=True)
@@ -107,6 +111,8 @@ class Overlay:
 
     def show_screen(self, r: dict | None) -> None:
         self.reading = False
+        if r and r.get("captured"):
+            self.saved(r["captured"])
         if not r or not r["seen"]:
             return  # nothing readable near the mouse: keep the last result
         key = [(m["state"], m["line"]) for m in r["mods"]]
@@ -144,9 +150,37 @@ class Overlay:
         for i in range(6):  # flash the verdict
             self.root.after(i * 250, lambda on=i % 2 == 0: self.verdict.config(bg="#2f5a2f" if on else BG))
 
-    def watch(self) -> None:
-        """Every 2 seconds: take over a new goal, show or hide, quit when the app is gone."""
+    def capture(self, text: str) -> None:
         try:
+            self.saved(call("/api/captures", {"text": text, "source": "copy"}))
+        except (OSError, ValueError):
+            self.notice.config(text="Could not save the item: is PoE Crafting running?", fg=COLOURS["missing"])
+
+    def saved(self, cap: dict) -> None:
+        self.capture_id, self.capture_at = cap["id"], time.time()
+        what = " · ".join(x for x in (cap["name"], cap["base"]) if x) or "item"
+        self.notice.config(text=f"Saved: {what}. Analysis started in the app.", fg=COLOURS["maybe"])
+
+    def follow_capture(self) -> None:
+        """Say when the app window has finished analysing the saved item."""
+        cap = call("/api/captures/latest")
+        if cap["id"] != self.capture_id:
+            self.capture_id = None
+        elif cap["status"] == "done":
+            self.notice.config(text=f"Analysis complete: {cap['note'] or 'see the app'}.", fg=COLOURS["hit"])
+            self.capture_id = None
+            self.alert()
+        elif cap["status"] == "failed":
+            self.notice.config(text=f"Analysis failed: {cap['note']}", fg=COLOURS["missing"])
+            self.capture_id = None
+        elif cap["status"] == "new" and time.time() - self.capture_at > 8:
+            self.notice.config(text="Saved. Open the PoE Crafting window to analyse it.", fg=COLOURS["go on"])
+
+    def watch(self) -> None:
+        """Every 2 seconds: take over a new goal, show or hide, follow a saved item, quit when the app is gone."""
+        try:
+            if self.capture_id:
+                self.follow_capture()
             goal = call("/api/overlay")
             self.offline = 0
             if goal != self.shown_goal:
@@ -187,7 +221,9 @@ class Overlay:
                 text = self.root.clipboard_get()
                 self.seq = seq
                 if is_item(text):
-                    self.check(text)
+                    self.capture(text)
+                    if self.shown_goal and self.shown_goal["wants"]:
+                        self.check(text)
             except tk.TclError:  # no text, or another program holds the clipboard for a moment
                 if seq == getattr(self, "failed", None):
                     self.seq = seq

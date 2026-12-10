@@ -84,6 +84,23 @@ MISSING_BASE_TAGS = {
 }
 
 
+def _base_stats(p: dict) -> tuple[tuple[str, str], ...]:
+    """The plain base's values in the game's words: defences, block, weapon damage and speed."""
+    span = lambda r: f"{r['min']}-{r['max']}" if r["min"] != r["max"] else str(r["min"])
+    out = [(n, span(p[k])) for k, n in (("armour", "Armour"), ("evasion", "Evasion Rating"), ("energy_shield", "Energy Shield"), ("ward", "Ward")) if p.get(k)]
+    if p.get("block"):
+        out.append(("Chance to Block", f"{p['block']}%"))
+    if p.get("physical_damage_max"):
+        out.append(("Physical Damage", f"{p['physical_damage_min']}-{p['physical_damage_max']}"))
+    if p.get("critical_strike_chance"):
+        out.append(("Critical Strike Chance", f"{p['critical_strike_chance'] / 100:g}%"))
+    if p.get("attack_time"):
+        out.append(("Attacks per Second", f"{1000 / p['attack_time']:.2f}"))
+    if p.get("movement_speed"):
+        out.append(("Movement Speed", f"{p['movement_speed']}%"))
+    return tuple(out)
+
+
 @dataclass(frozen=True)
 class Base:
     id: str
@@ -101,6 +118,8 @@ class Base:
     extra_affixes: tuple[int, int] = (0, 0)  # more or fewer prefixes / suffixes on a rare
     blocked_tags: frozenset[str] = frozenset()  # modifiers with one of these tags cannot roll
     influence_tags: frozenset[str] = frozenset()  # Astrolabe Amulet: has every influence
+    requirements: tuple[int, int, int, int] = (0, 0, 0, 0)  # level, strength, dexterity, intelligence of the plain base
+    stats: tuple[tuple[str, str], ...] = ()  # base values as shown in the game: ("Energy Shield", "80-92"), ...
 
     @property
     def game_name(self) -> str:
@@ -130,6 +149,8 @@ class GameData:
                 attack_time_ms=(v.get("properties") or {}).get("attack_time"),
                 description=(v.get("properties") or {}).get("description") or "",
                 art=(v.get("visual_identity") or {}).get("dds_file") or "",
+                requirements=tuple(int((v.get("requirements") or {}).get(k) or 0) for k in ("level", "strength", "dexterity", "intelligence")),
+                stats=_base_stats(v.get("properties") or {}),
             )
             for k, v in raw["base_items.json"].items()
         }

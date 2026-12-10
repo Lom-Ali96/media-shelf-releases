@@ -36,6 +36,9 @@
 ## Screen and screenshot reading
 - Text recognition is Windows' own (only the languages installed in Windows; English game text was read correctly with the German engine in tests). It was tested on item pictures from the og itemcraft spreadsheet, **not yet on the live game**: tooltip size, screen scaling and game font may change how well it reads.
 - The live overlay looks at a 1500 × 1400 pixel area around the mouse. Items shown far from the mouse are not seen.
+- Items saved from the screen are less exact than Ctrl+Alt+C: tiers are unknown, a magic item whose name hides the base is not recognised, and the rarity is guessed from the name lines. Check the text in Item Analyzer.
+- Only the newest saved item is kept, and it is analysed only while the app window is open (the overlay says so after 8 seconds).
+- Item Bases: requirements are those of the plain base; modifiers can raise the level needed.
 - A line that only looks like a mod is shown as uncertain; its tier is not known. Values above the normal range (e.g. influence or elevated mods) are shown as uncertain too.
 - The German translation covers the web app. The small overlay window stays English.
 

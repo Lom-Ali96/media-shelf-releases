@@ -127,3 +127,15 @@ def read_mods(gd: GameData, lines: list[str], base_name: str | None = None) -> d
             rows.append({"line": raw, "mod_type": m.type, "text": m.text, "tier": None, "of": None, "sure": False,
                          "score": round(difflib.SequenceMatcher(None, _shape(line), best[0]).ratio(), 2)})
     return {"base": base.name if base else None, "item_level": ilvl, "mods": rows}
+
+
+def as_item_text(gd: GameData, lines: list[str], read: dict) -> str:
+    """The read tooltip written like the game's Ctrl+C text, so the app can analyse it and the user can correct it.
+    Only lines that look like a modifier are kept; a rare shows its name and base on two lines, a magic item on one."""
+    base = gd.bases_by_name[read["base"]]
+    at = next((i for i, ln in enumerate(lines) if ln.strip() == base.name), None)
+    rarity = "Normal" if not read["mods"] else "Rare" if at else "Magic"
+    head = [lines[at - 1].strip(), base.name] if at else [next((ln.strip() for ln in lines if ln.strip().endswith(base.name)), base.name)]
+    ilvl = f"Item Level: {read['item_level']}\n--------\n" if read["item_level"] else ""
+    mods = "\n".join(_fix_digits(m["line"].strip()) for m in read["mods"])
+    return f"Item Class: {base.item_class}\nRarity: {rarity}\n" + "\n".join(head) + f"\n--------\n{ilvl}{mods}\n"

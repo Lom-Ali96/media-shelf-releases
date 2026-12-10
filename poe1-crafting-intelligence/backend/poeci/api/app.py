@@ -21,14 +21,14 @@ from pydantic import BaseModel, Field
 
 from .. import config
 from ..engine import workbench
-from ..engine.actions import ACTIONS, ELDRITCH_TIERS, InvalidAction, dominant_side, eldritch_tier
+from ..engine.actions import ACTIONS, ELDRITCH_TIERS, INFLUENCES, InvalidAction, dominant_side, eldritch_tier
 from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
-from ..knowledge import act_route, atlas, catalogue, importer, patchnotes, sheet
+from ..knowledge import act_route, atlas, catalogue, importer, parts, patchnotes, sheet
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -150,6 +150,14 @@ class RecipeIn(BaseModel):
     compare: bool = True
     budget_s: float = Field(2.0, ge=0.2, le=3.0)
 
+class CaptureIn(BaseModel):
+    text: str = Field(max_length=20_000)
+    source: Literal["copy", "screen"] = "copy"
+
+class CaptureStatusIn(BaseModel):
+    status: Literal["analysing", "done", "failed"]
+    note: str = Field("", max_length=500)
+
 class ScreenIn(BaseModel):
     lines: list[str] | None = Field(None, max_length=400)  # None: read the screen around the mouse now
 
@@ -215,14 +223,23 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     app = FastAPI(title="PoE1 Crafting Intelligence", version=versions.ENGINE_VERSION)
     st = app.state.st = State()
     st.conn = conn or db.connect()
-    if game_data is not None:
-        st.gd = game_data
+    st.gd, loading = game_data, threading.Event()
+    if game_data is None and (snap := importer.latest_snapshot()):
+        def load() -> None:
+            try:
+                st.gd = GameData.from_dir(snap)
+            finally:
+                loading.set()
+        threading.Thread(target=load, daemon=True).start()  # about 2 s: the app window opens meanwhile
     else:
-        snap = importer.latest_snapshot()
-        st.gd = GameData.from_dir(snap) if snap else None
+        loading.set()
+
+    def loaded() -> GameData | None:
+        loading.wait(120)
+        return st.gd
 
     def gd() -> GameData:
-        if st.gd is None:
+        if loaded() is None:
             raise HTTPException(503, "No game data imported. Run: python -m poeci.knowledge.importer")
         return st.gd
 
@@ -254,7 +271,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
 
     @app.get("/api/status")
     def status():
-        s = versions.status(st.conn, st.gd.version if st.gd else None)
+        s = versions.status(st.conn, loaded().version if loaded() else None)
         s["league"] = league() or None
         s["last_update"] = st.last_update
         s["patch_notes"] = patch_notes()
@@ -276,7 +293,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             remote = versions.check_remote(st.conn)
             if remote is None:
                 problems.append("could not reach the game-data source")
-            elif st.gd is None or versions.is_newer(remote, st.gd.version) or (remote == st.gd.version and importer.missing_files(remote)):
+            elif loaded() is None or versions.is_newer(remote, st.gd.version) or (remote == st.gd.version and importer.missing_files(remote)):
                 try:
                     st.gd = importer.install_latest()
                     done.append(f"installed game data {st.gd.version}")
@@ -345,7 +362,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
 
     @app.get("/api/coverage")
     def coverage():
-        return coverage_report(st.gd)
+        return coverage_report(loaded())
 
     @app.get("/api/mechanics")
     def mechanics():
@@ -366,14 +383,40 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 "hand_kept_lists_current": versions.major_minor(g.version) == catalogue.LISTS["reviewed_for_patch"]}
 
     # ------------------------------------------------------------ knowledge
+    def icon_of(b) -> str:
+        """The game's own image server serves every item picture under its path in the game files."""
+        return "https://web.poecdn.com/image/" + b.art.removesuffix(".dds") + ".png" if b.art.startswith("Art/") else ""
+
     @app.get("/api/bases")
     def bases(q: str = "", limit: int = 50):
         return [
             {"id": b.id, "name": b.name, "item_class": b.item_class, "domain": b.domain, "drop_level": b.drop_level, "tags": b.tags,
-             # the game's own image server serves every item picture under its path in the game files
-             "icon": "https://web.poecdn.com/image/" + b.art.removesuffix(".dds") + ".png" if b.art.startswith("Art/") else ""}
+             "icon": icon_of(b)}
             for b in gd().search_bases(q, limit)
         ]
+
+    @app.get("/api/base-reference")
+    def base_reference(q: str = "", item_class: str = "", limit: int = 60):
+        """Craftable bases with what limits crafting on them: requirements, affix slots, influences,
+        blocked modifier types and the item level that unlocks the highest modifier tiers."""
+        g, q = gd(), q.lower().strip()
+        hits = [b for b in g.craftable_bases if b.item_class != "HiddenItem" and (not item_class or b.item_class == item_class)
+                and (not q or q in b.name.lower() or q in b.item_class.lower() or any(q in g.mods[i].text.lower() for i in b.implicits if i in g.mods))]
+        hits.sort(key=lambda b: (b.item_class, -b.drop_level, b.name))
+        out = []
+        for b in hits[:min(limit, 200)]:
+            view = ItemView(g, ItemState(b.id, 100, "rare"))
+            pool = eligible_pool(g, view.item)
+            lvl, st, dx, it = b.requirements
+            out.append({
+                "name": b.name, "item_class": b.item_class, "icon": icon_of(b), "drop_level": b.drop_level,
+                "requires": {"level": lvl, "strength": st, "dexterity": dx, "intelligence": it},
+                "stats": [list(x) for x in b.stats], "implicits": [g.mods[i].text for i in b.implicits if i in g.mods],
+                "prefixes": view.max_affixes("prefix"), "suffixes": view.max_affixes("suffix"),
+                "influences": [i for i in INFLUENCES if b.influence_tags or g.influence_tag(b, i)],
+                "blocked": sorted(b.blocked_tags), "mods": len(pool),
+                "top_tier_ilvl": max((e.mod.required_level for e in pool), default=0)})
+        return {"classes": sorted({b.item_class for b in g.craftable_bases} - {"HiddenItem"}), "total": len(hits), "bases": out}
 
     @app.get("/api/mods")
     def mods(q: str, limit: int = 100):
@@ -520,21 +563,62 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         warning = "" if g.bases[state.base_id].name == goal["base"] else f"Your goal is set for {goal['base']}."
         return {"name": goal["name"], "warning": warning, **check_item(g, state, wants, recipe)}
 
+    # ------------------------------------------------------------ item captured in game (overlay -> app window)
+    def latest_capture() -> dict | None:
+        saved = db.get_setting(st.conn, "capture")
+        return json.loads(saved) if saved else None
+
+    def save_capture(text: str, source: str) -> dict:
+        """Keep the newest item copied or read in game; the app window analyses it and reports back."""
+        g, old = gd(), latest_capture()
+        parsed = ItemParser(g).parse(text)
+        cap = {"id": (old["id"] + 1) if old else 1, "at": datetime.now(timezone.utc).isoformat(), "source": source, "text": text,
+               "name": parsed.name or "", "base": g.bases[parsed.base_id].name if parsed.base_id in g.bases else "",
+               "item_level": parsed.item_level, "status": "new", "note": ""}
+        db.set_setting(st.conn, "capture", json.dumps(cap))
+        return cap
+
+    @app.post("/api/captures")
+    def capture_item(body: CaptureIn):
+        if not (body.text.startswith("Item Class:") and "Rarity:" in body.text):
+            raise HTTPException(422, "This is not a Path of Exile item. In game, hover the item and press Ctrl+Alt+C.")
+        return save_capture(body.text, body.source)
+
+    @app.get("/api/captures/latest")
+    def capture_latest():
+        return latest_capture() or {"id": 0}
+
+    @app.post("/api/captures/{cid}/status")
+    def capture_status(cid: int, body: CaptureStatusIn):
+        cap = latest_capture()
+        if cap is None or cap["id"] != cid:
+            raise HTTPException(404, "A newer item was captured in the meantime.")
+        cap.update(status=body.status, note=body.note)
+        db.set_setting(st.conn, "capture", json.dumps(cap))
+        return cap
+
     @app.post("/api/overlay/screen")
     async def overlay_screen(body: ScreenIn):
         """Live overlay: the item text on screen compared with the goal. Only looks at the screen; never acts in the game.
         'maybe' rows are lines that only look like a wanted mod: the overlay asks the user to confirm them."""
         goal = overlay_goal()
-        if goal is None:
-            raise HTTPException(422, "No goal set. In the app, open Route Planner or Recipes and click 'Show in overlay'.")
         lines = body.lines
         if lines is None:
             try:
                 lines = await asyncio.to_thread(screen.read_text, None)
             except (screen.ScreenError, subprocess.TimeoutExpired) as e:
                 raise HTTPException(422, str(e))
-        g, b = gd(), _base(goal["base"])
-        read = screen.read_mods(g, [ln[:300] for ln in lines], goal["base"])
+        g = gd()
+        read = screen.read_mods(g, [ln[:300] for ln in lines], goal["base"] if goal else None)
+        captured = None
+        if read["base"] and read["mods"]:  # an item tooltip: keep it for the app unless it is the one kept last time
+            text = screen.as_item_text(g, lines, read)
+            last = latest_capture()
+            if not last or last["source"] != "screen" or last["text"] != text:
+                captured = save_capture(text, "screen")
+        if goal is None:
+            return {"name": "", "base": read["base"], "seen": 0, "lines": len(lines), "mods": [], "captured": captured}
+        b = _base(goal["base"])
         wants, _ = overlay_parts(goal)
         texts = worst_accepted_mods(g, ItemState(b.id, goal["item_level"], influences=frozenset(i.lower() for i in goal["influences"])), wants)
         rows = []
@@ -545,7 +629,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                      else "maybe" if found else "bench" if w.bench else "missing")
             rows.append({"mod_type": w.mod_type, "text": texts[w.mod_type].text if w.mod_type in texts else w.mod_type, "state": state,
                          "line": found[0]["line"] if found else ""})
-        return {"name": goal["name"], "base": read["base"], "seen": len(read["mods"]), "lines": len(lines), "mods": rows}
+        return {"name": goal["name"], "base": read["base"], "seen": len(read["mods"]), "lines": len(lines), "mods": rows, "captured": captured}
 
     @app.post("/api/items/trade_link")
     def item_trade_link(body: ParseIn):
@@ -688,6 +772,14 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def guides():
         """Guide library: Craft of Exile's guide index (links) and our recipes/notes from the written guides."""
         out, lg = json.loads(GUIDES.read_text(encoding="utf-8")), league()
+        for r in out["recipes"]:
+            r["parts"] = parts.recipe_parts(r)
+            r["labels"] = parts.labels([k for k, _ in r["parts"]] + (["influenced"] if r["influences"] else []))
+        for r in out["notes_only"]:
+            r["labels"] = parts.labels([], *r["summary"])
+        for c in out["sheet"]["crafts"]:
+            c["parts"] = [[parts.kind_of(n), n] for n in c["uses"]]
+            c["labels"] = parts.labels([k for k, _ in c["parts"]], *c["summary"])
         prices = {n: poeninja.price_of(st.conn, lg, n) for n in {e["icon"] for e in out["handbook"]["entries"]} - {""}} if lg else {}
         return out | {"league": lg, "prices": {n: p["chaos_value"] for n, p in prices.items() if p}}
 
@@ -1039,7 +1131,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         done, errors = {}, {}
         for c in body.categories:
             try:
-                done[c] = client.fetch(league(), c, st.gd.version if st.gd else None, force=body.force)
+                done[c] = client.fetch(league(), c, loaded().version if loaded() else None, force=body.force)
             except Exception as e:  # noqa: BLE001 - reported to the UI
                 errors[c] = str(e)
         return {"snapshots": done, "errors": errors}
