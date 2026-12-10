@@ -1,9 +1,11 @@
 """HTTP API + single-page UI. Start with:  python -m poeci  (see INSTALLATION.md)."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import random
+import re
 import subprocess
 import sys
 import threading
@@ -13,10 +15,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
+from .. import config
 from ..engine import workbench
 from ..engine.actions import ACTIONS, ELDRITCH_TIERS, InvalidAction, dominant_side, eldritch_tier
 from ..engine.advisor import check_item
@@ -29,7 +32,7 @@ from ..knowledge import act_route, atlas, catalogue, importer, sheet
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
-from ..parsing import pob, recipe_text
+from ..parsing import pob, recipe_text, screen
 from ..parsing.clipboard import ItemParser
 from ..storage import db
 from ..updates import versions
@@ -650,6 +653,42 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         if data is None:
             raise HTTPException(404, "no such picture")
         return Response(data, media_type="image/" + name.rsplit(".", 1)[1].replace("jpg", "jpeg"), headers={"Cache-Control": "no-cache"})
+
+    # ------------------------------------------------------------ screenshots: kept with a recipe, read into mods
+    PICTURE_KINDS = {b"\x89PNG": "png", b"\xff\xd8\xff": "jpg", b"BM": "bmp"}
+
+    async def picture_body(request: Request) -> tuple[bytes, str]:
+        data = await request.body()
+        kind = next((k for magic, k in PICTURE_KINDS.items() if data.startswith(magic)), None)
+        if kind is None or len(data) > 15_000_000:
+            raise HTTPException(422, "send a PNG, JPEG or BMP picture of at most 15 MB")
+        return data, kind
+
+    @app.post("/api/recipes/pictures")
+    async def picture_save(request: Request):
+        """Stores a screenshot next to the database (never uploaded anywhere); the name is its content hash."""
+        data, kind = await picture_body(request)
+        name = hashlib.sha256(data).hexdigest()[:24] + "." + kind
+        folder = config.DATA_DIR / "recipe_pictures"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(data)
+        return {"ref": name}
+
+    @app.get("/api/recipes/pictures/{name}")
+    def picture_get(name: str):
+        if not re.fullmatch(r"[0-9a-f]{24}\.(png|jpg|bmp)", name) or not (path := config.DATA_DIR / "recipe_pictures" / name).is_file():
+            raise HTTPException(404, "no such picture")
+        return Response(path.read_bytes(), media_type={"png": "image/png", "jpg": "image/jpeg", "bmp": "image/bmp"}[name[-3:]])
+
+    @app.post("/api/screen/read")
+    async def screen_read(request: Request, base: str | None = None):
+        """Text in a picture and the mods it shows; uncertain lines are marked for the user to check."""
+        data, _ = await picture_body(request)
+        try:
+            lines = await asyncio.to_thread(screen.read_text, data)
+        except (screen.ScreenError, subprocess.TimeoutExpired) as e:
+            raise HTTPException(422, str(e))
+        return {"lines": lines, **screen.read_mods(gd(), lines, base)}
 
     # ------------------------------------------------------------ strategies, atlas tree, acts
     @app.get("/api/strategies")

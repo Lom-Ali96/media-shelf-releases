@@ -339,6 +339,15 @@
           <label>&nbsp;<button class="primary" id="rxSuggest">Suggest steps</button></label>
         </div>
         <div id="rxNotes" class="small"></div>
+        <h3>Sources: screenshots, links, notes</h3>
+        <p class="small muted">Add a screenshot of the finished item (or paste one with Ctrl+V here). The app reads its text and suggests the wanted mods. Screenshots stay on this PC and are saved with the recipe.</p>
+        <div class="row">
+          <label>Screenshot <input type="file" id="rxPicFile" accept="image/png,image/jpeg,image/bmp"></label>
+          <label>&nbsp;<button id="rxLinkAdd" title="Keeps the source link above with this recipe">Keep the link</button></label>
+        </div>
+        <div id="rxRead" class="small"></div>
+        <div id="rxSourceList" class="small"></div>
+        <label class="small">Your notes <textarea id="rxOwnNotes" style="min-height:60px" placeholder="What worked, prices you paid, what to try next…"></textarea></label>
       </div>
       <div class="card">
         <h2>Saved recipes</h2>
@@ -1076,7 +1085,7 @@ function renderRx() {
 const parseWants = (text) => text.split(",").map(x => x.trim()).filter(Boolean).map(x => { const [t, tier, frac] = x.split(":").map(y => y.trim()); return {mod_type: t.trim(), max_tier: tier ? +tier : 99, fractured: frac === "fractured"}; });
 const wantsText = (wants) => wants.map(w => `${w.mod_type}:${w.max_tier}${w.fractured ? ":fractured" : ""}`).join(", ");
 let rxId = null, rxProgress = [], rxSources = [];  // the saved recipe that is open, its ticked steps and attached sources
-const rxBody = () => ({id: rxId, notes: $("rxOwnNotes")?.value || "", sources: rxSources, name: $("rxName").value || "My recipe", base: $("rxBase").value.trim(), item_level: +$("rxIlvl").value,
+const rxBody = () => ({id: rxId, notes: $("rxOwnNotes").value, sources: rxSources, name: $("rxName").value || "My recipe", base: $("rxBase").value.trim(), item_level: +$("rxIlvl").value,
   influences: $("rxInfl").value.split(",").map(x => x.trim()).filter(Boolean), wants: parseWants($("rxWants").value),
   steps: rxSteps.map(({action, params, repeat, mods, check, on_fail}) => ({action, params: params || {}, repeat, mods: mods || [], check: check || [], on_fail: on_fail || "restart"})),
   source_url: $("rxUrl").value || null, source_text: $("rxText").value || null});
@@ -1087,8 +1096,8 @@ $("rxSuggest").onclick = async () => {
     if (r.base) $("rxBase").value = r.base;
     const ilvl = $("rxText").value.match(/(?:ilvl|item level)\s*(\d{1,3})/i);
     if (ilvl) $("rxIlvl").value = ilvl[1];
-    rxSteps = r.steps; newRecipe();
-    await loadBenchOpts(); renderRx();
+    rxSteps = r.steps;  // the open recipe (if any) keeps its sources; Save changes it
+    await loadBenchOpts(); renderRx(); renderGuide();
     $("rxNotes").innerHTML = (r.steps.length ? `<span class="good">${r.steps.length} steps suggested.</span> ` : '<span class="warn">No known crafting method found in the text.</span> ') +
       (r.notes.length ? `<ul class="warnings">${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "") +
       '<span class="muted">Check each step: set the wanted mods, pick bench crafts, and choose what each repeat should stop on.</span>';
@@ -1135,14 +1144,14 @@ async function loadRecipes() {
       $("rxName").value = d.name; $("rxBase").value = d.base; $("rxIlvl").value = d.item_level; $("rxInfl").value = d.influences.join(", ");
       $("rxWants").value = wantsText(d.wants);
       $("rxUrl").value = d.source_url || ""; $("rxText").value = d.source_text || "";
-      rxSteps = d.steps; rxId = d.id; rxProgress = d.progress; rxSources = d.sources; if ($("rxOwnNotes")) $("rxOwnNotes").value = d.notes;
+      rxSteps = d.steps; rxId = d.id; rxProgress = d.progress; rxSources = d.sources; $("rxOwnNotes").value = d.notes; renderSources();
       await loadBenchOpts(); renderRx(); renderGuide();
       $("rxGuideCard").scrollIntoView({behavior: "smooth", block: "start"});
     });
   } catch (e) { $("rxLibrary").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
 $("rxFilterGo").onclick = loadRecipes;
-const newRecipe = () => { rxId = null; rxProgress = []; rxSources = []; renderGuide(); };  // a suggestion or a library guide is not the saved one
+const newRecipe = () => { rxId = null; rxProgress = []; rxSources = []; renderGuide(); renderSources(); };  // a suggestion or a library guide is not the saved one
 // ---- craft guide: the saved steps as a checklist with action, currency, expected result and decision points
 const modList = (list) => list.map(esc).join(", ");
 function stepGuide(s, i) {
@@ -1171,6 +1180,49 @@ async function saveProgress(done) {
   catch (e) { $("rxGuideCount").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
 $("rxGuideReset").onclick = () => saveProgress([]);
+// ---- sources: screenshots (stored on this PC), links and notes kept with the recipe
+function renderSources() {
+  $("rxSourceList").innerHTML = rxSources.map((s, i) => `<div class="row" style="align-items:center">
+    ${s.kind === "picture" ? `<a href="/api/recipes/pictures/${esc(s.ref)}" target="_blank"><img src="/api/recipes/pictures/${esc(s.ref)}" alt="Screenshot" style="max-height:70px;max-width:160px"></a>`
+      : `<a href="${esc(s.ref)}" target="_blank" rel="noopener">${esc(s.ref)}</a>`}
+    <input data-src="${i}" size="30" placeholder="note" value="${esc(s.note || "")}"> <button data-srcdel="${i}" aria-label="Remove source">✕</button></div>`).join("")
+    + (rxSources.length ? '<p class="muted">Click Save to library to keep changes to the sources.</p>' : "");
+  $("rxSourceList").querySelectorAll("[data-src]").forEach(el => el.onchange = () => rxSources[+el.dataset.src].note = el.value);
+  $("rxSourceList").querySelectorAll("[data-srcdel]").forEach(b => b.onclick = () => { rxSources.splice(+b.dataset.srcdel, 1); renderSources(); });
+}
+$("rxLinkAdd").onclick = () => {
+  const url = $("rxUrl").value.trim();
+  if (!/^https?:\/\//.test(url)) return $("rxRead").innerHTML = '<span class="warn">Put a web address starting with https:// into Source link first.</span>';
+  if (!rxSources.some(s => s.ref === url)) rxSources.push({kind: "link", ref: url, note: ""});
+  renderSources();
+};
+async function addPicture(blob) {
+  $("rxRead").innerHTML = '<span class="muted">Reading the screenshot…</span>';
+  try {
+    const send = (url) => fetch(url, {method: "POST", body: blob}).then(async r => r.ok ? r.json() : Promise.reject(new Error((await r.json()).detail)));
+    const [{ref}, read] = await Promise.all([send("/api/recipes/pictures"), send("/api/screen/read?" + new URLSearchParams($("rxBase").value.trim() ? {base: $("rxBase").value.trim()} : {}))]);
+    rxSources.push({kind: "picture", ref, note: ""}); renderSources();
+    $("rxText").value = ($("rxText").value ? $("rxText").value + "\n\n" : "") + read.lines.join("\n");
+    $("rxRead").innerHTML = `<p>${read.base ? `Base: <b>${esc(read.base)}</b>` : '<span class="warn">No base found in the picture: type it in step 2.</span>'}${read.item_level ? `, item level ${read.item_level}` : ""}</p>
+      ${read.mods.length ? `<table><tr><th>Use</th><th>Line in the picture</th><th>Mod type (change it if wrong)</th><th>Tier</th></tr>${read.mods.map((m, i) => `<tr>
+        <td><input type="checkbox" data-use="${i}" checked aria-label="Use this mod"></td><td>${esc(m.line)}</td>
+        <td><input data-type="${i}" size="28" value="${esc(m.mod_type)}"> ${m.sure ? '<span class="pill ok">sure</span>' : `<span class="pill part" title="Looks like: ${esc(m.text)}">check this</span>`}</td>
+        <td>${m.tier ? `${m.tier} of ${m.of}` : '<span class="muted">?</span>'}</td></tr>`).join("")}</table>
+        <button class="primary" id="rxUseRead">Use as wanted mods</button>` : '<p class="warn">No mod lines recognised. Is the item text readable in the picture?</p>'}`;
+    if ($("rxUseRead")) $("rxUseRead").onclick = () => {
+      if (read.base) $("rxBase").value = read.base;
+      if (read.item_level) $("rxIlvl").value = read.item_level;
+      $("rxWants").value = wantsText(read.mods.map((m, i) => ({mod_type: $("rxRead").querySelector(`[data-type="${i}"]`).value.trim(), max_tier: m.tier || 99, use: $("rxRead").querySelector(`[data-use="${i}"]`).checked}))
+        .filter(w => w.use && w.mod_type));
+      $("rxBase").onchange(); $("rxWants").scrollIntoView({behavior: "smooth", block: "center"});
+    };
+  } catch (e) { $("rxRead").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+$("rxPicFile").onchange = () => { if ($("rxPicFile").files[0]) addPicture($("rxPicFile").files[0]); $("rxPicFile").value = ""; };
+$("recipes").addEventListener("paste", (ev) => {
+  const file = [...(ev.clipboardData?.files || [])].find(f => f.type.startsWith("image/"));
+  if (file) { ev.preventDefault(); addPicture(file); }
+});
 
 // ---------------------------------------------------------------- guide library
 let guideData = null;

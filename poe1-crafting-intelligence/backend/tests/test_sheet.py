@@ -96,3 +96,21 @@ def test_craft_guide_keeps_ticks_and_sources(gd, conn):
     saved = c.get("/api/recipes").json()
     assert len(saved) == 1 and saved[0]["progress"] == [1]
     assert c.put("/api/recipes/999/progress", json={"done": []}).status_code == 404
+
+
+def test_screen_lines_become_mods(gd):
+    from poeci.parsing import screen
+    r = screen.read_mods(gd, ["Test Ring", "Item Level:", "86", "Evasion Rating: 268", "+1OO to maximum Life", "+99 to maxlmum Lfe", "nonsense words"])
+    assert (r["base"], r["item_level"]) == ("Test Ring", 86)
+    assert [(m["line"], m["sure"]) for m in r["mods"]] == [("+1OO to maximum Life", True), ("+99 to maxlmum Lfe", False)]
+
+
+def test_screenshots_are_kept_and_checked(gd, conn, tmp_path, monkeypatch):
+    from poeci import config
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    c = TestClient(create_app(gd, conn))
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+    ref = c.post("/api/recipes/pictures", content=png).json()["ref"]
+    assert c.get(f"/api/recipes/pictures/{ref}").content == png
+    assert c.post("/api/recipes/pictures", content=b"<html>").status_code == 422
+    assert c.get("/api/recipes/pictures/..%2Fpoeci.sqlite3").status_code == 404
