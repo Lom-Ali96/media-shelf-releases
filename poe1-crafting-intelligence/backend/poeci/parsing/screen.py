@@ -21,6 +21,17 @@ SURE, MAYBE = 1.0, 0.72  # similarity needed to suggest a mod for a line that do
 # Windows.Media.Ocr through Windows PowerShell 5.1 (WinRT); prints one recognised line per output line
 _OCR = r"""
 $ErrorActionPreference = 'Stop'
+if ($args[1] -eq 'screen') {  # first take a picture of the area around the mouse, where the game shows the item text
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  Add-Type -Namespace Poeci -Name Dpi -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'
+  $null = [Poeci.Dpi]::SetProcessDPIAware()  # real pixels on scaled screens
+  $at = [System.Windows.Forms.Cursor]::Position
+  $screen = [System.Windows.Forms.Screen]::FromPoint($at).Bounds
+  $box = [System.Drawing.Rectangle]::Intersect($screen, [System.Drawing.Rectangle]::new($at.X - 750, $at.Y - 1100, 1500, 1400))
+  $shot = New-Object System.Drawing.Bitmap $box.Width, $box.Height
+  $g = [System.Drawing.Graphics]::FromImage($shot); $g.CopyFromScreen($box.Location, [System.Drawing.Point]::Empty, $box.Size); $g.Dispose()
+  $shot.Save($args[0], [System.Drawing.Imaging.ImageFormat]::Png); $shot.Dispose()
+}
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
 $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
@@ -44,15 +55,18 @@ class ScreenError(Exception):
     pass
 
 
-def read_text(image: bytes) -> list[str]:
-    """Text lines in a PNG/JPEG/BMP picture."""
+def read_text(image: bytes | None) -> list[str]:
+    """Text lines in a PNG/JPEG/BMP picture, or (None) on the screen around the mouse pointer.
+    The screen picture is only read here and deleted at once; nothing is sent anywhere."""
     if sys.platform != "win32":
         raise ScreenError("reading pictures needs Windows' built-in text recognition")
     with tempfile.TemporaryDirectory() as d:
         pic, script = Path(d, "item.png"), Path(d, "ocr.ps1")
-        pic.write_bytes(image)
+        if image is not None:
+            pic.write_bytes(image)
         script.write_text(_OCR, encoding="utf-8-sig")
-        run = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script), str(pic)],
+        run = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script), str(pic),
+                              "file" if image is not None else "screen"],
                              capture_output=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if run.returncode:
         raise ScreenError("the picture could not be read: " + run.stderr.decode("utf-8", "replace").strip()[-300:])

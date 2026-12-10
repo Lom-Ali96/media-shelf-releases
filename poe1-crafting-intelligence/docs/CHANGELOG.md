@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Remembers your settings:** last tab, window size, position and maximised state (restored by `scripts/start.ps1`), appearance (dark, light or like Windows) and language (`GET/POST /api/ui`).
+- **German:** the whole app can be switched to German (Settings). Game names (items, mods, currencies, league mechanics) stay English so they match the English game client (`knowledge/i18n_de.json`, `GET /api/i18n/de`).
+- **Game pictures** for item groups and classes, taken from each base's picture path in the game data and served by the game's own image server; a plain gold diamond when a picture is missing.
+- **Craft guide:** a saved recipe becomes a checklist with action, currency, expected result and decision points ("stop as soon as it appears", "check, else go back to step N"); ticks are saved (`PUT /api/recipes/{id}/progress`). Saving an opened recipe now changes it instead of adding a copy.
+- **Sources on a recipe:** screenshots (stored in `data/recipe_pictures/`, never uploaded), links and own notes. A screenshot of an item is read with Windows' built-in text recognition into base, item level and wanted mods; lines the app is not sure about are marked for checking (`POST /api/recipes/pictures`, `POST /api/screen/read`).
+- **Simulator:** each result says whether it is reliable (exact chance from the game's mod weights) or an estimate (simulated, with assumptions), shows the cost per try, the game data version, the patch the rules were checked for and the price league.
+- **Live overlay:** with "Watch the screen" ticked it reads the item text around the mouse every 2 seconds while Path of Exile is the active window, compares it with the goal, flashes and (optionally) beeps when a wanted mod appears, and asks ✓/✗ for lines it is not sure about (`POST /api/overlay/screen`). It only looks; it never sends keys or clicks.
+
 - **App symbol:** a hammer and anvil on a medallion in the game's style (own drawing, not the official logo), shown in the app window (`/icon.svg`) and available for the desktop shortcut (`scripts/icon.ico`).
 - **The whole "og itemcraft" spreadsheet with its pictures** opens inside the app (Recipes tab): all 47 tabs, offline after the first save, with a button for the newest version (`GET/POST /api/sheet`, `GET /api/sheet/image/{name}`). The file stays in `data/` on this PC and is not in the repository.
 - Each of the 42 spreadsheet crafts lists the modifiers of the finished item, read from its picture, and the search finds them.

@@ -150,6 +150,9 @@ class RecipeIn(BaseModel):
     compare: bool = True
     budget_s: float = Field(2.0, ge=0.2, le=3.0)
 
+class ScreenIn(BaseModel):
+    lines: list[str] | None = Field(None, max_length=400)  # None: read the screen around the mouse now
+
 class OverlayIn(BaseModel):
     name: str = Field("My craft", max_length=200)
     base: str
@@ -490,6 +493,33 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         wants, recipe = overlay_parts(goal)
         warning = "" if g.bases[state.base_id].name == goal["base"] else f"Your goal is set for {goal['base']}."
         return {"name": goal["name"], "warning": warning, **check_item(g, state, wants, recipe)}
+
+    @app.post("/api/overlay/screen")
+    async def overlay_screen(body: ScreenIn):
+        """Live overlay: the item text on screen compared with the goal. Only looks at the screen; never acts in the game.
+        'maybe' rows are lines that only look like a wanted mod: the overlay asks the user to confirm them."""
+        goal = overlay_goal()
+        if goal is None:
+            raise HTTPException(422, "No goal set. In the app, open Route Planner or Recipes and click 'Show in overlay'.")
+        lines = body.lines
+        if lines is None:
+            try:
+                lines = await asyncio.to_thread(screen.read_text, None)
+            except (screen.ScreenError, subprocess.TimeoutExpired) as e:
+                raise HTTPException(422, str(e))
+        g, b = gd(), _base(goal["base"])
+        read = screen.read_mods(g, [ln[:300] for ln in lines], goal["base"])
+        wants, _ = overlay_parts(goal)
+        texts = worst_accepted_mods(g, ItemState(b.id, goal["item_level"], influences=frozenset(i.lower() for i in goal["influences"])), wants)
+        rows = []
+        for w in wants:
+            found = [m for m in read["mods"] if m["mod_type"] == w.mod_type]
+            sure = [m for m in found if m["sure"] and m["tier"]]
+            state = ("hit" if any(m["tier"] <= w.max_tier for m in sure) else "low tier" if sure
+                     else "maybe" if found else "bench" if w.bench else "missing")
+            rows.append({"mod_type": w.mod_type, "text": texts[w.mod_type].text if w.mod_type in texts else w.mod_type, "state": state,
+                         "line": found[0]["line"] if found else ""})
+        return {"name": goal["name"], "base": read["base"], "seen": len(read["mods"]), "lines": len(lines), "mods": rows}
 
     @app.post("/api/items/trade_link")
     def item_trade_link(body: ParseIn):

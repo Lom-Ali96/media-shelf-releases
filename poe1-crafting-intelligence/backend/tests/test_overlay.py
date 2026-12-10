@@ -56,3 +56,14 @@ def test_api_sets_goal_and_checks(gd, conn, monkeypatch):
     assert c.post("/api/overlay/check", json={"text": "Item Class: Maps"}).status_code == 422
     shown = c.get("/api/overlay").json()
     assert shown["mods"] == [{"state": "wanted", "text": "+(42-45)% to Fire Resistance or better"}]
+
+
+def test_screen_text_is_compared_with_the_goal(gd, conn, monkeypatch):
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: type("P", (), {"poll": lambda self: None})())
+    c = TestClient(create_app(gd, conn))
+    assert c.post("/api/overlay/screen", json={"lines": []}).status_code == 422  # no goal yet
+    c.post("/api/overlay", json={"name": "Ring", "base": "Test Ring", "wants": [
+        {"mod_type": "FireResistance", "max_tier": 1}, {"mod_type": "IncreasedLife", "max_tier": 1}, {"mod_type": "ColdResistance", "max_tier": 1}]})
+    r = c.post("/api/overlay/screen", json={"lines": ["Test Ring", "+43% to Fire Resistance", "+45 to maximum Life", "+7% to Cld Resstance"]}).json()
+    assert [m["state"] for m in r["mods"]] == ["hit", "low tier", "maybe"]
+    assert r["mods"][2]["line"] == "+7% to Cld Resstance" and r["seen"] == 3

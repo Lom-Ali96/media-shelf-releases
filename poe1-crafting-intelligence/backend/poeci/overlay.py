@@ -5,8 +5,12 @@ It starts with the app, shows itself while Path of Exile is open (or when you cl
 overlay') and closes when the app is closed.
 
 To know that the game is open it only looks for a window titled "Path of Exile". It only reads the clipboard after it changed (you copied something), ignores everything that is
-not a Path of Exile item, and talks only to this app on your own PC. It never sends keys or
-clicks to the game and never reads the game's memory or screen.
+not a Path of Exile item, and talks only to this app on your own PC.
+
+With "Watch the screen" ticked (off by default) the app also reads the item text around the mouse
+every 2 seconds while the game is the active window, with Windows' own text recognition. The
+picture is deleted at once. Lines it is not sure about are shown with ✓ / ✗ so you can correct
+them. It never sends keys or clicks to the game and never reads the game's memory.
 
 Windows only."""
 from __future__ import annotations
@@ -15,25 +19,28 @@ import ctypes
 import json
 import os
 import sys
+import threading
+import time
 import tkinter as tk
 import urllib.error
+import winsound
 import urllib.request
 
 URL = f"http://127.0.0.1:{os.environ.get('POECI_PORT', '8765')}"
 BG, FG, MUTED = "#14110d", "#e6dccb", "#9c8f7a"
 GAME_TITLE = "Path of Exile"
-COLOURS = {"done": "#7ccf7c", "bench": "#e8d45b", "go on": "#e8a33c", "hit": "#7ccf7c", "low tier": "#e8a33c", "missing": "#e06a5b"}
-MARKS = {"wanted": "•", "hit": "✓", "low tier": "↓", "missing": "✗", "bench": "⚒"}
+COLOURS = {"done": "#7ccf7c", "bench": "#e8d45b", "go on": "#e8a33c", "hit": "#7ccf7c", "low tier": "#e8a33c", "missing": "#e06a5b", "maybe": "#9fb9ff"}
+MARKS = {"wanted": "•", "hit": "✓", "low tier": "↓", "missing": "✗", "bench": "⚒", "maybe": "?"}
 
 
 def is_item(text: str) -> bool:
     return text.startswith("Item Class:") and "Rarity:" in text
 
 
-def call(path: str, body: dict | None = None) -> dict:
+def call(path: str, body: dict | None = None, timeout: float = 5) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(URL + path, data, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=5) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
 
@@ -51,12 +58,20 @@ class Overlay:
         self.mods.pack(fill="x")
         self.next = self._label(FG, 10)
         self.info = self._label(MUTED, 8)
+        bar = tk.Frame(root, bg=BG)
+        bar.pack(fill="x", padx=6, pady=(0, 6))
+        self.watching, self.sound = tk.BooleanVar(value=False), tk.BooleanVar(value=True)
+        for text, var in (("Watch the screen", self.watching), ("Sound", self.sound)):
+            tk.Checkbutton(bar, text=text, variable=var, bg=BG, fg=MUTED, selectcolor=BG, activebackground=BG, activeforeground=FG,
+                           font=("Segoe UI", 8)).pack(side="left")
+        self.reading, self.last_read, self.confirmed, self.hits = False, None, {}, set()
         self.seq = self._sequence()  # what was copied before the start is not read
         self.shown_goal, self.offline = None, 0
         self.requested = "--show" in sys.argv  # opened with the button: show it even without the game
         root.withdraw()
         self.watch()
         self.poll()
+        self.look()
 
     def _label(self, colour: str, size: int, style: str = "normal", parent=None) -> tk.Label:
         lb = tk.Label(parent or self.root, bg=BG, fg=colour, font=("Segoe UI", size, style), justify="left", anchor="w", wraplength=340)
@@ -70,6 +85,64 @@ class Overlay:
     @staticmethod
     def _game_open() -> bool:
         return bool(ctypes.windll.user32.FindWindowW(None, GAME_TITLE))
+
+    @staticmethod
+    def _game_active() -> bool:
+        game = ctypes.windll.user32.FindWindowW(None, GAME_TITLE)
+        return bool(game) and ctypes.windll.user32.GetForegroundWindow() == game
+
+    # ---- live screen reading: only looks, never acts in the game
+    def look(self) -> None:
+        if self.watching.get() and not self.reading and self.root.state() != "withdrawn" and self._game_active():
+            self.reading = True
+            threading.Thread(target=self._read_screen, daemon=True).start()
+        self.root.after(2000, self.look)
+
+    def _read_screen(self) -> None:
+        try:
+            r = call("/api/overlay/screen", {}, timeout=30)
+        except (OSError, ValueError):
+            r = None
+        self.root.after(0, self.show_screen, r)
+
+    def show_screen(self, r: dict | None) -> None:
+        self.reading = False
+        if not r or not r["seen"]:
+            return  # nothing readable near the mouse: keep the last result
+        key = [(m["state"], m["line"]) for m in r["mods"]]
+        if key == self.last_read:
+            return
+        self.last_read = key
+        self.goal.config(text=f"Goal: {r['name']}")
+        self.screen_rows = r["mods"]
+        self.info.config(text=f"Read from screen {time.strftime('%H:%M:%S')}" + (f" · {r['base']}" if r["base"] else ""))
+        self.show_result()
+
+    def show_result(self) -> None:
+        """Screen result with the user's corrections; alert when a wanted mod newly appears or the item is done."""
+        rows = [dict(m, state=("hit" if self.confirmed[m["line"]] else "missing") if m["state"] == "maybe" and m["line"] in self.confirmed else m["state"])
+                for m in self.screen_rows]
+        hits = {m["mod_type"] for m in rows if m["state"] == "hit"}
+        open_ = [m for m in rows if m["state"] != "hit"]
+        verdict = "done" if not open_ else "bench" if all(m["state"] == "bench" for m in open_) else "go on"
+        titles = {"done": "DONE, STOP!", "bench": "BENCH IT", "go on": f"{len(hits)} of {len(rows)} mods"}
+        self.verdict.config(text=titles[verdict], fg=COLOURS[verdict])
+        self.next.config(text={"done": "All wanted mods are there. Stop: do not use more currency.",
+                               "bench": "Only bench crafts are left: craft them at the bench."}.get(verdict, "Not finished: carry on with your route."))
+        self.show_mods(rows)
+        if hits - self.hits or (verdict == "done" and self.hits != hits):
+            self.alert()
+        self.hits = hits
+
+    def confirm(self, line: str, yes: bool) -> None:
+        self.confirmed[line] = yes
+        self.show_result()
+
+    def alert(self) -> None:
+        if self.sound.get():
+            winsound.MessageBeep(winsound.MB_ICONASTERISK)
+        for i in range(6):  # flash the verdict
+            self.root.after(i * 250, lambda on=i % 2 == 0: self.verdict.config(bg="#2f5a2f" if on else BG))
 
     def watch(self) -> None:
         """Every 2 seconds: take over a new goal, show or hide, quit when the app is gone."""
@@ -148,6 +221,12 @@ class Overlay:
         for m in mods:
             self._label(COLOURS.get(m["state"], FG), 10, parent=self.mods).config(
                 text=f"{MARKS[m['state']]} {m['text'].replace(chr(10), ' / ')}" + (" (tier too low)" if m["state"] == "low tier" else ""))
+            if m["state"] == "maybe":  # not sure what was read: the user decides
+                row = tk.Frame(self.mods, bg=BG)
+                row.pack(fill="x", padx=22)
+                tk.Label(row, text=f"Read: {m['line']}  Is it there?", bg=BG, fg=MUTED, font=("Segoe UI", 8), wraplength=240, justify="left").pack(side="left")
+                for text, yes in (("✓", True), ("✗", False)):
+                    tk.Button(row, text=text, width=2, command=lambda ln=m["line"], y=yes: self.confirm(ln, y)).pack(side="left", padx=2)
 
 
 if __name__ == "__main__":

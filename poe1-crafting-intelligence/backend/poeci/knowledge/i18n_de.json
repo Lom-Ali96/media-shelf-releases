@@ -1382,7 +1382,53 @@
 "Written guides, summary only": "Geschriebene Guides, nur Zusammenfassung",
 "All guides in Craft of Exile's index": "Alle Guides im Index von Craft of Exile",
 "original": "Original",
-"online": "online"
+"online": "online",
+"1. Paste a crafting post or guide": "1. Crafting-Post oder Guide einfügen",
+"2. Check and edit the recipe": "2. Rezept prüfen und ändern",
+"3. This recipe vs the app's best route": "3. Dieses Rezept gegen die beste Route der App",
+"Sources: screenshots, links, notes": "Quellen: Screenshots, Links, Notizen",
+"Add a screenshot of the finished item (or paste one with Ctrl+V here). The app reads its text and suggests the wanted mods. Screenshots stay on this PC and are saved with the recipe.": "Füge einen Screenshot des fertigen Items hinzu (oder füge ihn hier mit Strg+V ein). Die App liest den Text und schlägt die gewünschten Mods vor. Screenshots bleiben auf diesem PC und werden mit dem Rezept gespeichert.",
+"Screenshot": "Screenshot",
+"Keep the link": "Link behalten",
+"Keeps the source link above with this recipe": "Behält den Quell-Link oben bei diesem Rezept",
+"send a PNG, JPEG or BMP picture of at most 15 MB": "schicke ein PNG-, JPEG- oder BMP-Bild mit höchstens 15 MB",
+"Your notes": "Deine Notizen",
+"What worked, prices you paid, what to try next…": "Was geklappt hat, gezahlte Preise, was du als Nächstes versuchst…",
+"link": "Link",
+"once": "einmal",
+"until all wanted mods": "bis alle gewünschten Mods da sind",
+"until (mods or states):": "bis (Mods oder Zustände):",
+"then check": "dann prüfen",
+"if missing": "falls es fehlt",
+"Craft guide:": "Craft-Anleitung:",
+"Tick each step when you have done it in the game. Your ticks are saved, so you can stop and go on later.": "Hake jeden Schritt ab, wenn du ihn im Spiel gemacht hast. Deine Haken werden gespeichert, du kannst also aufhören und später weitermachen.",
+"Untick all": "Alle Haken entfernen",
+"Currency:": "Währung:",
+"Use once.": "Einmal benutzen.",
+"Stop as soon as they appear.": "Hör auf, sobald sie erscheinen.",
+"Stop as soon as it appears.": "Hör auf, sobald es erscheint.",
+"Finished when the item has every wanted mod. Saved steps you change above apply after you click Save to library.": "Fertig, wenn das Item jeden gewünschten Mod hat. Änderungen an gespeicherten Schritten oben gelten, nachdem du „In der Bibliothek speichern“ klickst.",
+"App's best of 6 routes": "Beste von 6 Routen der App",
+"Estimate": "Schätzung",
+"Reliable": "Verlässlich",
+"Cost per try": "Kosten pro Versuch",
+"sure": "sicher",
+"check this": "prüfen",
+"Use as wanted mods": "Als gewünschte Mods übernehmen",
+"Use": "Nutzen",
+"Line in the picture": "Zeile im Bild",
+"Mod type (change it if wrong)": "Mod-Typ (ändern, falls falsch)",
+"Reading the screenshot…": "Screenshot wird gelesen…",
+"No mod lines recognised. Is the item text readable in the picture?": "Keine Mod-Zeilen erkannt. Ist der Item-Text im Bild lesbar?",
+"No base found in the picture: type it in step 2.": "Keine Basis im Bild gefunden: trag sie in Schritt 2 ein.",
+"Click Save to library to keep changes to the sources.": "Klicke „In der Bibliothek speichern“, um Änderungen an den Quellen zu behalten.",
+"Put a web address starting with https:// into Source link first.": "Trag zuerst eine Webadresse mit https:// unter Quell-Link ein.",
+"note": "Notiz",
+"Remove source": "Quelle entfernen",
+"All steps done.": "Alle Schritte erledigt.",
+"Counts one Orb of Scouring per try, also the first (small overcount).": "Zählt einen Orb of Scouring pro Versuch, auch beim ersten (leicht zu viel).",
+"Chance to finish the whole craft, worked out by trying it many times in the simulator. Same simulation and prices for both. Base item not included. Methods the app does not model yet (see All Crafts) can make a real route cheaper than shown.": "Chance, den ganzen Craft zu schaffen, ermittelt durch viele Versuche im Simulator. Gleiche Simulation und Preise für beide. Basis-Item nicht eingerechnet. Methoden, die die App noch nicht modelliert (siehe Alle Crafts), können eine echte Route günstiger machen.",
+"The chance for the next try is exact: it comes straight from the mod weights in the game files.": "Die Chance für den nächsten Versuch ist exakt: sie kommt direkt aus den Mod-Gewichten in den Spieldateien."
 },
 "patterns": [
 [
@@ -1436,6 +1482,78 @@
 [
 "(.+) \\((\\d+)\\)",
 "{1} ({2})"
+],
+[
+"(\\d+) of (\\d+) steps done\\. Next: step (\\d+)\\.",
+"{1} von {2} Schritten erledigt. Nächster: Schritt {3}."
+],
+[
+"(\\d+) of (\\d+) done",
+"{1} von {2} erledigt"
+],
+[
+"Step (\\d+):",
+"Schritt {1}:"
+],
+[
+"Step (\\d+) done",
+"Schritt {1} erledigt"
+],
+[
+"go back to step (\\d+)",
+"geh zurück zu Schritt {1}"
+],
+[
+"Repeat until all wanted mods are there \\((.+)\\)\\.",
+"Wiederhole, bis alle gewünschten Mods da sind ({1})."
+],
+[
+"Repeat until: (.+)\\.",
+"Wiederhole bis: {1}."
+],
+[
+"check for (.+)\\. If it is missing: (.+)\\.",
+"prüfe auf {1}. Falls es fehlt: {2}."
+],
+[
+"Chance per try ([\\d.,]+%), (.+) tries simulated\\.",
+"Chance pro Versuch {1}, {2} Versuche simuliert."
+],
+[
+"App's best of (\\d+) routes",
+"Beste von {1} Routen der App"
+],
+[
+"Game data (\\S+), crafting rules checked for patch (\\S+), prices from (.+)\\.",
+"Spieldaten {1}, Crafting-Regeln geprüft für Patch {2}, Preise aus {3}."
+],
+[
+"Game data (\\S+), crafting rules checked for patch (\\S+)\\.",
+"Spieldaten {1}, Crafting-Regeln geprüft für Patch {2}."
+],
+[
+"Worked out by trying the craft (.+) times in the simulator(.*)\\.",
+"Ermittelt durch {1} Versuche im Simulator{2}."
+],
+[
+"Monte Carlo estimate, not an exact probability\\. Runs: (\\d+), seed (\\d+)\\. Cost counts only the repeated currency, not the base item\\.",
+"Monte-Carlo-Schätzung, keine exakte Wahrscheinlichkeit. Durchläufe: {1}, Seed {2}. Kosten zählen nur die wiederholte Währung, nicht das Basis-Item."
+],
+[
+"Read: (.+)",
+"Gelesen: {1}"
+],
+[
+"Base: (.+)",
+"Basis: {1}"
+],
+[
+"(.+) \\(experimental\\)",
+"{1} (experimentell)"
+],
+[
+"ilvl (\\d+)",
+"ilvl {1}"
 ]
 ]
 }
