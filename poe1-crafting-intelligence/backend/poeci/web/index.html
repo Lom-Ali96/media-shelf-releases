@@ -573,7 +573,7 @@ async function loadUi() {
   if (ui.language === "de") setLanguage("de");
   if (ui.page && ui.page !== "overview" && document.querySelector(`#nav button[data-s="${ui.page}"]`)) showTab(ui.page);
   ui.window ||= windowNow();
-  setInterval(watchWindow, 2000);
+  setTimeout(() => setInterval(watchWindow, 2000), 6000);  // the start script needs a moment to put the window in place
 }
 const kv = (k, v) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
 
