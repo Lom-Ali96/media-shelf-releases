@@ -88,6 +88,30 @@ def test_plan_tries_player_recipes_on_the_users_item(gd, conn):
 @pytest.fixture()
 def market(monkeypatch):
     monkeypatch.setattr(app_module.poeninja.PoeNinja, "fetch", lambda self, league, category, *a, **k: 1)
+    monkeypatch.setattr(app_module.patchnotes, "fetch", lambda: NOTES)
+
+
+NOTES = app_module.patchnotes.parse("""
+<div class="title"> <a href="/forum/view-thread/4021247">3.30.0e Patch Notes</a></div> x <span class="post_date">, Nov 30, 2026</span>
+<div class="title"> <a href="/forum/view-thread/4019056">3.30.0d Hotfix 3</a></div> x <span class="post_date">, Nov 23, 2026</span>""")
+
+
+def test_new_patch_notes_are_reported_until_read(gd, conn, market, monkeypatch):
+    assert [n["id"] for n in NOTES] == [4021247, 4019056] and NOTES[1]["date"] == "Nov 23, 2026"
+    c = TestClient(create_app(gd, conn))
+    monkeypatch.setattr(importer, "fetch_remote_version", lambda client=None: gd.version)
+    c.post("/api/updates/run")
+    s = c.get("/api/status").json()
+    assert [n["title"] for n in s["patch_notes"]["new"]] == ["3.30.0e Patch Notes"] and not s["patch_notes"]["newer_patches"]
+    assert c.post("/api/patch-notes/seen").json()["new"] == []
+    NOTES.insert(0, {"id": 4030000, "title": "3.31.0 Patch Notes", "date": "", "url": "u"})
+    try:
+        c.post("/api/updates/run")
+        s = c.get("/api/status").json()
+    finally:
+        NOTES.pop(0)
+    assert [n["id"] for n in s["patch_notes"]["new"]] == [4030000] and s["patch_notes"]["newer_patches"] == ["3.31"]
+    assert any("New patch 3.31" in w for w in s["warnings"])
 
 
 def test_update_installs_new_data_and_reports_problems(gd, conn, market, monkeypatch):

@@ -39,3 +39,8 @@
 - A line that only looks like a mod is shown as uncertain; its tier is not known. Values above the normal range (e.g. influence or elevated mods) are shown as uncertain too.
 - The German translation covers the web app. The small overlay window stays English.
 
+
+## Patch notes and farming profits
+- The app finds new official patch notes and links them, but it does not change its crafting rules from their text by itself: game data (mods, weights, bases) and prices update automatically, rule changes need a check. If GGG changes the forum page layout, the check reports a problem until `knowledge/patchnotes.py` is adjusted.
+- Farming profits are dated reports from players or your own estimates. They are not checked and age quickly.
+- The farming guides used give no atlas tree links; build the tree in the Strategies tab and save it.

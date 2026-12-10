@@ -7,7 +7,7 @@ Game data is **not** stored in SQL. Each patch is an immutable JSON snapshot und
 | Table | Purpose |
 |---|---|
 | `schema_migrations` | Applied migration files |
-| `settings` | Key/value settings (league, …) |
+| `settings` | Key/value settings (league, …; `patch_notes` = last list of official patch notes, `patch_notes_seen` = newest one marked as read) |
 | `version_checks` | History of game-data and league version observations |
 | `market_snapshots` | One row per fetch, with the raw payload kept for provenance and backtesting |
 | `prices` | Normalised rows per snapshot (`is_listing_price = 1`: asking price, not a sale) |
@@ -50,7 +50,7 @@ Planned tables by phase:
 
 ## `strategies` (migration 004)
 
-One row per saved strategy: category, name, patch, setup, notes, source link, chosen atlas passives (JSON), cost and return per map, minutes per map. See `004_strategies.sql`.
+One row per saved strategy: category, name, patch, setup, notes, source link, chosen atlas passives (JSON), cost and return per map, minutes per map. See `004_strategies.sql`. Since `006_strategy_favourite.sql` also `favourite` (0/1; favourites are listed first).
 
 ## Migrations
 

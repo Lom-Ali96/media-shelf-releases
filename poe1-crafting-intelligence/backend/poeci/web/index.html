@@ -64,6 +64,7 @@
   .warn { color: var(--warn); } .bad { color: var(--bad); } .good { color: var(--good); } .muted { color: var(--muted); }
   .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; border: 1px solid var(--line); white-space: nowrap; }
   .pill.ok { color: var(--good); border-color: #3c6b3c; } .pill.part { color: var(--warn); border-color: #6b5326; }
+  .pill.bad { color: var(--bad); border-color: #7a3a3a; }
   .pill.no { color: var(--bad); border-color: #6b2f28; } .pill.exp { color: #c79be8; border-color: #563a6b; }
   ul.warnings { margin: 0; padding-left: 18px; } ul.warnings li { color: var(--warn); }
   .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; min-width: 60px; }
@@ -123,6 +124,7 @@
   @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 600px) { main { padding: 10px; } .card { padding: 12px 10px; } .picks.groups button { width: 72px; } table { display: block; overflow-x: auto; } }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+.star { background: none; border: 0; padding: 0 4px; font-size: 1.15em; color: var(--gold); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -141,6 +143,7 @@
     <button data-s="settings">Settings</button>
   </nav>
 </header>
+<div id="pnBanner" class="card" style="display:none;margin:8px 12px;border-color:var(--warn)"></div>
 <main>
   <section id="overview" class="active">
     <div class="card"><h2>Status</h2><div id="statusGrid" class="grid"></div></div>
@@ -149,6 +152,17 @@
       Every probability shown is either <b>exact</b> (normalised game-data weights) or a labelled <b>Monte Carlo estimate</b> with a 95% interval.
       Values that the game files do not contain (e.g. how many mods a Chaos Orb rolls) come from <code>assumptions.json</code> and are shown with their source.
       This tool never performs in-game actions.
+    </div>
+    <div class="card"><h2>Where the knowledge comes from</h2>
+      <table>
+        <tr><th>Source</th><th>Used for</th><th>How far to trust it</th></tr>
+        <tr><td><a href="https://www.pathofexile.com/forum/view-forum/patch-notes" target="_blank" rel="noopener">GGG patch notes</a></td><td>Rule changes; checked for new posts at every start</td><td><span class="pill ok">confirmed</span></td></tr>
+        <tr><td>RePoE game data, poe.ninja</td><td>Mods, weights, bases; prices (update by themselves)</td><td><span class="pill ok">game files / live market</span></td></tr>
+        <tr><td><a href="https://poedb.tw/us/Crafting_Bench" target="_blank" rel="noopener">PoEDB</a></td><td>Bench crafts and recipes to look up</td><td><span class="pill">reference</span></td></tr>
+        <tr><td>Farming and crafting guides (vtomes, videos, spreadsheets)</td><td>Strategies; profits only as dated reports</td><td><span class="pill part">player-written</span></td></tr>
+        <tr><td><a href="https://www.craftofexile.com/" target="_blank" rel="noopener">Craft of Exile</a></td><td>Comparing chances</td><td><span class="pill bad">check for 3.30 first</span> <span class="small muted">its last data update named 3.29</span></td></tr>
+        <tr><td><a href="https://poefriend.com/guides/poe-recombinator-guide" target="_blank" rel="noopener">PoeFriend recombinator guide</a></td><td>Reading only; this app does not simulate recombinators</td><td><span class="pill bad">check for 3.30 first</span> <span class="small muted">its odds are approximate with no source; the site sells a game bot, which breaks GGG's rules</span></td></tr>
+      </table>
     </div>
   </section>
 
@@ -224,6 +238,7 @@
       <div class="picks groups" id="stCats"></div>
       <div id="stInfo" class="small muted"></div>
     </div>
+    <div class="card" id="stFavCard" style="display:none"><h2>★ Favourite atlas trees</h2><div id="stFavs"></div></div>
     <div id="stPlans">
       <div class="two">
         <div class="card"><h2>My saved strategies</h2><div id="stSaved"></div></div>
@@ -578,9 +593,21 @@ async function loadStatus() {
       kv("Affix mods", num(g.affix_mods, 0)),
       kv("Engine", esc(s.engine_version)),
     ].join("");
+    renderPatchNotes(s.patch_notes);
     $("warnings").innerHTML = s.warnings.length ? s.warnings.map(w => `<li>${esc(w)}</li>`).join("") : '<li class="good" style="color:var(--good)">No warnings.</li>';
     if (s.league && !$("league").value) $("league").value = s.league;
   } catch (e) { $("warnings").innerHTML = `<li>${esc(e.message)}</li>`; }
+}
+function renderPatchNotes(p) {
+  const box = $("pnBanner");
+  box.style.display = p && p.new.length ? "" : "none";
+  if (!box.style.display) {
+    box.innerHTML = `<b>New official patch notes</b> <span class="small muted">(Grinding Gear Games: confirmed rules)</span>
+      <ul>${p.new.map(n => `<li>${link(n.url, n.title)} <span class="muted small">${esc(n.date)}</span></li>`).join("")}</ul>
+      <p class="small muted">Game data and prices update by themselves. Changes to crafting rules are only taken over after a check.</p>
+      <button id="pnSeen">Mark as read</button>`;
+    $("pnSeen").onclick = async () => renderPatchNotes(await api("/api/patch-notes/seen", {method: "POST"}));
+  }
 }
 let allBases = [], icons = {};
 async function loadBases() {
@@ -1648,14 +1675,33 @@ function renderStrategies() {
   $("stPlans").style.display = acts ? "none" : ""; $("stActs").style.display = acts ? "" : "none";
   $("stInfo").textContent = acts ? "Tick off each step. Your progress stays saved in this browser." : `Checked: ${strat.checked}.`;
   if (acts) return renderAct();
+  const favs = strat.saved.filter(s => s.favourite);
+  $("stFavCard").style.display = favs.length ? "" : "none";
+  $("stFavs").innerHTML = favs.map(s => `<div class="row"><b>${esc(s.name)}</b> <span class="muted small">${esc(STRAT_CATS.find(c => c[0] === s.category)?.[1] ?? "")}${s.nodes.length ? `, ${s.nodes.length} points` : ""}</span>
+      <button data-follow="${s.id}">Open and follow</button></div>`).join("");
+  $("stFavs").querySelectorAll("[data-follow]").forEach(b => b.onclick = () => {
+    const s = strat.saved.find(x => x.id === +b.dataset.follow);
+    stratCat = s.category; renderStrategies(); openStrategy(s);
+    $("atSearch").scrollIntoView({block: "start"});
+  });
+  const divine = strat.prices["Divine Orb"];
   const saved = strat.saved.filter(s => s.category === stratCat);
   $("stSaved").innerHTML = saved.map(s => {
     const profit = s.cost_chaos != null && s.return_chaos != null ? s.return_chaos - s.cost_chaos : null;
-    return `<details><summary><b>${esc(s.name)}</b> ${s.patch ? `<span class="pill">${esc(s.patch)}</span>` : ""} ${s.nodes.length ? `<span class="muted">${s.nodes.length} points</span>` : ""}
-        ${profit == null ? "" : `<span class="${profit < 0 ? "bad" : "good"}">${num(profit, 0)} c per map${s.minutes ? `, ${num(profit * 60 / s.minutes, 0)} c per hour` : ""}</span>`}</summary>
+    const perHour = profit != null && s.minutes ? profit * 60 / s.minutes : null;
+    return `<details><summary><button class="star" data-fav="${s.id}" title="${s.favourite ? "Remove from favourites" : "Add to favourites"}" aria-pressed="${s.favourite}">${s.favourite ? "★" : "☆"}</button>
+        <b>${esc(s.name)}</b> ${s.patch ? `<span class="pill">${esc(s.patch)}</span>` : ""} ${s.nodes.length ? `<span class="muted">${s.nodes.length} points</span>` : ""}
+        ${profit == null ? "" : `<span class="${profit < 0 ? "bad" : "good"}">${num(profit, 0)} c per map${perHour == null ? "" : `, ${num(perHour, 0)} c per hour${divine ? ` (${num(perHour / divine, 1)} div)` : ""}`}</span>
+        <span class="muted small">your estimate from ${esc(s.updated_at.slice(0, 10))}</span>`}</summary>
       ${s.setup ? `<p>${esc(s.setup)}</p>` : ""}${s.notes ? `<p style="white-space:pre-line">${esc(s.notes)}</p>` : ""}${s.source_url ? `<p>${link(s.source_url, "source")}</p>` : ""}
       <div class="row"><button data-open="${s.id}">Open and change</button><button data-del="${s.id}">Delete</button></div></details>`;
   }).join("") || '<p class="muted">Nothing saved here yet. Build a tree, fill in the form at the bottom and save.</p>';
+  $("stSaved").querySelectorAll("[data-fav]").forEach(b => b.onclick = async (e) => {
+    e.preventDefault();
+    const s = strat.saved.find(x => x.id === +b.dataset.fav);
+    try { await api(`/api/strategies/${s.id}/favourite`, {method: "PUT", body: JSON.stringify({favourite: !s.favourite})}); await refreshSaved(); }
+    catch (err) { stMsg(err.message, "bad"); }
+  });
   $("stSaved").querySelectorAll("[data-open]").forEach(b => b.onclick = () => openStrategy(strat.saved.find(s => s.id === +b.dataset.open)));
   $("stSaved").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     const s = strat.saved.find(x => x.id === +b.dataset.del);
@@ -1670,9 +1716,22 @@ function renderStrategies() {
   $("stStarters").innerHTML = starters.map((s, i) => `<details ${i ? "" : "open"}><summary><b>${esc(s.name)}</b> <span class="pill ${s.patch === "3.30" ? "ok" : "part"}">${esc(s.patch)}</span> <span class="muted">for ${esc(s.for)}</span></summary>
       <ul>${s.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       ${Object.keys(s.uses).length ? `<p>Per map: ${esc(Object.entries(s.uses).map(([n, v]) => `${v} × ${n}`).join(", "))}${s.chaos == null ? "" : `, about ${num(s.chaos, 0)} chaos today`}</p>` : ""}
+      ${(s.profit || []).map(p => p.kind === "report"
+        ? `<p><b>Reported profit:</b> ${esc(p.value)} <span class="muted small">(${esc(p.by)}, ${esc(p.date)}, ${esc(p.when)}; a dated report, not a fact)</span><br><span class="small muted">${esc(p.text)}</span></p>`
+        : `<p class="small muted">Profit: ${esc(p.text)}</p>`).join("")}
       ${s.tree_search ? `<button data-find="${esc(s.tree_search)}">Show "${esc(s.tree_search)}" in the tree</button>` : ""}
+      <button data-copy="${esc(s.name)}">Save as my strategy</button>
       <p class="muted">Sources: ${s.sources.map(([t, u]) => link(u, t)).join(", ")}</p></details>`).join("")
+    + (starters.some(s => s.profit) ? `<p class="small muted">${esc(strat.profit_note)}</p>` : "")
     + (starters.some(s => s.sources.some(([, u]) => u.includes("timesaver.gg"))) ? `<p class="small warn">${esc(strat.warning)}</p>` : "");
+  $("stStarters").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
+    const s = starters.find(x => x.name === b.dataset.copy);
+    openStrategy(null);
+    $("stName").value = s.name; $("stPatch").value = s.patch; $("stUrl").value = s.sources[0]?.[1] ?? "";
+    $("stNotes").value = s.steps.map(x => "- " + x).join("\n");
+    stMsg("Filled in below. Pick the atlas passives in the tree, add your own costs if you like, then save. Saved ones can be starred as favourites.");
+    $("stName").scrollIntoView({block: "center"});
+  });
   $("stStarters").querySelectorAll("[data-find]").forEach(b => b.onclick = () => { $("atSearch").value = b.dataset.find; searchAtlas(); $("atSearch").scrollIntoView({block: "center"}); });
   const price = (n) => `<td class="num">${strat.prices[n] == null ? "?" : num(strat.prices[n], strat.prices[n] < 10 ? 2 : 0)}</td>`;
   const bosses = stratCat === "bosses", table = bosses ? strat.bosses : strat.threads;
@@ -1698,7 +1757,7 @@ function openStrategy(s) {
 }
 $("stNew").onclick = () => openStrategy(null);
 $("stSave").onclick = async () => {
-  const body = {id: editing, category: stratCat, nodes: [...chosen]};
+  const body = {id: editing, category: stratCat, nodes: [...chosen], favourite: !!strat.saved.find(s => s.id === editing)?.favourite};
   for (const [id, key] of Object.entries(ST_FIELDS)) body[key] = $(id).type === "number" ? ($(id).value === "" ? null : +$(id).value) : $(id).value.trim();
   if (!body.name) { stMsg("Give it a name first.", "bad"); return $("stName").focus(); }
   if (body.source_url && !/^https?:\/\/\S+$/.test(body.source_url)) { stMsg("The source link has to start with https://", "bad"); return $("stUrl").focus(); }

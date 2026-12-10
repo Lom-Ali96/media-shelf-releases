@@ -67,3 +67,13 @@ def test_starter_strategies_use_things_that_exist(real_gd):
     assert names <= set(real_gd.bases_by_name)
     text = " ".join(f"{n['name']} {' '.join(n['stats'])}" for n in atlas.layout(real_gd)["nodes"]).lower()
     assert all(s["tree_search"] in text for s in info["starters"])
+
+
+def test_favourite_trees_come_first_and_survive_saving(client):
+    a = client.post("/api/strategies", json={"category": "farming", "name": "A", "nodes": ["1"]}).json()["id"]
+    b = client.post("/api/strategies", json={"category": "atlas", "name": "B"}).json()["id"]
+    assert client.put(f"/api/strategies/{a}/favourite", json={"favourite": True}).json()["favourite"]
+    assert client.put("/api/strategies/999/favourite", json={"favourite": True}).status_code == 404
+    client.post("/api/strategies", json={"id": a, "category": "farming", "name": "A2", "nodes": ["1"], "favourite": True})
+    saved = client.get("/api/strategies").json()["saved"]
+    assert [(s["id"], s["favourite"]) for s in saved] == [(a, True), (b, False)]

@@ -1428,9 +1428,112 @@
 "All steps done.": "Alle Schritte erledigt.",
 "Counts one Orb of Scouring per try, also the first (small overcount).": "Zählt einen Orb of Scouring pro Versuch, auch beim ersten (leicht zu viel).",
 "Chance to finish the whole craft, worked out by trying it many times in the simulator. Same simulation and prices for both. Base item not included. Methods the app does not model yet (see All Crafts) can make a real route cheaper than shown.": "Chance, den ganzen Craft zu schaffen, ermittelt durch viele Versuche im Simulator. Gleiche Simulation und Preise für beide. Basis-Item nicht eingerechnet. Methoden, die die App noch nicht modelliert (siehe Alle Crafts), können eine echte Route günstiger machen.",
-"The chance for the next try is exact: it comes straight from the mod weights in the game files.": "Die Chance für den nächsten Versuch ist exakt: sie kommt direkt aus den Mod-Gewichten in den Spieldateien."
+"The chance for the next try is exact: it comes straight from the mod weights in the game files.": "Die Chance für den nächsten Versuch ist exakt: sie kommt direkt aus den Mod-Gewichten in den Spieldateien.",
+"New official patch notes": "Neue offizielle Patchnotes",
+"(Grinding Gear Games: confirmed rules)": "(Grinding Gear Games: bestätigte Regeln)",
+"Game data and prices update by themselves. Changes to crafting rules are only taken over after a check.": "Spieldaten und Preise aktualisieren sich selbst. Änderungen an Crafting-Regeln werden erst nach einer Prüfung übernommen.",
+"Mark as read": "Als gelesen markieren",
+"Where the knowledge comes from": "Woher das Wissen stammt",
+"Used for": "Wofür",
+"How far to trust it": "Wie verlässlich",
+"GGG patch notes": "GGG-Patchnotes",
+"Rule changes; checked for new posts at every start": "Regeländerungen; bei jedem Start auf neue Beiträge geprüft",
+"confirmed": "bestätigt",
+"RePoE game data, poe.ninja": "RePoE-Spieldaten, poe.ninja",
+"Mods, weights, bases; prices (update by themselves)": "Mods, Gewichte, Basen; Preise (aktualisieren sich selbst)",
+"game files / live market": "Spieldateien / Live-Markt",
+"Bench crafts and recipes to look up": "Werkbank-Crafts und Rezepte zum Nachschlagen",
+"reference": "Nachschlagewerk",
+"Farming and crafting guides (vtomes, videos, spreadsheets)": "Farming- und Crafting-Guides (vtomes, Videos, Tabellen)",
+"Strategies; profits only as dated reports": "Strategien; Gewinne nur als datierte Berichte",
+"player-written": "von Spielern geschrieben",
+"Comparing chances": "Chancen vergleichen",
+"check for 3.30 first": "erst für 3.30 prüfen",
+"its last data update named 3.29": "sein letztes Datenupdate nennt 3.29",
+"PoeFriend recombinator guide": "PoeFriend-Rekombinator-Guide",
+"Reading only; this app does not simulate recombinators": "Nur zum Lesen; diese App simuliert keine Rekombinatoren",
+"its odds are approximate with no source; the site sells a game bot, which breaks GGG's rules": "seine Chancen sind ungefähr und ohne Quelle; die Seite verkauft einen Spiel-Bot, der gegen GGGs Regeln verstößt",
+"★ Favourite atlas trees": "★ Lieblings-Atlasbäume",
+"Open and follow": "Öffnen und folgen",
+"Save as my strategy": "Als meine Strategie speichern",
+"Add to favourites": "Zu Favoriten hinzufügen",
+"Remove from favourites": "Aus Favoriten entfernen",
+"Filled in below. Pick the atlas passives in the tree, add your own costs if you like, then save. Saved ones can be starred as favourites.": "Unten ausgefüllt. Wähle die Atlas-Passives im Baum, trage bei Bedarf eigene Kosten ein und speichere. Gespeicherte kannst du mit dem Stern als Favorit markieren.",
+"Reported profit:": "Berichteter Gewinn:",
+"Profit numbers are dated reports or estimates by players, not facts: prices change every day of a league.": "Gewinnzahlen sind datierte Berichte oder Schätzungen von Spielern, keine Fakten: Die Preise ändern sich an jedem Ligatag.",
+"The guide gives no profit numbers (prices move too fast in the first week, it says).": "Der Guide nennt keine Gewinnzahlen (die Preise ändern sich in der ersten Woche zu schnell, heißt es dort).",
+"over 20 divines per hour": "über 20 Divines pro Stunde",
+"The author expects about half of that by week 2, because most two-mod jewels lose value every day.": "Der Autor erwartet in Woche 2 etwa die Hälfte, weil die meisten Juwelen mit zwei Mods jeden Tag an Wert verlieren.",
+"Fate bosses (Covens of Umbra)": "Fate-Bosse (Covens of Umbra)",
+"builds with good single-target damage": "Builds mit gutem Einzelzielschaden",
+"Clear the Cauldron encounters in your maps (4-5 per map at endgame) and pick a Fate each time.": "Schließe die Cauldron-Begegnungen in deinen Maps ab (4-5 pro Map im Endgame) und wähle jedes Mal ein Fate.",
+"Invoke up to 3 Fates on the map boss. Two copies of the same Fate share one slot and triple the first copy's reward.": "Rufe bis zu 3 Fates beim Map-Boss auf. Zwei gleiche Fates teilen sich einen Platz und verdreifachen die Belohnung des ersten.",
+"Keep Viscera (head, arm, body, leg) for the Wickerman.": "Behalte Viscera (Kopf, Arm, Körper, Bein) für den Wickerman.",
+"The best rewards only drop from bosses of Atlas maps; higher ones can drop Grim Fates for the pinnacle bosses.": "Die besten Belohnungen droppen nur bei Bossen von Atlas-Maps; höhere können Grim Fates für die Pinnacle-Bosse droppen.",
+"Rarity mapping (kill every rare)": "Rarity-Mapping (jeden Rare töten)",
+"a fast character that kills rares safely": "ein schneller Charakter, der Rares sicher tötet",
+"Run maps with rarity mods, pick rarity Eldritch Altar options and the rarity implicit when you corrupt a map (quantity can no longer be rolled by corruption).": "Laufe Maps mit Rarity-Mods, wähle Rarity bei den Eldritch-Altären und das Rarity-Implicit beim Korrumpieren einer Map (Quantity kann durch Korruption nicht mehr entstehen).",
+"Since 3.30 a monster's rarity decides which currency it can drop: kill every rare and unique.": "Seit 3.30 entscheidet die Seltenheit eines Monsters, welche Währung es droppen kann: Töte jeden Rare und Unique.",
+"Pick up high-tier magic and rare bases; sell spare Alchemy, Chaos and good bases.": "Heb hochstufige magische und seltene Basen auf; verkaufe übrige Alchemy, Chaos und gute Basen.",
+"Shaped Region Threads": "Threads aus Shaped Regions",
+"everyone; pick a region of a mechanic you like (Abyss, Breach, Legion, Ritual)": "alle; wähle eine Region mit einer Mechanik, die du magst (Abyss, Breach, Legion, Ritual)",
+"Stay in one Shaped Region: every map there gives free Threads of its type.": "Bleib in einer Shaped Region: Jede Map dort gibt kostenlose Threads ihres Typs.",
+"Each completed region objective adds one free Thread to the region's other maps, up to 8 per map.": "Jedes erfüllte Regionsziel gibt den anderen Maps der Region einen weiteren kostenlosen Thread, bis zu 8 pro Map.",
+"Searing Exarch altars can give Abyss, Expedition, Betrayal, Bestiary or Ultimatum Threads; Eater of Worlds altars Breach, Legion, Blight, Ritual or Incursion Threads; Strongbox mods 2-5 Threads of one type.": "Altäre des Searing Exarch können Abyss-, Expedition-, Betrayal-, Bestiary- oder Ultimatum-Threads geben; Altäre des Eater of Worlds Breach-, Legion-, Blight-, Ritual- oder Incursion-Threads; Strongbox-Mods 2-5 Threads eines Typs.",
+"Regenerate the regions with the button in the middle of the Atlas when fewer than 10 are left. Sell Threads of mechanics you don't run.": "Erneuere die Regionen mit dem Knopf in der Mitte des Atlas, wenn weniger als 10 übrig sind. Verkaufe Threads von Mechaniken, die du nicht spielst.",
+"Essences by map colour": "Essenzen nach Map-Farbe",
+"a new or weak character, and crafters who need one Essence tier": "ein neuer oder schwacher Charakter und Crafter, die eine bestimmte Essenz-Stufe brauchen",
+"Essences appear in maps without atlas points; the map colour decides the tier.": "Essenzen erscheinen in Maps auch ohne Atlaspunkte; die Map-Farbe bestimmt die Stufe.",
+"White maps for Weeping, white or yellow for Wailing (Weeping is gone from monsters in yellow and red maps, Wailing in red maps); any colour for the higher tiers.": "Weiße Maps für Weeping, weiße oder gelbe für Wailing (Weeping fehlt bei Monstern in gelben und roten Maps, Wailing in roten); jede Farbe für die höheren Stufen.",
+"Between maps of the right colour, run the one with better Atlas Drops scaling: more Essences per imprisoned monster on average.": "Unter Maps der richtigen Farbe laufe die mit besserer Atlas-Drop-Skalierung: im Schnitt mehr Essenzen pro gefangenem Monster.",
+"Later take the reworked Essence cluster on the atlas tree (up to 150 points in 3.30). Sell to crafters; Essence of Desolation is on the Currency Exchange.": "Nimm später den überarbeiteten Essenz-Cluster im Atlasbaum (bis zu 150 Punkte in 3.30). Verkaufe an Crafter; Essence of Desolation gibt es an der Währungsbörse.",
+"Heist with Whakano's Gold shop": "Heist mit Whakanos Gold-Laden",
+"level 68+ characters that can take hits, with spare Gold": "Charaktere ab Stufe 68, die Treffer aushalten, mit übrigem Gold",
+"Your Atlas progress sets the level of Whakano's stock; reroll his shop with Gold. Normal Contracts now cost Orbs of Alchemy.": "Dein Atlas-Fortschritt bestimmt die Stufe von Whakanos Angebot; erneuere seinen Laden mit Gold. Normale Contracts kosten jetzt Orbs of Alchemy.",
+"Reward room chests drop Blueprints more often in 3.30; level 83 Contract targets give Faustus up to twice the Rogue Markers.": "Truhen im Belohnungsraum droppen in 3.30 öfter Blueprints; Contract-Ziele der Stufe 83 geben bei Faustus bis zu doppelt so viele Rogue Markers.",
+"Deified map bosses (Divine Vessel)": "Vergöttlichte Map-Bosse (Divine Vessel)",
+"strong characters only: bosses you already kill easily": "nur starke Charaktere: Bosse, die du schon leicht tötest",
+"Put a Divine Vessel on a map for the Deified enchant: the boss gets 25% more damage, attack and cast speed and area, 100% more toughness.": "Lege ein Divine Vessel auf eine Map für die Deified-Verzauberung: Der Boss bekommt 25 % mehr Schaden, Angriffs- und Zaubergeschwindigkeit und Fläche, 100 % mehr Zähigkeit.",
+"Its drops have 50% increased rarity. Vessels stack to 20. Since 3.30.0e they also work on Nightmare Maps.": "Seine Drops haben 50 % erhöhte Seltenheit. Vessels stapeln sich bis 20. Seit 3.30.0e wirken sie auch auf Nightmare Maps.",
+"Rolling Viridian Jewels with Harvest": "Viridian-Juwelen mit Harvest würfeln",
+"anyone with Wild lifeforce; no atlas tree needed": "alle mit Wild Lifeforce; kein Atlasbaum nötig",
+"Buy cheap Viridian Jewels and reforge with life (75 Wild lifeforce) until % life plus a good second mod.": "Kauf billige Viridian-Juwelen und reforge mit Leben (75 Wild Lifeforce), bis % Leben plus ein guter zweiter Mod da sind.",
+"Full method, mods worth keeping and selling tips: Recipes tab, guide 'Viridian jewel money-making (Harvest life reforge)'.": "Ganze Methode, lohnende Mods und Verkaufstipps: Tab Rezepte, Guide 'Viridian jewel money-making (Harvest life reforge)'.",
+"vtomes: 3.30 early league farming (Lucien, 2026-11-18)": "vtomes: 3.30 Farming am Ligastart (Lucien, 2026-11-18)",
+"vtomes: 3.30 Essence farming (Lucien, 2026-12-04)": "vtomes: 3.30 Essenzen farmen (Lucien, 2026-12-04)",
+"GGG: 3.30.0e patch notes": "GGG: Patchnotes 3.30.0e",
+"Vascor: Mageblood in 3 days, jewel rolling (YouTube)": "Vascor: Mageblood in 3 Tagen, Juwelen würfeln (YouTube)",
+"maps": "Maps"
 },
 "patterns": [
+[
+"Profit: (.+)",
+"Gewinn: {1}"
+],
+[
+"\\((.+), (\\d{4}-\\d\\d-\\d\\d), day (\\d+) of the ([\\d.]+) league; a dated report, not a fact\\)",
+"({1}, {2}, Tag {3} der Liga {4}; ein datierter Bericht, kein Fakt)"
+],
+[
+"your estimate from (.+)",
+"deine Schätzung vom {1}"
+],
+[
+"(.+) c per map, (.+) c per hour \\((.+) div\\)",
+"{1} c pro Map, {2} c pro Stunde ({3} Div)"
+],
+[
+"(.+) c per map, (.+) c per hour",
+"{1} c pro Map, {2} c pro Stunde"
+],
+[
+"(.+) c per map",
+"{1} c pro Map"
+],
+[
+"(.+), (\\d+) points",
+"{1}, {2} Punkte"
+],
 [
 "Uses: (.+)",
 "Nutzt: {1}"
@@ -1554,6 +1657,14 @@
 [
 "ilvl (\\d+)",
 "ilvl {1}"
+],
+[
+"for (.+)",
+"Passend für: {1}"
+],
+[
+"Show \"(.+)\" in the tree",
+"\"{1}\" im Baum zeigen"
 ]
 ]
 }

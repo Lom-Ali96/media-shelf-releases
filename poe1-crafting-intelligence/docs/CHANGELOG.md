@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **New patch notes:** at every start (and with each automatic update) the app reads the list of GGG's official Patch Notes forum board and shows new posts in a banner with a link until you mark them as read. A post for a newer patch than the one the crafting rules were checked for adds a warning (`knowledge/patchnotes.py`, `POST /api/patch-notes/seen`, status field `patch_notes`).
+- **Farming strategies:** 7 more ideas (Fate bosses, rarity mapping, Shaped Region Threads, Essences by map colour, Heist, Deified bosses, Viridian jewel rolling), each with its source and profit as a dated report or "no numbers given". "Save as my strategy" copies an idea into the form so you can add the atlas tree.
+- **Favourite atlas trees:** star a saved strategy; favourites appear at the top of the Strategies tab with "Open and follow" (`006_strategy_favourite.sql`, `PUT /api/strategies/{id}/favourite`). Your own profit shows per hour in chaos and divines with its date.
+- **Where the knowledge comes from** (Overview): GGG patch notes = confirmed, PoEDB = reference, guides = player-written; Craft of Exile and the PoeFriend recombinator guide are marked "check for 3.30 first".
+- Guide library: Vascor's 3.30 Viridian jewel Harvest life reforge (simulatable) and Ghastly Eye notes.
 - **Expedition artifacts** (Burial Medallion, Astragali, Exotic Coinage, Scrap Metal) are now fetched from poe.ninja with the other prices, with their pictures (Gwennen's 3.30 crafts are paid with artifacts).
 - A screenshot of a guide suggests its craft steps at once, to check before saving.
 - **Remembers your settings:** last tab, window size, position and maximised state (restored by `scripts/start.ps1`), appearance (dark, light or like Windows) and language (`GET/POST /api/ui`).

@@ -28,7 +28,7 @@ from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
-from ..knowledge import act_route, atlas, catalogue, importer, sheet
+from ..knowledge import act_route, atlas, catalogue, importer, patchnotes, sheet
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -184,6 +184,7 @@ class StrategyIn(BaseModel):
     cost_chaos: float | None = Field(None, ge=0)
     return_chaos: float | None = Field(None, ge=0)
     minutes: float | None = Field(None, gt=0)
+    favourite: bool = False
 
 class AtlasLinkIn(BaseModel):
     link: str = Field("", max_length=4000)
@@ -256,6 +257,9 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         s = versions.status(st.conn, st.gd.version if st.gd else None)
         s["league"] = league() or None
         s["last_update"] = st.last_update
+        s["patch_notes"] = patch_notes()
+        if s["patch_notes"]["newer_patches"]:
+            s["warnings"].append(f"New patch {', '.join(s['patch_notes']['newer_patches'])}: the crafting rules in this app were checked for {versions.load_registry()['verified_for_patch']}. Game data and prices update by themselves; rules and guides need a check.")
         if not s["league"]:
             s["warnings"].append("No league selected (Settings). Market prices are per league.")
         if st.gd:
@@ -286,8 +290,30 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 problems += [f"{c} prices: {e}" for c, e in prices["errors"].items()]
             else:
                 problems.append("no prices: choose a league in Settings")
+            try:
+                notes = patchnotes.fetch()
+                db.set_setting(st.conn, "patch_notes", json.dumps(notes))
+                if db.get_setting(st.conn, "patch_notes_seen") is None:  # first run: only the newest one counts as new
+                    db.set_setting(st.conn, "patch_notes_seen", str(max(n["id"] for n in notes) - 1))
+                done.append("patch notes checked")
+            except Exception as e:  # noqa: BLE001 - old list stays
+                problems.append(f"patch notes: {e}")
             st.last_update = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "done": done, "problems": problems}
             return st.last_update
+
+    def patch_notes() -> dict:
+        notes = json.loads(db.get_setting(st.conn, "patch_notes", "[]"))
+        seen = int(db.get_setting(st.conn, "patch_notes_seen", "0"))
+        rules = versions.load_registry()["verified_for_patch"]
+        newer = sorted({p for n in notes if (p := patchnotes.patch_of(n["title"])) and tuple(map(int, p.split("."))) > tuple(map(int, rules.split(".")))})
+        return {"new": [n for n in notes if n["id"] > seen], "latest": notes[:5], "newer_patches": newer}
+
+    @app.post("/api/patch-notes/seen")
+    def patch_notes_seen():
+        notes = json.loads(db.get_setting(st.conn, "patch_notes", "[]"))
+        if notes:
+            db.set_setting(st.conn, "patch_notes_seen", str(max(n["id"] for n in notes)))
+        return patch_notes()
 
     def update_loop():
         while True:
@@ -726,11 +752,12 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     @app.get("/api/strategies")
     def strategies():
         """Your saved strategies, our starter texts with today's prices, and the Thread and boss tables."""
-        saved = [{**dict(r), "nodes": json.loads(r["nodes"])} for r in st.conn.execute("SELECT * FROM strategies ORDER BY updated_at DESC, id DESC")]
+        saved = [{**dict(r), "nodes": json.loads(r["nodes"]), "favourite": bool(r["favourite"])} for r in st.conn.execute("SELECT * FROM strategies ORDER BY favourite DESC, updated_at DESC, id DESC")]
         info = json.loads(STRATEGIES.read_text(encoding="utf-8"))
         for s in info["starters"]:
             s["chaos"] = chaos_of(s["uses"]) if s["uses"] else None
         prices = {row[k]: chaos_of({row[k]: 1}) for table, k in (("threads", 0), ("bosses", 1)) for row in info[table]["rows"]}
+        prices["Divine Orb"] = chaos_of({"Divine Orb": 1})
         return {**info, "saved": saved, "prices": prices}
 
     @app.post("/api/strategies")
@@ -744,6 +771,13 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 raise HTTPException(404, "this strategy no longer exists")
         st.conn.commit()
         return {"id": body.id or cur.lastrowid}
+
+    @app.put("/api/strategies/{sid}/favourite")
+    def strategy_favourite(sid: int, favourite: bool = Body(..., embed=True)):
+        if not st.conn.execute("UPDATE strategies SET favourite = ? WHERE id = ?", (int(favourite), sid)).rowcount:
+            raise HTTPException(404, "no such strategy")
+        st.conn.commit()
+        return {"id": sid, "favourite": favourite}
 
     @app.delete("/api/strategies/{sid}")
     def strategy_delete(sid: int):

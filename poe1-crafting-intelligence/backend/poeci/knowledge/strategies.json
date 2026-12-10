@@ -4,8 +4,16 @@
  "warning": "timesaver.gg sells in-game currency and boosting for real money. That breaks the game's terms and can get your account banned. Read the articles, do not buy there.",
  "starters": [
   {
-   "category": "farming", "name": "Legion, Abyss and Bestiary Threads", "patch": "3.30", "for": "a finished character in tier 16 maps",
-   "uses": {"Legion Thread": 8, "Abyss Thread": 8, "Bestiary Thread": 8}, "tree_search": "legion",
+   "category": "farming",
+   "name": "Legion, Abyss and Bestiary Threads",
+   "patch": "3.30",
+   "for": "a finished character in tier 16 maps",
+   "uses": {
+    "Legion Thread": 8,
+    "Abyss Thread": 8,
+    "Bestiary Thread": 8
+   },
+   "tree_search": "legion",
    "steps": [
     "Run tier 16 maps with much item rarity. Since 3.30, rarity decides which currency a monster drops, so many rare monsters pay most.",
     "Start with 6 Threads of each type. Use 8 of each when you no longer die; the bonuses stop at 8.",
@@ -13,43 +21,290 @@
     "Take the Legion, Abyss, Bestiary and Threads clusters in the atlas tree.",
     "Kill every rare monster. Skip maps whose modifiers are dangerous for your build."
    ],
-   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["GGG patch notes 3.30.0c", "https://www.pathofexile.com/forum/view-thread/4017172"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+   "sources": [
+    [
+     "GGG patch notes 3.30.0",
+     "https://www.pathofexile.com/forum/view-thread/4013680"
+    ],
+    [
+     "GGG patch notes 3.30.0c",
+     "https://www.pathofexile.com/forum/view-thread/4017172"
+    ],
+    [
+     "timesaver.gg farming article",
+     "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"
+    ]
+   ]
   },
   {
-   "category": "farming", "name": "Atziri in the Temple of Atzoatl", "patch": "3.30", "for": "a medium budget",
-   "uses": {"Incursion Thread": 8}, "tree_search": "incursion",
+   "category": "farming",
+   "name": "Atziri in the Temple of Atzoatl",
+   "patch": "3.30",
+   "for": "a medium budget",
+   "uses": {
+    "Incursion Thread": 8
+   },
+   "tree_search": "incursion",
    "steps": [
     "Run Incursions in your maps and build a temple that contains the Cradle of Creation room. That temple is area level 84 with the stronger Atziri.",
     "There she can drop a Soul Core of Intellect, Might or Finesse. The app's price list shows what they are worth today.",
     "In temples of area level 81 or more she can also drop a Royal Visage, which makes the Incursions of a tier 16 map harder and better.",
     "You can also sell a finished temple instead of running it."
    ],
-   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+   "sources": [
+    [
+     "GGG patch notes 3.30.0",
+     "https://www.pathofexile.com/forum/view-thread/4013680"
+    ],
+    [
+     "timesaver.gg farming article",
+     "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"
+    ]
+   ]
   },
   {
-   "category": "farming", "name": "Delirium for Refracting Fog", "patch": "3.30", "for": "a strong, fast character",
-   "uses": {}, "tree_search": "delirium",
+   "category": "farming",
+   "name": "Delirium for Refracting Fog",
+   "patch": "3.30",
+   "for": "a strong, fast character",
+   "uses": {},
+   "tree_search": "delirium",
    "steps": [
     "Delirium bosses in your own maps of tier 14 or higher have a small chance to drop Refracting Fog.",
     "A Delirium Orb now reforges a rare map with a 'Delirious' value. Orbs of the same type add up; another type starts again.",
     "Use it on top of a setup with many rare monsters, not alone."
    ],
-   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+   "sources": [
+    [
+     "GGG patch notes 3.30.0",
+     "https://www.pathofexile.com/forum/view-thread/4013680"
+    ],
+    [
+     "timesaver.gg farming article",
+     "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"
+    ]
+   ]
   },
   {
-   "category": "farming", "name": "Kingsmarch, Strongboxes and Essences", "patch": "3.30", "for": "a new character without budget",
-   "uses": {}, "tree_search": "strongbox",
+   "category": "farming",
+   "name": "Kingsmarch, Strongboxes and Essences",
+   "patch": "3.30",
+   "for": "a new character without budget",
+   "uses": {},
+   "tree_search": "strongbox",
    "steps": [
     "Needs no Threads. Slower, but there is almost nothing to lose.",
     "Collect ore in maps and send ships from Kingsmarch.",
     "Open every Strongbox and free every Essence monster. The number of Essences now grows with your map's Atlas Drops.",
     "Unidentified maps give 30% more Atlas Drops."
    ],
-   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["timesaver.gg farming article", "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"]]
+   "sources": [
+    [
+     "GGG patch notes 3.30.0",
+     "https://www.pathofexile.com/forum/view-thread/4013680"
+    ],
+    [
+     "timesaver.gg farming article",
+     "https://timesaver.gg/blog/poe-3-30-currency-farming-covens"
+    ]
+   ]
   },
   {
-   "category": "bosses", "name": "Am I ready for Uber bosses?", "patch": "3.29", "for": "everyone, before the first try",
-   "uses": {}, "tree_search": "",
+   "category": "farming",
+   "name": "Fate bosses (Covens of Umbra)",
+   "patch": "3.30",
+   "for": "builds with good single-target damage",
+   "uses": {},
+   "tree_search": "",
+   "profit": [
+    {
+     "kind": "none",
+     "text": "The guide gives no profit numbers (prices move too fast in the first week, it says)."
+    }
+   ],
+   "steps": [
+    "Clear the Cauldron encounters in your maps (4-5 per map at endgame) and pick a Fate each time.",
+    "Invoke up to 3 Fates on the map boss. Two copies of the same Fate share one slot and triple the first copy's reward.",
+    "Keep Viscera (head, arm, body, leg) for the Wickerman.",
+    "The best rewards only drop from bosses of Atlas maps; higher ones can drop Grim Fates for the pinnacle bosses."
+   ],
+   "sources": [
+    [
+     "vtomes: 3.30 early league farming (Lucien, 2026-11-18)",
+     "https://vtomes.com/poe/guides/3-30-early-league-farming/"
+    ]
+   ]
+  },
+  {
+   "category": "farming",
+   "name": "Rarity mapping (kill every rare)",
+   "patch": "3.30",
+   "for": "a fast character that kills rares safely",
+   "uses": {},
+   "tree_search": "rarity",
+   "profit": [
+    {
+     "kind": "none",
+     "text": "The guide gives no profit numbers (prices move too fast in the first week, it says)."
+    }
+   ],
+   "steps": [
+    "Run maps with rarity mods, pick rarity Eldritch Altar options and the rarity implicit when you corrupt a map (quantity can no longer be rolled by corruption).",
+    "Since 3.30 a monster's rarity decides which currency it can drop: kill every rare and unique.",
+    "Pick up high-tier magic and rare bases; sell spare Alchemy, Chaos and good bases."
+   ],
+   "sources": [
+    [
+     "vtomes: 3.30 early league farming (Lucien, 2026-11-18)",
+     "https://vtomes.com/poe/guides/3-30-early-league-farming/"
+    ]
+   ]
+  },
+  {
+   "category": "farming",
+   "name": "Shaped Region Threads",
+   "patch": "3.30",
+   "for": "everyone; pick a region of a mechanic you like (Abyss, Breach, Legion, Ritual)",
+   "uses": {},
+   "tree_search": "thread",
+   "profit": [
+    {
+     "kind": "none",
+     "text": "The guide gives no profit numbers (prices move too fast in the first week, it says)."
+    }
+   ],
+   "steps": [
+    "Stay in one Shaped Region: every map there gives free Threads of its type.",
+    "Each completed region objective adds one free Thread to the region's other maps, up to 8 per map.",
+    "Searing Exarch altars can give Abyss, Expedition, Betrayal, Bestiary or Ultimatum Threads; Eater of Worlds altars Breach, Legion, Blight, Ritual or Incursion Threads; Strongbox mods 2-5 Threads of one type.",
+    "Regenerate the regions with the button in the middle of the Atlas when fewer than 10 are left. Sell Threads of mechanics you don't run."
+   ],
+   "sources": [
+    [
+     "vtomes: 3.30 early league farming (Lucien, 2026-11-18)",
+     "https://vtomes.com/poe/guides/3-30-early-league-farming/"
+    ]
+   ]
+  },
+  {
+   "category": "farming",
+   "name": "Essences by map colour",
+   "patch": "3.30",
+   "for": "a new or weak character, and crafters who need one Essence tier",
+   "uses": {},
+   "tree_search": "essence",
+   "profit": [
+    {
+     "kind": "none",
+     "text": "The guide gives no profit numbers (prices move too fast in the first week, it says)."
+    }
+   ],
+   "steps": [
+    "Essences appear in maps without atlas points; the map colour decides the tier.",
+    "White maps for Weeping, white or yellow for Wailing (Weeping is gone from monsters in yellow and red maps, Wailing in red maps); any colour for the higher tiers.",
+    "Between maps of the right colour, run the one with better Atlas Drops scaling: more Essences per imprisoned monster on average.",
+    "Later take the reworked Essence cluster on the atlas tree (up to 150 points in 3.30). Sell to crafters; Essence of Desolation is on the Currency Exchange."
+   ],
+   "sources": [
+    [
+     "vtomes: 3.30 early league farming (Lucien, 2026-11-18)",
+     "https://vtomes.com/poe/guides/3-30-early-league-farming/"
+    ],
+    [
+     "vtomes: 3.30 Essence farming (Lucien, 2026-12-04)",
+     "https://vtomes.com/poe/guides/3-30-essence-farming/"
+    ]
+   ]
+  },
+  {
+   "category": "farming",
+   "name": "Heist with Whakano's Gold shop",
+   "patch": "3.30",
+   "for": "level 68+ characters that can take hits, with spare Gold",
+   "uses": {},
+   "tree_search": "",
+   "profit": [
+    {
+     "kind": "none",
+     "text": "The guide gives no profit numbers (prices move too fast in the first week, it says)."
+    }
+   ],
+   "steps": [
+    "Your Atlas progress sets the level of Whakano's stock; reroll his shop with Gold. Normal Contracts now cost Orbs of Alchemy.",
+    "Reward room chests drop Blueprints more often in 3.30; level 83 Contract targets give Faustus up to twice the Rogue Markers."
+   ],
+   "sources": [
+    [
+     "vtomes: 3.30 early league farming (Lucien, 2026-11-18)",
+     "https://vtomes.com/poe/guides/3-30-early-league-farming/"
+    ]
+   ]
+  },
+  {
+   "category": "farming",
+   "name": "Deified map bosses (Divine Vessel)",
+   "patch": "3.30",
+   "for": "strong characters only: bosses you already kill easily",
+   "uses": {
+    "Divine Vessel": 1
+   },
+   "tree_search": "",
+   "profit": [
+    {
+     "kind": "none",
+     "text": "The guide gives no profit numbers (prices move too fast in the first week, it says)."
+    }
+   ],
+   "steps": [
+    "Put a Divine Vessel on a map for the Deified enchant: the boss gets 25% more damage, attack and cast speed and area, 100% more toughness.",
+    "Its drops have 50% increased rarity. Vessels stack to 20. Since 3.30.0e they also work on Nightmare Maps."
+   ],
+   "sources": [
+    [
+     "vtomes: 3.30 early league farming (Lucien, 2026-11-18)",
+     "https://vtomes.com/poe/guides/3-30-early-league-farming/"
+    ],
+    [
+     "GGG: 3.30.0e patch notes",
+     "https://www.pathofexile.com/forum/view-thread/4021247"
+    ]
+   ]
+  },
+  {
+   "category": "farming",
+   "name": "Rolling Viridian Jewels with Harvest",
+   "patch": "3.30",
+   "for": "anyone with Wild lifeforce; no atlas tree needed",
+   "uses": {},
+   "tree_search": "harvest",
+   "profit": [
+    {
+     "kind": "report",
+     "value": "over 20 divines per hour",
+     "date": "2026-11-17",
+     "when": "day 3 of the 3.30 league",
+     "by": "Vascor (video)",
+     "text": "The author expects about half of that by week 2, because most two-mod jewels lose value every day."
+    }
+   ],
+   "steps": [
+    "Buy cheap Viridian Jewels and reforge with life (75 Wild lifeforce) until % life plus a good second mod.",
+    "Full method, mods worth keeping and selling tips: Recipes tab, guide 'Viridian jewel money-making (Harvest life reforge)'."
+   ],
+   "sources": [
+    [
+     "Vascor: Mageblood in 3 days, jewel rolling (YouTube)",
+     "https://www.youtube.com/watch?v=h4d9sNAy1IQ"
+    ]
+   ]
+  },
+  {
+   "category": "bosses",
+   "name": "Am I ready for Uber bosses?",
+   "patch": "3.29",
+   "for": "everyone, before the first try",
+   "uses": {},
+   "tree_search": "",
    "steps": [
     "In Path of Building choose the enemy 'Uber Pinnacle Boss'. These bosses take 70% less damage, and only that setting counts it.",
     "Players name about 3 million DPS there as the minimum and 3 to 6 million as comfortable. GGG never published a number.",
@@ -59,21 +314,39 @@
     "Sirus: immunity to Corrupted Blood. Maven: enough life for 10 seconds without recovery.",
     "Many players start with the Searing Exarch or the Eater of Worlds."
    ],
-   "sources": [["timesaver.gg Uber boss article (3.29)", "https://timesaver.gg/blog/poe-how-much-dps-for-uber-bosses"]]
+   "sources": [
+    [
+     "timesaver.gg Uber boss article (3.29)",
+     "https://timesaver.gg/blog/poe-how-much-dps-for-uber-bosses"
+    ]
+   ]
   },
   {
-   "category": "bosses", "name": "Atlas tree for bosses", "patch": "3.30", "for": "collecting boss keys while mapping",
-   "uses": {}, "tree_search": "boss",
+   "category": "bosses",
+   "name": "Atlas tree for bosses",
+   "patch": "3.30",
+   "for": "collecting boss keys while mapping",
+   "uses": {},
+   "tree_search": "boss",
    "steps": [
     "Look for passives about map bosses, the Maven, the Shaper and Elder, the Conquerors, the Searing Exarch and the Eater of Worlds.",
     "Rush to the boss in each map and leave. That is cheap and needs few Threads.",
     "Save your finished tree below as a strategy of its own."
    ],
-   "sources": [["GGG atlas tree data", "https://github.com/grindinggear/atlastree-export"]]
+   "sources": [
+    [
+     "GGG atlas tree data",
+     "https://github.com/grindinggear/atlastree-export"
+    ]
+   ]
   },
   {
-   "category": "levelling", "name": "Level 90 to 100", "patch": "general", "for": "maps",
-   "uses": {}, "tree_search": "",
+   "category": "levelling",
+   "name": "Level 90 to 100",
+   "patch": "general",
+   "for": "maps",
+   "uses": {},
+   "tree_search": "",
    "steps": [
     "Do not die. One death in maps costs 10% of the experience for the next level; at level 99 that is about 32 million.",
     "Level 90 is only 45% of the way: level 100 needs 4,250,334,444 experience in total, and the last level alone 317.5 million.",
@@ -82,45 +355,146 @@
     "Reroll maps with modifiers that kill you, such as less maximum resistance or more critical damage.",
     "Carry an Omen of Amelioration: it prevents 75% of the loss from one death."
    ],
-   "sources": [["timesaver.gg level 100 article (3.29)", "https://timesaver.gg/blog/poe-fastest-way-to-level-100"], ["poedb experience table", "https://poedb.tw/us/Experience"]]
+   "sources": [
+    [
+     "timesaver.gg level 100 article (3.29)",
+     "https://timesaver.gg/blog/poe-fastest-way-to-level-100"
+    ],
+    [
+     "poedb experience table",
+     "https://poedb.tw/us/Experience"
+    ]
+   ]
   },
   {
-   "category": "atlas", "name": "How the 3.30 atlas tree works", "patch": "3.30", "for": "planning your tree",
-   "uses": {}, "tree_search": "threads",
+   "category": "atlas",
+   "name": "How the 3.30 atlas tree works",
+   "patch": "3.30",
+   "for": "planning your tree",
+   "uses": {},
+   "tree_search": "threads",
    "steps": [
     "You have 150 points and start in the centre.",
     "Abyss, Bestiary, Betrayal, Blight, Breach, Expedition, Incursion, Legion, Ritual and Ultimatum no longer appear by chance. Choose one to three of them and bring their Threads.",
     "Take the clusters of those mechanics first, then the Threads clusters, then general map clusters on the way.",
     "The keystone Unwavering Vision allows only one Thread type and turns many found Threads into gold. In return you can go above the limit of 8."
    ],
-   "sources": [["GGG patch notes 3.30.0", "https://www.pathofexile.com/forum/view-thread/4013680"], ["GGG atlas tree data", "https://github.com/grindinggear/atlastree-export"]]
+   "sources": [
+    [
+     "GGG patch notes 3.30.0",
+     "https://www.pathofexile.com/forum/view-thread/4013680"
+    ],
+    [
+     "GGG atlas tree data",
+     "https://github.com/grindinggear/atlastree-export"
+    ]
+   ]
   }
  ],
  "threads": {
   "note": "Bonuses from the official 3.30.0c patch notes. A map with 1 to 3 Threads gets at least one random Thread modifier, with 4 to 7 at least two, with 8 or more at least three.",
   "rows": [
-   ["Abyss Thread", "1 more pit", "2 more pits", "3 more pits"],
-   ["Bestiary Thread", "2 more red beasts", "3 more red beasts", "4 more red beasts"],
-   ["Betrayal Thread", "30% higher chance for reinforcements", "60%", "90%"],
-   ["Blight Thread", "+40% surpassing chance for better lanes", "+80%", "+120%"],
-   ["Breach Thread", "20% more magic monsters", "40%", "60%"],
-   ["Expedition Thread", "15% chance for one more remnant suffix", "30%", "50%"],
-   ["Incursion Thread", "20% more pack size", "30%", "40%"],
-   ["Legion Thread", "1 more Legion", "2 more Legions", "3 more Legions"],
-   ["Ritual Thread", "20% more favours offered", "40%", "60%"],
-   ["Ultimatum Thread", "15% more rare monsters", "15%, and rewards as if one round more", "30%, and rewards as if one round more"]
+   [
+    "Abyss Thread",
+    "1 more pit",
+    "2 more pits",
+    "3 more pits"
+   ],
+   [
+    "Bestiary Thread",
+    "2 more red beasts",
+    "3 more red beasts",
+    "4 more red beasts"
+   ],
+   [
+    "Betrayal Thread",
+    "30% higher chance for reinforcements",
+    "60%",
+    "90%"
+   ],
+   [
+    "Blight Thread",
+    "+40% surpassing chance for better lanes",
+    "+80%",
+    "+120%"
+   ],
+   [
+    "Breach Thread",
+    "20% more magic monsters",
+    "40%",
+    "60%"
+   ],
+   [
+    "Expedition Thread",
+    "15% chance for one more remnant suffix",
+    "30%",
+    "50%"
+   ],
+   [
+    "Incursion Thread",
+    "20% more pack size",
+    "30%",
+    "40%"
+   ],
+   [
+    "Legion Thread",
+    "1 more Legion",
+    "2 more Legions",
+    "3 more Legions"
+   ],
+   [
+    "Ritual Thread",
+    "20% more favours offered",
+    "40%",
+    "60%"
+   ],
+   [
+    "Ultimatum Thread",
+    "15% more rare monsters",
+    "15%, and rewards as if one round more",
+    "30%, and rewards as if one round more"
+   ]
   ]
  },
  "bosses": {
   "note": "Each Uber fight needs 4 of its fragments in the map device. The last column comes from the 3.29 article.",
   "rows": [
-   ["The Shaper", "Cosmic Fragment", "Survival: two clones at the start, and the vortex areas stay"],
-   ["Uber Elder", "Decaying Fragment", "Patience: long phases in which nobody can be hurt"],
-   ["Sirus", "Awakening Fragment", "Damage while moving: the storm follows you"],
-   ["The Maven", "Reality Fragment", "Recovery and damage: her beams stop all recovery"],
-   ["The Searing Exarch", "Blazing Fragment", "Movement under pressure"],
-   ["The Eater of Worlds", "Devouring Fragment", "Maximum hit: the beam follows and repeats"],
-   ["Cortex (Venarius)", "Synthesising Fragment", "Clearing: one more Synthete in each phase"]
+   [
+    "The Shaper",
+    "Cosmic Fragment",
+    "Survival: two clones at the start, and the vortex areas stay"
+   ],
+   [
+    "Uber Elder",
+    "Decaying Fragment",
+    "Patience: long phases in which nobody can be hurt"
+   ],
+   [
+    "Sirus",
+    "Awakening Fragment",
+    "Damage while moving: the storm follows you"
+   ],
+   [
+    "The Maven",
+    "Reality Fragment",
+    "Recovery and damage: her beams stop all recovery"
+   ],
+   [
+    "The Searing Exarch",
+    "Blazing Fragment",
+    "Movement under pressure"
+   ],
+   [
+    "The Eater of Worlds",
+    "Devouring Fragment",
+    "Maximum hit: the beam follows and repeats"
+   ],
+   [
+    "Cortex (Venarius)",
+    "Synthesising Fragment",
+    "Clearing: one more Synthete in each phase"
+   ]
   ]
- }
+ },
+ "profit_note": "Profit numbers are dated reports or estimates by players, not facts: prices change every day of a league."
 }
