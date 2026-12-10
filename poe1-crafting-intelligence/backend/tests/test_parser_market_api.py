@@ -126,3 +126,24 @@ def test_api_smoke(gd, conn):
     assert cov["mechanics_total"] > 30 and "honesty_note" in cov
     c.post("/api/settings", json={"league": "Covens of Umbra"})
     assert c.post("/api/market/override", json={"name": "Chaos Orb", "chaos_value": 1}).status_code == 200
+
+
+def test_simulation_shows_item_steps_and_example(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    body = {"base": "Test Ring", "rarity": "rare", "action": "chaos", "target": [{"mod_type": "IncreasedLife", "max_tier": 1}], "runs": 20, "seed": 3}
+    sim = c.post("/api/simulate", json=body).json()
+    assert sim["start"]["base"] == "Test Ring" and sim["start"]["rarity"] == "rare"
+    assert sim["target_text"][0]["mod_type"] == "IncreasedLife" and "Life" in sim["target_text"][0]["text"]
+    assert 1 <= len(sim["example"]) <= 8 and all(e["try"] == i + 1 for i, e in enumerate(sim["example"]))
+    assert not any(e["done"] for e in sim["example"][:-1])  # the example stops at the first hit
+    assert c.post("/api/simulate", json={**body, "target": []}).status_code == 422  # nothing wanted: says what is missing
+    assert "Unknown base" in c.post("/api/simulate", json={**body, "base": "Nope"}).json()["detail"]
+    assert c.post("/api/simulate", json={**body, "rarity": "selten"}).status_code == 422  # translated labels are never sent
+
+
+def test_methods_for_the_start_item_say_why_not(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    acts = {a["id"]: a for a in c.post("/api/simulate/actions", json={"base": "Test Ring", "rarity": "normal"}).json()["actions"]}
+    assert acts["transmutation"]["state"] == "now" and acts["chaos"]["state"] == "no" and acts["chaos"]["reason"]
+    acts = {a["id"]: a for a in c.post("/api/simulate/actions", json={"base": "Test Ring", "rarity": "rare"}).json()["actions"]}
+    assert acts["chaos"]["state"] == "now" and acts["transmutation"]["state"] == "no"

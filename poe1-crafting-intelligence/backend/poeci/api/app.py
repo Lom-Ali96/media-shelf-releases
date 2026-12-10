@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from .. import config
 from ..engine import workbench
-from ..engine.actions import ACTIONS, ELDRITCH_TIERS, INFLUENCES, InvalidAction, dominant_side, eldritch_tier
+from ..engine.actions import ACTIONS, ELDRITCH_TIERS, INFLUENCES, apply as apply_action, InvalidAction, dominant_side, eldritch_tier
 from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
@@ -71,12 +71,14 @@ class Requirement(BaseModel):
     mod_type: str
     max_tier: int = 99
 
-class SimIn(BaseModel):
-    base: str
-    item_level: int = 84
-    rarity: str = "normal"
+class SimStartIn(BaseModel):
+    base: str = ""
+    item_level: int = Field(84, ge=1, le=100)
+    rarity: Literal["normal", "magic", "rare"] = "normal"
     influences: list[str] = Field(default_factory=list)
-    item_text: str | None = None  # optional: start from a pasted item instead
+    item_text: str | None = Field(None, max_length=20_000)  # optional: start from a pasted item instead
+
+class SimIn(SimStartIn):
     action: str
     params: dict = Field(default_factory=dict)
     target: list[Requirement]
@@ -671,19 +673,29 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         return {"items": entries, "assumed_item_level": pob.ASSUMED_ITEM_LEVEL}
 
     # ------------------------------------------------------------ simulation
-    @app.post("/api/simulate")
-    def simulate(body: SimIn):
+    def sim_start(body: SimStartIn) -> ItemState:
         g = gd()
         if body.item_text:
             parsed = ItemParser(g).parse(body.item_text)
             start = parsed.to_item_state()
             if start is None:
-                raise HTTPException(422, {"error": "item could not be fully identified", "warnings": parsed.warnings})
-        else:
-            b = g.bases_by_name.get(body.base) or g.bases.get(body.base)
-            if b is None:
-                raise HTTPException(404, f"unknown base {body.base!r}")
-            start = ItemState(b.id, body.item_level, body.rarity, influences=frozenset(i.lower() for i in body.influences))
+                raise HTTPException(422, "The item could not be fully identified. Copy it in game with Ctrl+Alt+C (not Ctrl+C). " + " ".join(parsed.warnings))
+            return start
+        b = g.bases_by_name.get(body.base) or g.bases.get(body.base)
+        if b is None:
+            raise HTTPException(404, f"Unknown base {body.base!r}: pick one from the list.")
+        return ItemState(b.id, body.item_level, body.rarity, influences=frozenset(i.lower() for i in body.influences))
+
+    @app.post("/api/simulate/actions")
+    def simulate_actions(body: SimStartIn):
+        """The start item as the Craft tab shows it, with every crafting method: usable now, or why not."""
+        return workbench.describe(gd(), sim_start(body))
+
+    @app.post("/api/simulate")
+    def simulate(body: SimIn):
+        g, start = gd(), sim_start(body)
+        if not body.target:
+            raise HTTPException(422, "Choose at least one wanted modifier (the target).")
         target = Target([ModRequirement(r.mod_type, r.max_tier) for r in body.target])
         if body.runs * body.max_attempts > 5_000_000:
             raise HTTPException(422, "runs x max_attempts too large for an interactive request")
@@ -715,6 +727,20 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         out["rules_verified_for_current_data"] = versions.status(st.conn, g.version)["rules_verified_for_current_data"]
         out.update(game_data=g.version, rules_patch=versions.load_registry()["verified_for_patch"], action_status=info.status,
                    league=league(), exact=out.get("exact_first_attempt_probability") is not None)
+        # what the page shows: the start item, the target in game words and one example run, try by try
+        reqs = [ModRequirement(r.mod_type, r.max_tier) for r in body.target]
+        out["start"] = workbench.describe(g, start, reqs)
+        texts = worst_accepted_mods(g, start, [Want(r.mod_type, r.max_tier) for r in body.target])
+        out["target_text"] = [{"mod_type": r.mod_type, "max_tier": r.max_tier, "text": texts[r.mod_type].text if r.mod_type in texts else r.mod_type}
+                              for r in body.target]
+        rng, item, example = random.Random(body.seed), start, []
+        for k in range(1, 9):
+            item = apply_action(g, item, body.action, rng, **body.params)
+            done, mods = target.met_by(g, item), workbench.describe(g, item, reqs)["mods"]
+            example.append({"try": k, "mods": [m["text"] for m in mods], "wanted": [m["text"] for m in mods if m["wanted"]], "done": done})
+            if done:
+                break
+        out["example"] = example
         return out
 
     @app.post("/api/plan")

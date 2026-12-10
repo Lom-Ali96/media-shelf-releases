@@ -1521,9 +1521,106 @@
 "all item classes": "alle Item-Klassen",
 "none": "keine",
 "✓ Analysis complete:": "✓ Analyse fertig:",
-"Influences:": "Einflüsse:"
+"Influences:": "Einflüsse:",
+"Simulate a craft": "Einen Craft simulieren",
+"Pick a start item, a crafting method and the modifiers you want. The app tries the craft hundreds of times and shows an example run and the chances. It runs again by itself when you change something.": "Wähle ein Start-Item, eine Crafting-Methode und die gewünschten Mods. Die App probiert den Craft hunderte Male und zeigt einen Beispiel-Durchlauf und die Chancen. Wenn du etwas änderst, rechnet sie von selbst neu.",
+"1. Start item": "1. Start-Item",
+"use the item from Item Analyzer (copied or captured in game)": "das Item aus dem Item-Analyzer nehmen (im Spiel kopiert oder erfasst)",
+"2. Crafting method": "2. Crafting-Methode",
+"Method": "Methode",
+"3. Wanted modifiers": "3. Gewünschte Mods",
+"Modifier": "Mod",
+"Worst tier you accept": "Schlechteste Stufe, die du nimmst",
+"Add": "Hinzufügen",
+"Type mod types by hand (advanced)": "Mod-Typen von Hand eingeben (für Fortgeschrittene)",
+"Max tries per run": "Höchstens Versuche pro Durchlauf",
+"No wanted modifier yet.": "Noch kein gewünschter Mod.",
+"choose a modifier…": "Mod wählen…",
+"To simulate, enter:": "Zum Simulieren fehlt noch:",
+"Waiting for the missing information above.": "Wartet auf die fehlenden Angaben oben.",
+"Simulating… (a few seconds)": "Simuliert… (einige Sekunden)",
+"Start item": "Start-Item",
+"Steps simulated": "Simulierte Schritte",
+"Example run": "Beispiel-Durchlauf",
+"Try": "Versuch",
+"Modifiers after the try": "Mods nach dem Versuch",
+"✓ Target reached: stop.": "✓ Ziel erreicht: aufhören.",
+"Results": "Ergebnisse",
+"Exact chance of the first try": "Genaue Chance des ersten Versuchs",
+"Average tries": "Versuche im Schnitt",
+"Median tries": "Versuche im Median",
+"Runs reaching the target": "Durchläufe mit Ziel erreicht",
+"Simulate a craft on this item": "Einen Craft auf diesem Item simulieren",
+"Simulate a craft on it": "Craft darauf simulieren",
+"No modifiers yet.": "Noch keine Mods.",
+"Look at the item: stop when it has": "Sieh dir das Item an: hör auf, sobald es",
+"a base (step 1)": "eine Basis (Schritt 1)",
+"a crafting method that works on this item (step 2)": "eine Crafting-Methode, die auf diesem Item geht (Schritt 2)",
+"the essence name": "den Namen der Essenz",
+"at least one fossil": "mindestens ein Fossil",
+"the Harvest tag, e.g. life": "das Harvest-Tag, z. B. life",
+"the Harvest swap: kind, from, to (e.g. resistance fire cold)": "den Harvest-Tausch: Art, von, zu (z. B. resistance fire cold)",
+"the influence, e.g. hunter": "den Einfluss, z. B. hunter",
+"the Eldritch side and tier, e.g. exarch 3": "die Eldritch-Seite und Stufe, z. B. exarch 3",
+"at least one wanted modifier (step 3)": "mindestens einen gewünschten Mod (Schritt 3)",
+"an item level from 1 to 100": "ein Item-Level von 1 bis 100",
+"an item: copy one in game with Ctrl+Alt+C, or paste it in Item Analyzer": "ein Item: kopiere eins im Spiel mit Strg+Alt+C oder füge es im Item-Analyzer ein",
+"Start with the start item shown here.": "Beginne mit dem hier gezeigten Start-Item.",
+"Craft with": "Crafte mit"
 },
 "patterns": [
+[
+"\\(T(\\d+) or better\\)\\.",
+"(T{1} oder besser)."
+],
+[
+"Not possible on this item \\((\\d+)\\): the reason is under each one",
+"Auf diesem Item nicht möglich ({1}): der Grund steht jeweils darunter"
+],
+[
+"Works on this item now \\((\\d+)\\)",
+"Geht jetzt auf diesem Item ({1})"
+],
+[
+"Works once you pick an option below \\((\\d+)\\)",
+"Geht, sobald du unten eine Option wählst ({1})"
+],
+[
+"Not possible on this item \\((\\d+)\\)",
+"Auf diesem Item nicht möglich ({1})"
+],
+[
+"(\\d+) methods work on this item",
+"{1} Methoden gehen auf diesem Item"
+],
+[
+"(\\d+) not possible \\(greyed at the end of the list, with the reason\\)\\.",
+"{1} nicht möglich (grau am Ende der Liste, mit Grund)."
+],
+[
+"Open: (\\d+) prefix, (\\d+) suffix",
+"Frei: {1} Präfix, {2} Suffix"
+],
+[
+"Otherwise use it again\\. Simulated (.+) times, at most (.+) tries each\\.",
+"Sonst nochmal nutzen. {1}-mal simuliert, jeweils höchstens {2} Versuche."
+],
+[
+"Not reached within (\\d+) tries in this example; the numbers below count all runs\\.",
+"In diesem Beispiel nach {1} Versuchen nicht erreicht; die Zahlen unten zählen alle Durchläufe."
+],
+[
+"\\(T(\\d+) or better\\)",
+"(T{1} oder besser)"
+],
+[
+"\\(each try: (.+) c\\)\\.",
+"(pro Versuch: {1} c)."
+],
+[
+"a base from the list: \\\"(.+)\\\" is unknown",
+"eine Basis aus der Liste: \"{1}\" ist unbekannt"
+],
 [
 "(\\d+) prefixes, (\\d+) suffixes",
 "{1} Präfixe, {2} Suffixe"
@@ -1731,6 +1828,10 @@
 [
 "(\\d+) of (\\d+) modifiers identified\\.",
 "{1} von {2} Mods erkannt."
+],
+[
+"(.+) or better",
+"{1} oder besser"
 ]
 ]
 }

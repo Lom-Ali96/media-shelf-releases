@@ -24,7 +24,8 @@
   :root[data-theme="light"] .atlas { background: #1a1410; } /* game art stays dark, as in the game */
   * { box-sizing: border-box; }
   body { margin: 0; color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); }
-  header { display: flex; align-items: center; gap: 8px 20px; padding: 10px 18px; border-bottom: 1px solid var(--line2); background: var(--panel); flex-wrap: wrap; }
+  html { scroll-padding-top: calc(var(--head, 100px) + 8px); }  /* jumps land below the fixed top bar */
+  header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px 20px; padding: 10px 18px; border-bottom: 1px solid var(--line2); background: var(--panel); flex-wrap: wrap; }
   header h1 { font: 600 20px/1.2 var(--serif); margin: 0; color: var(--gold); }
   nav { display: flex; gap: 2px; flex-wrap: wrap; }
   main { padding: 18px; max-width: 1480px; margin: 0 auto; }
@@ -100,6 +101,11 @@
   .k-ssf { --k: #a3c48f; } .k-life { --k: #e8786a; } .k-es { --k: #93b3ff; } .k-fossil.tag, .k-essence.tag { color: #120e0a; }
   .bases td { vertical-align: top; } .bases td:first-child { min-width: 210px; } .bases img { margin-right: 6px; }
   .scroll.wide { max-height: 70vh; overflow-x: auto; }
+  .divider { grid-column: 1 / -1; margin: 8px 0 2px; padding-top: 6px; border-top: 1px solid var(--line2); color: var(--bad); font-size: 13px; }
+  .cur .why { color: var(--bad); font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .simgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px 22px; }
+  .simgrid h3 { margin: 10px 0 6px; } label.inline { display: inline-flex; flex-direction: row; gap: 6px; align-items: center; }
+  button.big { font-size: 17px; padding: 9px 28px; } button.link { background: none; border: 0; padding: 0 2px; color: inherit; }
   .cur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 7px 4px; font-size: 12.5px; line-height: 1.2; text-align: center; }
   .cur img, .cur .orb { width: 38px; height: 38px; object-fit: contain; }
   .cur small { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -439,29 +445,43 @@
   </section>
 
   <section id="sim">
-    <div class="card">
-      <h2>Repeat an action until target</h2>
-      <div class="row">
-        <label>Base <input id="simBase" list="baseList" value="Sapphire Ring" size="24"></label>
-        <label>Item level <input id="simIlvl" type="number" value="84" style="width:70px"></label>
-        <label>Start rarity <select id="simRarity"><option>normal</option><option>magic</option><option selected>rare</option></select></label>
-        <label>Action <select id="simAction"></select></label>
-        <label>Essence name <input id="simEssence" placeholder="Deafening Essence of Greed" size="24"></label>
-        <label>Fossils (comma) <input id="simFossils" placeholder="Pristine Fossil" size="18"></label>
-        <label>Harvest tag <input id="simTag" placeholder="life, fire, speed..." size="14"></label>
-        <label>Harvest swap <input id="simSwap" placeholder="resistance fire cold" size="20" title="kind (resistance or damage), from element, to element"></label>
-        <label>Influence / Eldritch <input id="simExtra" placeholder="hunter  or  exarch 3" size="16" title="Influence Exalted Orb: shaper, elder, crusader, hunter, redeemer, warlord. Eldritch Ember/Ichor: exarch or eater, then tier 1-4"></label>
+    <div class="card"><h2>Simulate a craft</h2>
+      <p class="muted">Pick a start item, a crafting method and the modifiers you want. The app tries the craft hundreds of times and shows an example run and the chances. It runs again by itself when you change something.</p>
+      <div class="simgrid">
+        <div><h3>1. Start item</h3>
+          <label class="inline"><input type="checkbox" id="simFromItem"> use the item from Item Analyzer (copied or captured in game)</label>
+          <div class="row" id="simNew">
+            <label>Base <input id="simBase" list="baseList" value="Sapphire Ring" size="22"></label>
+            <label>Item level <input id="simIlvl" type="number" min="1" max="100" value="84" style="width:70px"></label>
+            <label>Rarity <select id="simRarity"><option value="normal">normal</option><option value="magic">magic</option><option value="rare" selected>rare</option></select></label>
+          </div>
+          <div id="simItem" class="small"></div></div>
+        <div><h3>2. Crafting method</h3>
+          <label>Method <select id="simAction" style="max-width:100%"></select></label>
+          <div id="simWhy" class="small"></div>
+          <div class="row">
+            <label data-for="essence">Essence name <input id="simEssence" placeholder="Deafening Essence of Greed" size="24"></label>
+            <label data-for="fossil">Fossils (comma) <input id="simFossils" placeholder="Pristine Fossil" size="18"></label>
+            <label data-for="harvest_reforge harvest_add_remove">Harvest tag <input id="simTag" placeholder="life, fire, speed..." size="14"></label>
+            <label data-for="harvest_swap">Harvest swap <input id="simSwap" placeholder="resistance fire cold" size="20" title="kind (resistance or damage), from element, to element"></label>
+            <label data-for="influence_exalt eldritch_currency">Influence / Eldritch <input id="simExtra" placeholder="hunter  or  exarch 3" size="16" title="Influence Exalted Orb: shaper, elder, crusader, hunter, redeemer, warlord. Eldritch Ember/Ichor: exarch or eater, then tier 1-4"></label>
+          </div>
+          <h3>3. Wanted modifiers</h3>
+          <div class="row"><label>Modifier <select id="simPick" style="max-width:340px"></select></label>
+            <label>Worst tier you accept <select id="simTier"></select></label><label>&nbsp;<button id="simAdd">Add</button></label></div>
+          <div id="simWants"></div>
+          <details class="small"><summary>Type mod types by hand (advanced)</summary>
+            <input id="simTarget" value="IncreasedLife:2" size="40" title="ModType:maxTier, comma separated. Mod types are shown in Item Analyzer."></details>
+        </div>
       </div>
-      <div class="row">
-        <label>Target mod types <input id="simTarget" value="IncreasedLife:2" size="40" title="ModType:maxTier, comma separated. Mod types are shown in Item Analyzer."></label>
-        <label>Runs <input id="simRuns" type="number" value="500" style="width:80px"></label>
-        <label>Max attempts <input id="simMax" type="number" value="1000" style="width:90px"></label>
-        <label>Seed <input id="simSeed" type="number" value="1" style="width:70px"></label>
-        <label>&nbsp;<button class="primary" id="simGo">Simulate</button></label>
-      </div>
-      <div class="small muted">Optional: paste an item in the Item Analyzer first and tick <label style="display:inline-flex;flex-direction:row;gap:4px"><input type="checkbox" id="simFromItem"> start from that item</label></div>
+      <div class="row" style="margin-top:10px"><button class="primary big" id="simGo">Simulate</button>
+        <details class="small"><summary>Settings</summary><div class="row">
+          <label>Runs <input id="simRuns" type="number" min="1" max="20000" value="500" style="width:80px"></label>
+          <label>Max tries per run <input id="simMax" type="number" min="1" max="20000" value="1000" style="width:90px"></label>
+          <label>Seed <input id="simSeed" type="number" value="1" style="width:70px"></label></div></details></div>
+      <div id="simMissing"></div>
     </div>
-    <div class="card"><h2>Result</h2><div id="simOut" class="small muted">No simulation yet.</div></div>
+    <div class="card" id="simResult"><h2>Result</h2><div id="simOut" class="small muted">No simulation yet.</div></div>
   </section>
 
   <section id="coverage">
@@ -533,12 +553,15 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   if (b.dataset.s === "coverage") loadCoverage();
   if (b.dataset.s === "strat") loadStrategies();
   if (b.dataset.s === "bases") loadBaseRef();
+  if (b.dataset.s === "sim") simSchedule(0);
   if (ui.page !== b.dataset.s) saveUi({page: b.dataset.s});
 });
+new ResizeObserver(([e]) => document.documentElement.style.setProperty("--head", `${e.target.offsetHeight}px`)).observe(document.querySelector("header"));
+const simOnItem = () => { $("simFromItem").checked = true; $("simNew").style.display = "none"; showTab("sim"); };
 const showTab = (id) => document.querySelector(`#nav button[data-s="${id}"]`).click();
 // ---- German: every text the page shows is looked up in the dictionary, also text added later
 let de = null, deObserver = null;
-const ATTRS = ["placeholder", "title", "aria-label"];
+const ATTRS = ["placeholder", "title", "aria-label", "label"];  // label: list groups
 function deText(s) {
   const t = s.trim();
   if (!t || !/[A-Za-z]/.test(t)) return null;
@@ -630,9 +653,9 @@ async function analyseCapture(c) {
     note += ", crafting routes ready";
   }
   say(`<span class="good">✓ Analysis complete:</span> ${esc(note)}.
-    <div class="row" style="margin-top:6px"><button data-cap="analyzer">Detected details (correct them here)</button>${note.endsWith("ready") ? '<button data-cap="plan">Crafting routes and chances</button>' : ""}<button data-cap="">Close</button></div>
+    <div class="row" style="margin-top:6px"><button data-cap="analyzer">Detected details (correct them here)</button>${note.endsWith("ready") ? '<button data-cap="plan">Crafting routes and chances</button>' : ""}${r.item_state_complete && r.rarity !== "Unique" ? '<button data-cap="sim">Simulate a craft on it</button>' : ""}<button data-cap="">Close</button></div>
     <span class="small muted">Something read wrong? Fix the text in Item Analyzer and click Analyze again.</span>`);
-  box.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => b.dataset.cap ? showTab(b.dataset.cap) : (box.style.display = "none"));
+  box.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => b.dataset.cap === "sim" ? simOnItem() : b.dataset.cap ? showTab(b.dataset.cap) : (box.style.display = "none"));
   await report("done", note);
 }
 const kv = (k, v) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
@@ -683,7 +706,6 @@ async function loadActions() {
   const states = await api("/api/recipe_states");
   $("rxStates").innerHTML = states.map(s => `<option value="${esc(s)}">`).join("");
   $("rxStateHelp").textContent = states.join(", ");
-  $("simAction").innerHTML = as.map(a => `<option value="${a.id}" ${a.id === "chaos" ? "selected" : ""}>${esc(a.name)}${a.status === "experimental" ? " (experimental)" : ""}</option>`).join("");
 }
 
 // ---------------------------------------------------------------- symbols (drawn for this app)
@@ -855,7 +877,8 @@ const picture = (name) => icons[name] ? `<img src="${esc(icons[name])}" data-n="
 function renderActions() {
   if (!craft.length) return;
   const acts = Object.fromEntries(now().view.actions.map(a => [a.id, a])), q = $("ckSearch").value.trim().toLowerCase();
-  $("ckMethods").innerHTML = Object.entries(METHODS).map(([m, ids]) => `<button role="tab" data-m="${m}" aria-selected="${m === method}" ${ids.some(i => acts[i].state !== "no") ? "" : 'style="--c:var(--muted)" title="Nothing here works on this item right now"'}>${m}</button>`).join("");
+  const works = (ids) => ids.some(i => acts[i].state !== "no");  // methods with something usable on this item come first
+  $("ckMethods").innerHTML = Object.entries(METHODS).sort(([, a], [, b]) => works(b) - works(a)).map(([m, ids]) => `<button role="tab" data-m="${m}" aria-selected="${m === method}" ${ids.some(i => acts[i].state !== "no") ? "" : 'style="--c:var(--muted)" title="Nothing here works on this item right now"'}>${m}</button>`).join("");
   $("ckMethods").querySelectorAll("button").forEach(b => b.onclick = () => { method = b.dataset.m; $("ckSearch").value = ""; renderActions(); });
   const cells = [];
   for (const id of METHODS[method]) {
@@ -863,12 +886,14 @@ function renderActions() {
     if (a.state === "choice") for (const o of a.options) cells.push({id, params: o.params, name: HARVEST_LABEL[id] ? `${HARVEST_LABEL[id]} ${o.label}` : o.label, icon: Object.keys(o.cost)[0] || "", colour: TAG_COLOURS[o.params.tag], cost: o.cost});
     else cells.push({id, params: {}, name: a.name.replace(/^Harvest: |^Crafting bench: /, "").replace(/^Beastcraft \((.*?)\)/, "$1"), icon: currency || ACTION_ICON[id] || a.name, reason: a.state === "no" ? a.reason : "", cost: a.cost, chaos: a.chaos});
   }
+  cells.sort((a, b) => !!a.reason - !!b.reason);  // usable first; the order inside each part stays
   const shown = cells.filter(c => !q || c.name.toLowerCase().includes(q)), costText = (c) => Object.entries(c.cost || {}).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", ");
+  const blocked = shown.filter(c => c.reason).length, divider = (c, i) => c.reason && !shown[i - 1]?.reason ? `<div class="divider">Not possible on this item (${blocked}): the reason is under each one</div>` : "";
   const none = '<span class="muted">Nothing matches.</span>', top = $("ckActions").firstElementChild?.dataset.m === method ? $("ckActions").firstElementChild.scrollTop : 0;
   $("ckActions").innerHTML = method === "Bench"
-    ? `<div class="benchlist" data-m="Bench">${shown.map((c, i) => `<button data-c="${i}" ${c.reason ? 'aria-disabled="true"' : ""} class="${c.reason ? "muted" : "crafted"}"><span>${esc(c.name)}</span><small class="muted">${esc(c.reason || costText(c))}</small></button>`).join("") || none}</div>`
-    : `<div class="curs" data-m="${method}">${shown.map((c, i) => `<button class="cur" data-c="${i}" ${c.reason ? 'aria-disabled="true"' : method === "Fossils" ? `aria-pressed="${fossils.has(c.name)}"` : ""} title="${esc(c.reason ? "Not possible: " + c.reason : costText(c))}">
-        ${picture(c.icon)}<span ${c.colour ? `style="color:${c.colour}"` : ""}>${esc(c.name)}</span>${c.chaos != null ? `<small>${num(c.chaos, c.chaos < 10 ? 2 : 0)} c</small>` : ""}</button>`).join("") || none}</div>
+    ? `<div class="benchlist" data-m="Bench">${shown.map((c, i) => `${divider(c, i)}<button data-c="${i}" ${c.reason ? 'aria-disabled="true"' : ""} class="${c.reason ? "muted" : "crafted"}"><span>${esc(c.name)}</span><small class="muted">${esc(c.reason || costText(c))}</small></button>`).join("") || none}</div>`
+    : `<div class="curs" data-m="${method}">${shown.map((c, i) => `${divider(c, i)}<button class="cur" data-c="${i}" ${c.reason ? 'aria-disabled="true"' : method === "Fossils" ? `aria-pressed="${fossils.has(c.name)}"` : ""} title="${esc(c.reason ? "Not possible: " + c.reason : costText(c))}">
+        ${picture(c.icon)}<span ${c.colour ? `style="color:${c.colour}"` : ""}>${esc(c.name)}</span>${c.reason ? `<small class="why">${esc(c.reason)}</small>` : c.chaos != null ? `<small>${num(c.chaos, c.chaos < 10 ? 2 : 0)} c</small>` : ""}</button>`).join("") || none}</div>
       ${method === "Fossils" ? `<div class="row" style="margin:10px 0 0"><button class="primary" id="ckFossils" ${fossils.size ? "" : "disabled"}>Use ${fossils.size ? esc([...fossils].join(" + ")) : "the chosen fossils"}</button><span class="small muted">Choose 1 to 4 fossils for one resonator.</span></div>` : ""}`;
   $("ckActions").firstElementChild.scrollTop = top;
   $("ckActions").querySelectorAll("img").forEach(im => im.onerror = () => { im.outerHTML = orb(im.dataset.n); });
@@ -1016,11 +1041,12 @@ $("parseGo").onclick = async () => {
       })() : ""}
       ${r.bench_options && r.bench_options.length ? `<details><summary><b>Bench crafts you can add now (${r.bench_options.length})</b></summary><table><tr><th>Affix</th><th>Craft</th><th>Cost</th><th class="num">Chaos</th></tr>` +
         r.bench_options.map(o => `<tr><td class="${o.affix}">${o.affix}</td><td class="crafted">${esc(o.text).replace(/\n/g, "<br>")}</td><td class="muted">${esc(Object.entries(o.cost).map(([k, v]) => v + " × " + k).join(", "))}</td><td class="num">${o.chaos != null ? num(o.chaos, 1) : "–"}</td></tr>`).join("") + "</table></details>" : ""}
-      <div class="row" style="margin-top:8px">${r.base_name ? '<button class="primary" id="toPlan">Plan routes for this item</button> ' + (r.item_state_complete && r.rarity !== "Unique" ? '<button class="primary" id="toCraft">Open in Craft</button>' : "") + ' <button class="primary" id="toTrade">Find similar on trade ↗</button>' : ""}</div>
+      <div class="row" style="margin-top:8px">${r.base_name ? '<button class="primary" id="toPlan">Plan routes for this item</button> ' + (r.item_state_complete && r.rarity !== "Unique" ? '<button class="primary" id="toCraft">Open in Craft</button> <button class="primary" id="toSim">Simulate a craft on this item</button>' : "") + ' <button class="primary" id="toTrade">Find similar on trade ↗</button>' : ""}</div>
       ${r.base_name && r.rarity !== "Unique" ? `<div class="row"><label>Price you saw (optional) <input id="ideaPrice" type="number" min="0" step="0.1" style="width:90px"></label>
         <label>&nbsp;<select id="ideaUnit"><option value="c">chaos</option><option value="div">divine</option></select></label>
         <label>&nbsp;<button class="primary" id="toIdea">Add to craft ideas</button></label><span id="ideaOut" class="small"></span></div>` : ""}
       <div id="tradeOut" class="small"></div>`;
+    if ($("toSim")) $("toSim").onclick = simOnItem;
     if ($("toIdea")) $("toIdea").onclick = () => collectIdea($("itemText").value, $("ideaPrice").value, $("ideaUnit").value, "pasted", $("ideaOut"));
     if (r.base_name) $("toTrade").onclick = async () => {
       try {
@@ -1370,7 +1396,7 @@ async function loadBaseRef() {
   const asked = ++bsAsked;
   const r = await api(`/api/base-reference?q=${encodeURIComponent($("bsSearch").value)}&item_class=${encodeURIComponent($("bsClass").value)}&limit=150`);
   if (asked !== bsAsked) return;  // a newer search is under way
-  if ($("bsClass").options.length === 1) $("bsClass").innerHTML += r.classes.map(c => `<option>${esc(c)}</option>`).join("");
+  if ($("bsClass").options.length === 1) $("bsClass").innerHTML += r.classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
   $("bsCount").textContent = r.total > r.bases.length ? `${r.bases.length} of ${r.total} shown, search to narrow down` : `${r.total} bases`;
   const req = (q) => [q.level && `level ${q.level}`, q.strength && `${q.strength} Str`, q.dexterity && `${q.dexterity} Dex`, q.intelligence && `${q.intelligence} Int`].filter(Boolean).join(", ") || "none";
   $("bsOut").innerHTML = `<tr><th>Base</th><th>Drops from item level</th><th>Requires</th><th>Base values and implicit</th><th>Crafting limits</th></tr>` + r.bases.map(b => `<tr>
@@ -1389,7 +1415,7 @@ async function openSheet(tab) {
   try {
     sheetData ||= await api("/api/sheet");
     if (!sheetData.saved) { $("shMsg").textContent = "Saving the spreadsheet with its pictures (about 17 MB)..."; sheetData = await api("/api/sheet", {method: "POST"}); }
-    $("shTab").innerHTML = sheetData.tabs.map(t => `<option>${esc(t.name)}</option>`).join("");
+    $("shTab").innerHTML = sheetData.tabs.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
     showSheet(tab);
   } catch (e) { sheetData = null; $("shPage").innerHTML = ""; $("shMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
@@ -1414,7 +1440,7 @@ $("shOut").onclick = () => { $("shPage").style.zoom = shZoom = Math.max(shZoom /
 $("shClose").onclick = () => $("sheet").close();
 $("shSave").onclick = async () => {
   const tab = $("shTab").value; $("shSave").disabled = true; $("shMsg").textContent = "Saving (about 17 MB)...";
-  try { sheetData = await api("/api/sheet", {method: "POST"}); $("shTab").innerHTML = sheetData.tabs.map(t => `<option>${esc(t.name)}</option>`).join(""); showSheet(tab); }
+  try { sheetData = await api("/api/sheet", {method: "POST"}); $("shTab").innerHTML = sheetData.tabs.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join(""); showSheet(tab); }
   catch (e) { $("shMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
   $("shSave").disabled = false;
 };
@@ -1631,45 +1657,145 @@ $("planGo").onclick = async () => {
   } catch (e) { $("planOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 };
 
-$("simGo").onclick = async () => {
-  const target = $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99}; });
-  const params = {};
-  if ($("simAction").value === "essence") params.essence_name = $("simEssence").value;
-  if ($("simAction").value === "fossil") params.fossil_names = $("simFossils").value.split(",").map(s => s.trim()).filter(Boolean);
-  if (["harvest_reforge", "harvest_add_remove"].includes($("simAction").value)) params.tag = $("simTag").value.trim().toLowerCase();
-  if ($("simAction").value === "influence_exalt") params.influence = $("simExtra").value.trim().toLowerCase();
-  if ($("simAction").value === "eldritch_currency") { const [side, tier] = $("simExtra").value.trim().toLowerCase().split(/\s+/); Object.assign(params, {side, tier: +tier}); }
-  if ($("simAction").value === "harvest_swap") {
-    const [kind, from_element, to_element] = $("simSwap").value.trim().toLowerCase().split(/\s+/);
-    Object.assign(params, {kind, from_element, to_element});
+// ---------------------------------------------------------------- simulator
+let simView = null, simStartKey = "", simPool = null, simPoolKey = "", simTimer, simAsked = 0, simLastKey = "";
+const simStartBody = () => $("simFromItem").checked ? {item_text: $("itemText").value} : {base: $("simBase").value.trim(), item_level: +$("simIlvl").value, rarity: $("simRarity").value};
+const simTargets = () => $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99}; });
+const setTargets = (list) => { $("simTarget").value = list.map(t => `${t.mod_type}:${t.max_tier}`).join(", "); renderWants2(); simSchedule(); };
+const SIM_STATE = {now: "Works on this item now", choice: "Works once you pick an option below", no: "Not possible on this item"};
+function simItemCard(v) {
+  const mods = v.mods.map(m => `<div class="mod"><span class="t">${m.affix === "prefix" ? "P" : "S"}${m.tier ? " T" + m.tier : ""}</span><span class="x ${m.crafted ? "crafted" : ""}">${esc(m.text)}</span><span></span></div>`).join("");
+  return `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}, item level ${v.item_level}</small></h3>
+    ${v.implicits.length ? `<div class="props">${v.implicits.map(esc).join("<br>")}</div>` : ""}${mods || '<div class="props">No modifiers yet.</div>'}
+    ${v.rarity === "normal" ? "" : `<div class="props">Open: ${v.open_prefixes} prefix, ${v.open_suffixes} suffix</div>`}</div>`;
+}
+async function simRefreshStart() {
+  const body = simStartBody(), key = JSON.stringify(body);
+  if (key === simStartKey) return;
+  simStartKey = key; simView = null;
+  if ($("simFromItem").checked ? !body.item_text.trim() : !body.base) { $("simItem").innerHTML = ""; return simMethods(); }
+  try { simView = await api("/api/simulate/actions", {method: "POST", body: JSON.stringify(body)}); }
+  catch (e) { $("simItem").innerHTML = `<p class="bad">${esc(e.message)}</p>`; return simMethods(); }
+  $("simItem").innerHTML = simItemCard(simView);
+  simMethods();
+  const poolKey = `${simView.base}|${simView.item_level}|${simView.influences}`;
+  if (poolKey !== simPoolKey) {
+    simPoolKey = poolKey;
+    try { simPool = await api(`/api/modpool?base=${encodeURIComponent(simView.base)}&ilvl=${simView.item_level}&influences=${encodeURIComponent(simView.influences.join(","))}`); } catch { simPool = null; }
+    simPickList();
   }
-  const body = {base: $("simBase").value, item_level: +$("simIlvl").value, rarity: $("simRarity").value, action: $("simAction").value, params, target,
-    runs: +$("simRuns").value, max_attempts: +$("simMax").value, seed: +$("simSeed").value, item_text: $("simFromItem").checked ? $("itemText").value : null};
-  $("simOut").textContent = "Running…";
+}
+// methods that work come first; the others stay visible, greyed, with the reason
+function simMethods() {
+  const acts = simView?.actions || actionsList.map(a => ({...a, state: "now"})), was = $("simAction").value;
+  const groups = ["now", "choice", "no"].map(st => [st, acts.filter(a => a.state === st)]).filter(g => g[1].length);
+  $("simAction").innerHTML = groups.map(([st, list]) => `<optgroup label="${SIM_STATE[st]} (${list.length})">${list.map(a =>
+    `<option value="${a.id}" ${st === "no" ? "disabled" : ""}>${esc(a.name)}${a.experimental ? " (experimental)" : ""}${st === "no" ? ` — ${esc(a.reason)}` : ""}</option>`).join("")}</optgroup>`).join("");
+  const usable = acts.filter(a => a.state !== "no").map(a => a.id);
+  $("simAction").value = usable.includes(was) ? was : usable.includes("chaos") ? "chaos" : usable[0] || "";
+  const no = acts.filter(a => a.state === "no").length;
+  $("simWhy").innerHTML = simView ? `<span class="good">${acts.length - no} methods work on this item</span>, <span class="muted">${no} not possible (greyed at the end of the list, with the reason).</span>` : "";
+  simOptions();
+}
+function simOptions() {
+  const id = $("simAction").value;
+  document.querySelectorAll("#sim [data-for]").forEach(l => l.style.display = l.dataset.for.split(" ").includes(id) ? "" : "none");
+}
+function simPickList() {
+  const types = {};
+  for (const m of simPool?.mods || []) (types[m.type] ||= []).push(m);
+  const list = Object.entries(types).sort((a, b) => a[1][0].affix.localeCompare(b[1][0].affix) || modPattern(a[1][0].text).localeCompare(modPattern(b[1][0].text)));
+  $("simPick").innerHTML = `<option value="">choose a modifier…</option>` + ["prefix", "suffix"].map(af => `<optgroup label="${af === "prefix" ? "Prefixes" : "Suffixes"}">${list.filter(([, ms]) => ms[0].affix === af)
+    .map(([t, ms]) => `<option value="${esc(t)}">${esc(modPattern(ms[0].text))}</option>`).join("")}</optgroup>`).join("");
+  simPickTiers(); renderWants2();
+}
+function simPickTiers() {
+  const ms = (simPool?.mods || []).filter(m => m.type === $("simPick").value).sort((a, b) => a.tier - b.tier);
+  $("simTier").innerHTML = ms.map(m => `<option value="${m.tier}">T${m.tier}${m.tier === 1 ? " (best)" : ""}: ${esc(m.text.split("\n").join(" / "))}</option>`).join("");
+  $("simAdd").disabled = !ms.length;
+}
+function renderWants2() {
+  const t = simTargets(), text = (w) => { const ms = (simPool?.mods || []).filter(m => m.type === w.mod_type); const m = ms.find(x => x.tier === w.max_tier) || ms.sort((a, b) => b.tier - a.tier)[0];
+    return m ? `${m.text.split("\n").join(" / ")} <span class="muted">(T${w.max_tier} or better)</span>` : `${esc(w.mod_type)} <span class="warn">(cannot roll on this item)</span>`; };
+  $("simWants").innerHTML = t.length ? t.map((w, i) => `<span class="chip k-currency">${text(w)} <button class="link" data-rm="${i}" aria-label="Remove">✕</button></span>`).join("") : '<span class="muted small">No wanted modifier yet.</span>';
+  $("simWants").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => setTargets(t.filter((_, i) => i !== +b.dataset.rm)));
+}
+function simMissing() {
+  const out = [], start = simStartBody(), id = $("simAction").value;
+  if ($("simFromItem").checked && !start.item_text.trim()) out.push("an item: copy one in game with Ctrl+Alt+C, or paste it in Item Analyzer");
+  if (!$("simFromItem").checked && !start.base) out.push("a base (step 1)");
+  if (start.base && allBases.length && !allBases.some(b => b.name === start.base)) out.push(`a base from the list: "${start.base}" is unknown`);
+  if (!$("simFromItem").checked && !(start.item_level >= 1 && start.item_level <= 100)) out.push("an item level from 1 to 100");
+  if (!id) out.push("a crafting method that works on this item (step 2)");
+  if (id === "essence" && !$("simEssence").value.trim()) out.push("the essence name");
+  if (id === "fossil" && !$("simFossils").value.trim()) out.push("at least one fossil");
+  if (["harvest_reforge", "harvest_add_remove"].includes(id) && !$("simTag").value.trim()) out.push("the Harvest tag, e.g. life");
+  if (id === "harvest_swap" && $("simSwap").value.trim().split(/\s+/).length < 3) out.push("the Harvest swap: kind, from, to (e.g. resistance fire cold)");
+  if (["influence_exalt", "eldritch_currency"].includes(id) && !$("simExtra").value.trim()) out.push(id === "influence_exalt" ? "the influence, e.g. hunter" : "the Eldritch side and tier, e.g. exarch 3");
+  if (!simTargets().length) out.push("at least one wanted modifier (step 3)");
+  return out;
+}
+function simSchedule(ms = 700) { clearTimeout(simTimer); simTimer = setTimeout(async () => { await simRefreshStart(); simRun(); }, ms); }
+async function simRun(force = false) {
+  const missing = simMissing();
+  $("simMissing").innerHTML = missing.length ? `<div class="warn" style="margin-top:8px"><b>To simulate, enter:</b><ul>${missing.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>` : "";
+  if (missing.length) { $("simOut").innerHTML = '<span class="muted">Waiting for the missing information above.</span>'; return; }
+  const id = $("simAction").value, params = {}, target = simTargets();
+  if (id === "essence") params.essence_name = $("simEssence").value.trim();
+  if (id === "fossil") params.fossil_names = $("simFossils").value.split(",").map(s => s.trim()).filter(Boolean);
+  if (["harvest_reforge", "harvest_add_remove"].includes(id)) params.tag = $("simTag").value.trim().toLowerCase();
+  if (id === "influence_exalt") params.influence = $("simExtra").value.trim().toLowerCase();
+  if (id === "eldritch_currency") { const [side, tier] = $("simExtra").value.trim().toLowerCase().split(/\s+/); Object.assign(params, {side, tier: +tier}); }
+  if (id === "harvest_swap") { const [kind, from_element, to_element] = $("simSwap").value.trim().toLowerCase().split(/\s+/); Object.assign(params, {kind, from_element, to_element}); }
+  const body = {...simStartBody(), action: id, params, target, runs: +$("simRuns").value, max_attempts: +$("simMax").value, seed: +$("simSeed").value};
+  const key = JSON.stringify(body);
+  if (key === simLastKey && !force) return;  // nothing changed since the last run
+  simLastKey = key;
+  const asked = ++simAsked;
+  $("simOut").innerHTML = '<span class="muted">Simulating… (a few seconds)</span>';
   try {
     const r = await api("/api/simulate", {method: "POST", body: JSON.stringify(body)});
-    const [lo, hi] = r.per_attempt_ci95;
+    if (asked !== simAsked) return;  // settings changed meanwhile: a newer run is coming
+    const [lo, hi] = r.per_attempt_ci95, extra = Object.values(params).flat().join(" "), name = ($("simAction").selectedOptions[0]?.textContent || id) + (extra ? ` (${extra})` : "");
     const reliable = r.exact && ["implemented_verified", "implemented_partially_verified"].includes(r.action_status);
+    const wants = r.target_text.map(t => `<b>${esc(t.text.split("\n").join(" / "))}</b> (T${t.max_tier} or better)`).join(" and ");
     $("simOut").innerHTML = `
       ${r.rules_verified_for_current_data ? "" : '<p class="bad">Crafting rules have not been reviewed for this patch. Treat results as unverified.</p>'}
+      <div class="simgrid"><div><h3>Start item</h3>${simItemCard(r.start)}</div>
+      <div><h3>Steps simulated</h3><ol>
+        <li>Start with the start item shown here.</li>
+        <li>Craft with <b>${esc(name)}</b>${r.price_per_attempt ? ` (each try: ${num(r.price_per_attempt.chaos_value)} c)` : ""}.</li>
+        <li>Look at the item: stop when it has ${wants}.</li>
+        <li>Otherwise use it again. Simulated ${num(r.runs, 0)} times, at most ${num(r.max_attempts, 0)} tries each.</li></ol>
+      <h3>Example run</h3><table class="small"><tr><th>Try</th><th>Modifiers after the try</th></tr>${r.example.map(e => `<tr class="${e.done ? "wanted-row" : ""}"><td>${e.try}</td>
+        <td>${e.mods.map(m => `<div class="${e.wanted.includes(m) ? "good" : ""}">${esc(m.split("\n").join(" / "))}</div>`).join("") || '<span class="muted">none</span>'}${e.done ? '<b class="good">✓ Target reached: stop.</b>' : ""}</td></tr>`).join("")}</table>
+        ${r.example.at(-1)?.done ? "" : `<p class="muted">Not reached within ${r.example.length} tries in this example; the numbers below count all runs.</p>`}</div></div>
+      <h3>Results</h3>
       <p>${reliable ? '<span class="pill ok">Reliable</span> The chance for the next try is exact: it comes straight from the mod weights in the game files.'
-        : `<span class="pill part">Estimate</span> Worked out by trying the craft ${num(r.runs, 0)} times in the simulator${r.action_status === "experimental" ? ", with rules that are not fully confirmed (experimental)" : ""}${r.assumptions.length ? " and the assumptions listed below" : ""}.`}
+        : `<span class="pill part">Estimate</span> Worked out by trying the craft ${num(r.runs, 0)} times in the simulator${r.action_status === "experimental" ? ", with rules that are not fully confirmed (experimental)" : ""}${r.assumptions.length ? ", using the assumptions listed below" : ""}.`}
         <span class="muted">Game data ${esc(r.game_data)}, crafting rules checked for patch ${esc(r.rules_patch)}${r.league ? `, prices from ${esc(r.league)}` : ""}.</span></p>
       <div class="grid">
-        ${kv("P(success) per attempt", `${pct(r.per_attempt_probability)} <span class="muted small">95% CI ${pct(lo)} – ${pct(hi)}</span>`)}
-        ${r.exact_first_attempt_probability != null ? kv("Exact P(first attempt)", pct(r.exact_first_attempt_probability)) : ""}
-        ${kv("Avg attempts", num(r.attempts_mean))}${kv("Median attempts", num(r.attempts_median))}
-        ${kv("90% / 95% / 99% within", `${num(r.attempts_p90,0)} / ${num(r.attempts_p95,0)} / ${num(r.attempts_p99,0)}`)}
-        ${kv("Runs reaching target within cap", pct(r.success_within_cap))}
+        ${kv("Chance per try", `${pct(r.per_attempt_probability)} <span class="muted small">95% CI ${pct(lo)} – ${pct(hi)}</span>`)}
+        ${r.exact_first_attempt_probability != null ? kv("Exact chance of the first try", pct(r.exact_first_attempt_probability)) : ""}
+        ${kv("Average tries", num(r.attempts_mean))}${kv("Median tries", num(r.attempts_median))}
+        ${kv("90% / 95% / 99% done within", `${num(r.attempts_p90, 0)} / ${num(r.attempts_p95, 0)} / ${num(r.attempts_p99, 0)} tries`)}
+        ${kv("Runs reaching the target", pct(r.success_within_cap))}
         ${kv("Expected cost", r.expected_cost_chaos != null ? num(r.expected_cost_chaos) + " c" : '<span class="muted">no price (set league / fetch prices)</span>')}
         ${r.p95_cost_chaos != null ? kv("95% cost bound", num(r.p95_cost_chaos) + " c") : ""}
         ${r.price_per_attempt ? kv("Cost per try", `${num(r.price_per_attempt.chaos_value)} c <span class="muted small">${esc(Object.entries(r.price_per_attempt.uses).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", "))}</span>`) : ""}
       </div>
       <p class="muted">${esc(r.notes.join(" "))} Runs: ${r.runs}, seed ${r.seed}. Cost counts only the repeated currency, not the base item.</p>
       ${r.assumptions.length ? "<p><b>Assumptions used:</b></p><ul>" + r.assumptions.map(a => `<li><code>${esc(a.name)}</code> = ${esc(JSON.stringify(a.value))} — <span class="warn">${esc(a.status)}</span>. ${esc(a.source)}</li>`).join("") + "</ul>" : ""}`;
-  } catch (e) { $("simOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
-};
-
+  } catch (e) { if (asked === simAsked) { simLastKey = ""; $("simOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; } }
+}
+$("simGo").onclick = () => { clearTimeout(simTimer); simRefreshStart().then(() => simRun(true)); $("simResult").scrollIntoView({behavior: "smooth", block: "start"}); };
+$("simAction").onchange = () => { simOptions(); simSchedule(); };
+$("simPick").onchange = simPickTiers;
+$("simAdd").onclick = () => { const t = simTargets().filter(w => w.mod_type !== $("simPick").value); setTargets([...t, {mod_type: $("simPick").value, max_tier: +$("simTier").value}]); };
+$("simTarget").onchange = () => { renderWants2(); simSchedule(); };
+document.querySelectorAll("#sim input:not(#simTarget)").forEach(el => el.addEventListener("input", () => simSchedule()));
+document.querySelectorAll("#sim select:not(#simAction):not(#simPick):not(#simTier)").forEach(el => el.addEventListener("change", () => simSchedule()));
+$("simFromItem").addEventListener("change", () => { $("simNew").style.display = $("simFromItem").checked ? "none" : ""; });
 const pillFor = (s) => ({implemented_verified: "ok", implemented_partially_verified: "part", experimental: "exp"}[s] || "no");
 let mechanics = null;
 function renderMechanics() {
