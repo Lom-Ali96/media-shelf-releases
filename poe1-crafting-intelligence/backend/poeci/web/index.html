@@ -1122,7 +1122,8 @@ $("rxSim").onclick = async () => {
     const r = await api("/api/recipes/simulate", {method: "POST", body: JSON.stringify({...rxBody(), compare: true})});
     $("rxOut").innerHTML = `<div class="two">${routeCard("This recipe", r.recipe, r.divine_chaos)}${routeCard(`App's best of ${r.app_routes} routes`, r.app_best, r.divine_chaos)}</div>` +
       (r.compare_error ? `<p class="warn">${esc(r.compare_error)}</p>` : "") +
-      '<p class="muted">Same simulation and prices for both. Base item not included. Methods the app does not model yet (see All Crafts) can make a real route cheaper than shown.</p>';
+      `<p><span class="pill part">Estimate</span> <span class="muted">Chance to finish the whole craft, worked out by trying it many times in the simulator. Same simulation and prices for both. Base item not included. Methods the app does not model yet (see All Crafts) can make a real route cheaper than shown.
+       Game data ${esc(r.game_data)}, crafting rules checked for patch ${esc(r.rules_patch)}${r.league ? `, prices from ${esc(r.league)}` : ""}.</span></p>`;
   } catch (e) { $("rxOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 };
 $("rxSave").onclick = async () => {
@@ -1537,8 +1538,12 @@ $("simGo").onclick = async () => {
   try {
     const r = await api("/api/simulate", {method: "POST", body: JSON.stringify(body)});
     const [lo, hi] = r.per_attempt_ci95;
+    const reliable = r.exact && ["implemented_verified", "implemented_partially_verified"].includes(r.action_status);
     $("simOut").innerHTML = `
       ${r.rules_verified_for_current_data ? "" : '<p class="bad">Crafting rules have not been reviewed for this patch. Treat results as unverified.</p>'}
+      <p>${reliable ? '<span class="pill ok">Reliable</span> The chance for the next try is exact: it comes straight from the mod weights in the game files.'
+        : `<span class="pill part">Estimate</span> Worked out by trying the craft ${num(r.runs, 0)} times in the simulator${r.action_status === "experimental" ? ", with rules that are not fully confirmed (experimental)" : ""}${r.assumptions.length ? " and the assumptions listed below" : ""}.`}
+        <span class="muted">Game data ${esc(r.game_data)}, crafting rules checked for patch ${esc(r.rules_patch)}${r.league ? `, prices from ${esc(r.league)}` : ""}.</span></p>
       <div class="grid">
         ${kv("P(success) per attempt", `${pct(r.per_attempt_probability)} <span class="muted small">95% CI ${pct(lo)} – ${pct(hi)}</span>`)}
         ${r.exact_first_attempt_probability != null ? kv("Exact P(first attempt)", pct(r.exact_first_attempt_probability)) : ""}
@@ -1547,6 +1552,7 @@ $("simGo").onclick = async () => {
         ${kv("Runs reaching target within cap", pct(r.success_within_cap))}
         ${kv("Expected cost", r.expected_cost_chaos != null ? num(r.expected_cost_chaos) + " c" : '<span class="muted">no price (set league / fetch prices)</span>')}
         ${r.p95_cost_chaos != null ? kv("95% cost bound", num(r.p95_cost_chaos) + " c") : ""}
+        ${r.price_per_attempt ? kv("Cost per try", `${num(r.price_per_attempt.chaos_value)} c <span class="muted small">${esc(Object.entries(r.price_per_attempt.uses).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", "))}</span>`) : ""}
       </div>
       <p class="muted">${esc(r.notes.join(" "))} Runs: ${r.runs}, seed ${r.seed}. Cost counts only the repeated currency, not the base item.</p>
       ${r.assumptions.length ? "<p><b>Assumptions used:</b></p><ul>" + r.assumptions.map(a => `<li><code>${esc(a.name)}</code> = ${esc(JSON.stringify(a.value))} — <span class="warn">${esc(a.status)}</span>. ${esc(a.source)}</li>`).join("") + "</ul>" : ""}`;

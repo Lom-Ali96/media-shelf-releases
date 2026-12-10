@@ -573,6 +573,8 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             except Exception:  # noqa: BLE001
                 pass
         out["rules_verified_for_current_data"] = versions.status(st.conn, g.version)["rules_verified_for_current_data"]
+        out.update(game_data=g.version, rules_patch=versions.load_registry()["verified_for_patch"], action_status=info.status,
+                   league=league(), exact=out.get("exact_first_attempt_probability") is not None)
         return out
 
     @app.post("/api/plan")
@@ -777,6 +779,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 out["compare_error"] = str(e)
         divine = poeninja.price_of(st.conn, league(), "Divine Orb") if league() else None
         out["divine_chaos"] = divine["chaos_value"] if divine else None
+        out.update(game_data=g.version, rules_patch=versions.load_registry()["verified_for_patch"], league=league())
         return out
 
     @app.post("/api/recipes")

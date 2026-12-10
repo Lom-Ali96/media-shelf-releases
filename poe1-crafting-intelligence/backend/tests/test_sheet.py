@@ -114,3 +114,10 @@ def test_screenshots_are_kept_and_checked(gd, conn, tmp_path, monkeypatch):
     assert c.get(f"/api/recipes/pictures/{ref}").content == png
     assert c.post("/api/recipes/pictures", content=b"<html>").status_code == 422
     assert c.get("/api/recipes/pictures/..%2Fpoeci.sqlite3").status_code == 404
+
+
+def test_simulator_says_how_sure_it_is_and_for_which_patch(gd, conn):
+    r = TestClient(create_app(gd, conn)).post("/api/simulate", json={
+        "base": "Test Ring", "item_level": 84, "rarity": "rare", "action": "exalted", "target": [{"mod_type": "IncreasedLife", "max_tier": 3}],
+        "runs": 50, "max_attempts": 20}).json()
+    assert r["exact"] is True and r["game_data"] == gd.version and r["rules_patch"] and r["action_status"]
