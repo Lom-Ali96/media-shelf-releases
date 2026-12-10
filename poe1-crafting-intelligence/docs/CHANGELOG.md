@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **No black window any more:** the server runs hidden and stops by itself, together with the overlay, 5 minutes after the app window was closed (PC sleep does not count). Messages go to `data\server.log`, errors show a message box.
 - **New patch notes:** at every start (and with each automatic update) the app reads the list of GGG's official Patch Notes forum board and shows new posts in a banner with a link until you mark them as read. A post for a newer patch than the one the crafting rules were checked for adds a warning (`knowledge/patchnotes.py`, `POST /api/patch-notes/seen`, status field `patch_notes`).
 - **Farming strategies:** 7 more ideas (Fate bosses, rarity mapping, Shaped Region Threads, Essences by map colour, Heist, Deified bosses, Viridian jewel rolling), each with its source and profit as a dated report or "no numbers given". "Save as my strategy" copies an idea into the form so you can add the atlas tree.
 - **Favourite atlas trees:** star a saved strategy; favourites appear at the top of the Strategies tab with "Open and follow" (`006_strategy_favourite.sql`, `PUT /api/strategies/{id}/favourite`). Your own profit shows per hour in chaos and divines with its date.

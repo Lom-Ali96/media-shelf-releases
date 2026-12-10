@@ -67,3 +67,13 @@ def test_screen_text_is_compared_with_the_goal(gd, conn, monkeypatch):
     r = c.post("/api/overlay/screen", json={"lines": ["Test Ring", "+43% to Fire Resistance", "+45 to maximum Life", "+7% to Cld Resstance"]}).json()
     assert [m["state"] for m in r["mods"]] == ["hit", "low tier", "maybe"]
     assert r["mods"][2]["line"] == "+7% to Cld Resstance" and r["seen"] == 3
+
+
+def test_server_stops_when_the_window_is_gone():
+    from poeci.__main__ import stop_when_unused
+
+    class Server:
+        should_exit = False
+    s = Server()
+    stop_when_unused(s, [0.0], idle_s=0.01, tick_s=0.02)  # nobody asked since 0: stops
+    assert s.should_exit

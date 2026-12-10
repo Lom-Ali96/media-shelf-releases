@@ -23,4 +23,10 @@ Start-Job {
         Start-Sleep -Milliseconds 500
     }
 } | Out-Null
-.\.venv\Scripts\python -m poeci
+# The shortcut starts this without a window; messages go to data\server.log
+$log = Join-Path (Get-Location) "data\server.log"
+$p = Start-Process .\.venv\Scripts\python.exe "-m poeci" -NoNewWindow -Wait -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+if ($p.ExitCode -ne 0) {
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.MessageBox]::Show("PoE Crafting stopped with an error. Details: $log.err", "PoE Crafting") | Out-Null
+}

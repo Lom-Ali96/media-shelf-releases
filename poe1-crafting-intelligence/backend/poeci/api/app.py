@@ -213,7 +213,7 @@ class State:
 
 def create_app(game_data: GameData | None = None, conn=None, overlay: bool = False, auto_update: bool = False) -> FastAPI:
     app = FastAPI(title="PoE1 Crafting Intelligence", version=versions.ENGINE_VERSION)
-    st = State()
+    st = app.state.st = State()
     st.conn = conn or db.connect()
     if game_data is not None:
         st.gd = game_data

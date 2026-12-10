@@ -37,10 +37,10 @@ This does three things:
 ## 4. Start the app
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+powershell -WindowStyle Hidden -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-The app opens in its own window (Microsoft Edge without tabs; without Edge, in your browser). You can also open **http://127.0.0.1:8765** in any browser. Closing the window does not stop the app. Stop the app with **Ctrl+C** in the PowerShell window.
+Use the same line for a desktop shortcut. The app opens in its own window (Microsoft Edge without tabs; without Edge, in your browser). You can also open **http://127.0.0.1:8765** in any browser. The server runs without a window; it stops by itself (with the overlay) 5 minutes after the last app window was closed. Its messages go to `data\server.log`; if it stops with an error, a message box says so.
 
 The app only listens on your own PC (127.0.0.1). To reach it from another device, see SECURITY.md first.
 
