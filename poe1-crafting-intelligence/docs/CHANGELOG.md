@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Atlas tree in the game's look:** original passive icons, frames, cluster backgrounds, curved lines and the atlas background, from the picture sheets GGG publishes with its atlas tree export (loaded from GGG's image server, nothing copied into the project).
 - Fix: the app window opens at its saved size and place again, also when Edge is already open (the start script places it itself).
 - **No black window any more:** the server runs hidden and stops by itself, together with the overlay, 5 minutes after the app window was closed (PC sleep does not count). Messages go to `data\server.log`, errors show a message box.
 - **New patch notes:** at every start (and with each automatic update) the app reads the list of GGG's official Patch Notes forum board and shows new posts in a banner with a link until you mark them as read. A post for a newer patch than the one the crafting rules were checked for adds a warning (`knowledge/patchnotes.py`, `POST /api/patch-notes/seen`, status field `patch_notes`).

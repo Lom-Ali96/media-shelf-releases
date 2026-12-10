@@ -112,9 +112,12 @@
   tr.onitem td { background: #241d10; }
   /* atlas tree */
   .atlas { width: 100%; height: 62vh; min-height: 360px; background: #090807; border: 1px solid var(--line); border-radius: 4px; touch-action: none; cursor: grab; display: block; }
-  .atlas line { stroke: #4a3d2c; stroke-width: 14; } .atlas line.on { stroke: var(--gold); stroke-width: 26; }
-  .atlas circle { fill: #2a2219; stroke: #7a6443; stroke-width: 10; cursor: pointer; } .atlas circle.on { fill: var(--gold); stroke: #fff0cc; }
-  .atlas circle.found { stroke: #7fe0ff; stroke-width: 40; } .atlas text { fill: #8a7a60; font: 90px var(--serif); text-anchor: middle; pointer-events: none; }
+  .atlas svg, .atlas image, .atlas rect, .atlas path { pointer-events: none; }
+  .atlas path.lk { fill: none; stroke: #3b3226; stroke-width: 16; } .atlas path.lk.on { stroke: #d9b45f; stroke-width: 22; }
+  .atlas circle { fill: transparent; stroke: none; cursor: pointer; }
+  .atlas g:not(.on) > svg.on, .atlas g.on > svg.off { display: none; }
+  .atlas g.on > circle { stroke: rgba(255, 220, 140, .5); stroke-width: 10; }
+  .atlas circle.found { stroke: #7fe0ff; stroke-width: 16; } .atlas text { fill: #b3a081; opacity: .6; font: 90px var(--serif); text-anchor: middle; pointer-events: none; }
   .steps { list-style: none; margin: 0; padding: 0; } .steps li { padding: 4px 0; border-bottom: 1px solid #241c14; }
   .steps label { flex-direction: row; gap: 8px; font-size: 14px; color: var(--text); align-items: flex-start; } .steps input { margin-top: 4px; }
   .steps input:checked + span { color: var(--muted); text-decoration: line-through; }
@@ -1773,12 +1776,39 @@ $("stSave").onclick = async () => {
 // ---- atlas tree
 const atMsg = (text, cls = "good") => { $("atMsg").innerHTML = text ? `<span class="${cls}">${esc(text)}</span>` : ""; };
 const NODE_SIZE = {small: 38, notable: 66, keystone: 100, gateway: 90};
+// one picture from GGG's published tree sheets (their image server), centred on x, y in tree units
+function atSprite(key, name, x, y, cls = "") {
+  const a = atlasTree.art?.[key], c = a?.coords[name];
+  if (!c) return "";
+  const w = c.w / a.zoom, h = c.h / a.zoom;
+  return `<svg class="${cls}" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" viewBox="${c.x} ${c.y} ${c.w} ${c.h}"><image href="${esc(a.filename)}" width="${a.w}" height="${a.h}"/></svg>`;
+}
+const AT_ART = {small: ["normal", "PSSkillFrame", "PSSkillFrameActive"], notable: ["notable", "NotableFrameUnallocated", "NotableFrameAllocated"],
+  keystone: ["keystone", "KeystoneFrameUnallocated", "KeystoneFrameAllocated"], gateway: ["wormhole", "WormholeFrameUnallocated", "WormholeFrameAllocated"]};
+function atLink(n, m) {  // nodes on the same ring of a cluster are joined by an arc, as in the game
+  const [g, o, cx, cy, r] = n.orbit;
+  if (o && g === m.orbit[0] && o === m.orbit[1]) {
+    let d = Math.atan2(m.y - cy, m.x - cx) - Math.atan2(n.y - cy, n.x - cx);
+    d = (d + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+    return `M${n.x} ${n.y}A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${m.x} ${m.y}`;
+  }
+  return `M${n.x} ${n.y}L${m.x} ${m.y}`;
+}
 function drawAtlas() {
-  const lines = [];
+  const lines = [], art = atlasTree.art || {}, start = atNodes[atlasTree.start], bg = art.background;
   for (const n of atlasTree.nodes) for (const m of n.links) if (n.id < m && n.kind + atNodes[m].kind !== "gatewaygateway")
-    lines.push(`<line data-a="${n.id}" data-b="${m}" x1="${n.x}" y1="${n.y}" x2="${atNodes[m].x}" y2="${atNodes[m].y}"/>`);
-  $("atlas").innerHTML = lines.join("") + atlasTree.labels.map(l => `<text x="${l.x}" y="${l.y + 30}">${esc(l.name)}</text>`).join("")
-    + atlasTree.nodes.map(n => `<circle data-n="${n.id}" cx="${n.x}" cy="${n.y}" r="${n.id === atlasTree.start ? 120 : NODE_SIZE[n.kind]}"/>`).join("");
+    lines.push(`<path class="lk" data-a="${n.id}" data-b="${m}" d="${atLink(n, atNodes[m])}"/>`);
+  const node = (n) => {
+    if (n.id === atlasTree.start) return `<g data-g="${n.id}">${atSprite("startNode", "AtlasPassiveSkillScreenStart", n.x, n.y)}<circle data-n="${n.id}" cx="${n.x}" cy="${n.y}" r="120"/></g>`;
+    const [sheet, off, on] = AT_ART[n.kind], icon = n.kind === "gateway" ? "Wormhole" : n.icon;
+    return `<g data-g="${n.id}">${atSprite(sheet + "Inactive", icon, n.x, n.y, "off")}${atSprite(sheet + "Active", icon, n.x, n.y, "on")}${atSprite("frame", off, n.x, n.y, "off")}${atSprite("frame", on, n.x, n.y, "on")}<circle data-n="${n.id}" cx="${n.x}" cy="${n.y}" r="${NODE_SIZE[n.kind]}"/></g>`;
+  };
+  $("atlas").innerHTML = (bg ? `<defs><pattern id="atBg" width="${bg.w / bg.zoom}" height="${bg.h / bg.zoom}" patternUnits="userSpaceOnUse"><image href="${esc(bg.filename)}" width="${bg.w / bg.zoom}" height="${bg.h / bg.zoom}"/></pattern></defs><rect x="-20000" y="-25000" width="40000" height="40000" fill="url(#atBg)"/>` : "")
+    + (start ? atSprite("atlasBackground", "AtlasPassiveBackground", start.x, start.y) : "")
+    + (atlasTree.backgrounds || []).map(b => atSprite("groupBackground", b.image, b.x, b.y)).join("")
+    + atlasTree.labels.map(l => atSprite("mastery", l.icon, l.x, l.y)).join("")
+    + lines.join("") + atlasTree.labels.map(l => `<text x="${l.x}" y="${l.y + 200}">${esc(l.name)}</text>`).join("")
+    + atlasTree.nodes.map(node).join("");
   fitAtlas(); setChosen([]);
 }
 const setView = (v) => { view = v; $("atlas").setAttribute("viewBox", v.join(" ")); };
@@ -1836,8 +1866,8 @@ function setChosen(list, remember = false) {
   if (remember) atHistory.push([...chosen]); else atHistory = [];
   chosen = new Set(list);
   const on = (n) => n === atlasTree.start || chosen.has(n);
-  $("atlas").querySelectorAll("circle").forEach(c => c.classList.toggle("on", on(c.dataset.n)));
-  $("atlas").querySelectorAll("line").forEach(l => l.classList.toggle("on", on(l.dataset.a) && on(l.dataset.b)));
+  $("atlas").querySelectorAll("[data-g]").forEach(g => g.classList.toggle("on", on(g.dataset.g)));
+  $("atlas").querySelectorAll("path.lk").forEach(l => l.classList.toggle("on", on(l.dataset.a) && on(l.dataset.b)));
   $("atPoints").textContent = `${chosen.size} of ${atlasTree.points} points`;
   $("atUndo").disabled = !atHistory.length;
   if (remember) atMsg("");

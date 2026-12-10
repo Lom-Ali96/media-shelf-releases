@@ -43,13 +43,14 @@ def layout(gd: GameData) -> dict:
         group, a = raw["groups"][str(n["group"])], _angle(slots[n["orbit"]], n["orbitIndex"])
         x, y = round(group["x"] + radii[n["orbit"]] * math.sin(a)), round(group["y"] - radii[n["orbit"]] * math.cos(a))
         if n.get("isMastery"):  # only a picture in the middle of a cluster
-            labels.append({"x": x, "y": y, "name": n["name"]})
+            labels.append({"x": x, "y": y, "name": n["name"], "icon": n.get("icon")})
             continue
         kind = next((k for k, flag in (("keystone", "isKeystone"), ("gateway", "isWormhole"), ("notable", "isNotable")) if n.get(flag)), "small")
         stats = list(n.get("stats") or [])
         if n.get("variantEffects"):
             stats.append("Choose one: " + " / ".join(" ".join(v["stats"]) for v in n["variantEffects"]))
-        nodes[nid] = {"id": nid, "name": n["name"], "kind": kind, "stats": [MARKUP.sub(r"\1", s.replace("\n", " ")) for s in stats], "x": x, "y": y, "links": set()}
+        nodes[nid] = {"id": nid, "name": n["name"], "kind": kind, "stats": [MARKUP.sub(r"\1", s.replace("\n", " ")) for s in stats], "x": x, "y": y, "links": set(),
+                      "icon": n.get("icon"), "orbit": [n["group"], n["orbit"], round(group["x"]), round(group["y"]), radii[n["orbit"]]]}
         if kind == "gateway":
             gateways.setdefault(n["name"], []).append(nid)
     pairs = [(nid, o) for nid in nodes for o in raw["nodes"][nid].get("out", [])] + [tuple(g) for g in gateways.values() if len(g) == 2]
@@ -57,8 +58,25 @@ def layout(gd: GameData) -> dict:
         if a_ in nodes and b in nodes:
             nodes[a_]["links"].add(b)
             nodes[b]["links"].add(a_)
-    return {"points": raw["points"]["totalPoints"], "start": start, "labels": labels,
+    backs = [{"x": round(g["x"]) + g["background"].get("offsetX", 0), "y": round(g["y"]) + g["background"].get("offsetY", 0), "image": g["background"]["image"]}
+             for g in raw["groups"].values() if "background" in g]
+    return {"points": raw["points"]["totalPoints"], "start": start, "labels": labels, "backgrounds": backs, "art": _art(raw),
             "nodes": [{**n, "links": sorted(n["links"])} for n in nodes.values()]}
+
+
+ART = ("normalActive", "normalInactive", "notableActive", "notableInactive", "keystoneActive", "keystoneInactive",
+       "wormholeActive", "wormholeInactive", "mastery", "groupBackground", "startNode", "frame", "atlasBackground", "background")
+
+
+def _art(raw: dict) -> dict:
+    """GGG's picture sheets for the tree (served by their image server), at the sharpest size: {key: {zoom, filename, w, h, coords}}."""
+    out = {}
+    for key in ART:
+        levels = raw.get("sprites", {}).get(key) or {}
+        if levels:
+            zoom = max(levels, key=float)
+            out[key] = {"zoom": float(zoom), **levels[zoom]}
+    return out
 
 
 def decode(gd: GameData, link: str) -> dict:
