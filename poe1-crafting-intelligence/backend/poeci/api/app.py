@@ -26,7 +26,7 @@ from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
-from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item, validate
+from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until, wilson_interval
 from ..knowledge import act_route, atlas, catalogue, importer, parts, patchnotes, sheet
 from ..knowledge.coverage import coverage_report
@@ -76,9 +76,9 @@ class JournalIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field("", max_length=100_000)
     league: str = Field("", max_length=60)
-    items: list[str] = Field(default_factory=list, max_length=50)
+    items: list[Annotated[str, StringConstraints(max_length=20_000)]] = Field(default_factory=list, max_length=50)
     pictures: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}\.(png|jpg|bmp)$")]] = Field(default_factory=list, max_length=30)
-    atlas_nodes: list[str] = Field(default_factory=list, max_length=400)
+    atlas_nodes: list[Annotated[str, StringConstraints(max_length=20)]] = Field(default_factory=list, max_length=400)
     links: list[Annotated[str, StringConstraints(pattern=r"^https?://", max_length=2000)]] = Field(default_factory=list, max_length=30)
 
 class PobItemIn(BaseModel):
@@ -1139,13 +1139,17 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                   json.dumps([w.model_dump() for w in body.wants]), json.dumps([s.model_dump() for s in body.steps]),
                   body.notes, json.dumps([s.model_dump() for s in body.sources]))
         if body.id is not None:
-            row = st.conn.execute("SELECT progress FROM saved_recipes WHERE id = ?", (body.id,)).fetchone()
+            row = st.conn.execute("SELECT progress, base, item_level, influences, wants, steps, league, game_version "
+                                  "FROM saved_recipes WHERE id = ?", (body.id,)).fetchone()
             if not row:
                 raise HTTPException(404, "this recipe no longer exists")
             done = [n for n in json.loads(row["progress"]) if n <= len(body.steps)]  # ticks of removed steps go
+            # renaming or adding notes is no review: the recorded patch only moves on when the craft itself changes
+            changed = tuple(row[k] for k in ("base", "item_level", "influences", "wants", "steps")) != values[3:8]
+            stamp = (league(), gd().version) if changed else (row["league"], row["game_version"])
             st.conn.execute("UPDATE saved_recipes SET name=?, source_url=?, source_text=?, base=?, item_level=?, influences=?, wants=?, "
                             "steps=?, notes=?, sources=?, progress=?, league=?, game_version=? WHERE id=?",
-                            (*values, json.dumps(done), league(), gd().version, body.id))
+                            (*values, json.dumps(done), *stamp, body.id))
             st.conn.commit()
             return {"id": body.id}
         cur = st.conn.execute(
@@ -1183,7 +1187,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         types = g.mod_types
         out += [f"The modifier type {w['mod_type']} no longer exists." for w in d["wants"] if w["mod_type"] not in types]
         try:
-            validate(recipe_from_json(d["name"], d["steps"], [ModRequirement(w["mod_type"], w["max_tier"]) for w in d["wants"]]))
+            recipe_from_json(d["name"], d["steps"], [ModRequirement(w["mod_type"], w["max_tier"]) for w in d["wants"]])
         except InvalidAction as e:
             out.append(f"A step no longer works: {e}")
         if out:

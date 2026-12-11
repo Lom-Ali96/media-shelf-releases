@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Review fixes: renaming a saved recipe or editing its notes no longer marks it as checked for the current patch (only changing the craft itself does); input the server refuses now shows as "field: reason" instead of raw JSON; a failed note delete shows its error; note item texts and atlas node ids have a length cap.
 - **Threads: what the content gives, within the game's limits.** The Threads table has a "Use" column: enter how many of each you put in the Map Device and see the Threads per map and the cost per map. Checked against GGG's 3.30.0 notes: at most 8 Threads per map; with the keystone Unwavering Vision only one Thread type, plus 2 Threads beyond the 8. The notes do not say whether types can be mixed, so mixing gets a note instead of being blocked; free Threads from Shaped Regions are mentioned but not counted.
 - **Local AI evaluated** (`docs/LOCAL_AI.md`): numbers stay rule-based; no AI is built in. An optional local model could later only propose steps from guide text, checked by the rules and labelled as an AI suggestion.
 - Fix: the recipe step editor table could make the Recipes page wider than the window; it now scrolls inside its card.

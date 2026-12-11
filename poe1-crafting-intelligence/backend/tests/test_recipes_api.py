@@ -51,6 +51,10 @@ def test_simulate_compare_and_library(gd, conn):
     assert saved["status"] in ("viable", "needs_review") and saved["game_version"] == gd.version
     conn.execute("UPDATE saved_recipes SET game_version = 'old' WHERE id = ?", (rid,))
     assert c.get("/api/recipes").json()[0]["status"] == "needs_review"  # saved under another patch: check it
+    c.post("/api/recipes", json={**body, "source_url": "https://example.org/post", "id": rid, "name": "Renamed"})
+    assert c.get("/api/recipes").json()[0]["game_version"] == "old"  # a new name is no review
+    c.post("/api/recipes", json={**body, "id": rid, "steps": [{"action": "alchemy"}]})
+    assert c.get("/api/recipes").json()[0]["game_version"] == gd.version  # the craft itself was changed now
     conn.execute("UPDATE saved_recipes SET wants = '[{\"mod_type\": \"Gone\", \"max_tier\": 1}]' WHERE id = ?", (rid,))
     r = c.get("/api/recipes").json()[0]
     assert r["status"] == "outdated" and "Gone" in r["status_reasons"][0]  # kept, never deleted

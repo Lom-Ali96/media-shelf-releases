@@ -49,8 +49,8 @@ function Open-AppWindow {
         " --window-position=$($a.X),$($a.Y) --window-size=$($a.Width),$($a.Height) --start-maximized"
     } elseif ($w) { " --window-position=$($w.x),$($w.y) --window-size=$($w.width),$($w.height)" } else { "" }
     # own profile only once the act checklist ticks were copied from the old window (they lived in its browser storage)
-    $profile = if ($null -ne $ui.acts) { " --user-data-dir=`"$(Join-Path (Get-Location) 'data\app-window')`" --no-first-run --no-default-browser-check" } else { "" }
-    try { Start-Process msedge "--app=$url$place$profile" -ErrorAction Stop } catch { Start-Process $url; return }
+    $own = if ($null -ne $ui.acts) { " --user-data-dir=`"$(Join-Path (Get-Location) 'data\app-window')`" --no-first-run --no-default-browser-check" } else { "" }
+    try { Start-Process msedge "--app=$url$place$own" -ErrorAction Stop } catch { Start-Process $url; return }
     if (-not $w) { return }
     for ($i = 0; $i -lt 400; $i++) {  # up to 10 seconds
         $h = [AppWin]::Find("PoE1 Companion")
