@@ -1,5 +1,5 @@
 {
- "_source": "Guide index from Craft of Exile (craftofexile.com/json/data/poec_guides.json, read 2026-11-27) and pohx.net (2026-12-07): titles, authors and links only. Recipes and notes are our own paraphrase of written guides (poe-vault, pohx.net, Maxroll, Exiled Bench; read 2026-11-27 and 2026-12-07), with links to the originals; videos are linked, not summarised.",
+ "_source": "Guide index from Craft of Exile (craftofexile.com/json/data/poec_guides.json, read 2026-11-27) and pohx.net (2026-12-07): titles, authors and links only. Recipes and notes are our own paraphrase of written guides (poe-vault, pohx.net, Maxroll, Exiled Bench; read 2026-11-27 and 2026-12-07), with links to the originals; videos are linked, not summarised. Two Google Docs (Shallus's Rog guide and a personal early-league profit guide) summarised in our own words, read 2026-12-11.",
  "index": [
   {
    "title": "Mastering basic metacrafting with fractured bases",
@@ -3647,6 +3647,37 @@
     "Good extra mods on both: maximum life, chaos resistance, taunt, blind, cast speed."
    ],
    "why_not_simulated": "abyss jewel mods for minions are not set up as a recipe in this app yet"
+  },
+  {
+   "name": "From Rogs to Riches: Rog crafting with Expedition logbooks",
+   "author": "Shallus",
+   "url": "https://docs.google.com/document/d/1NrB0CMaosIST0HQj3Qs36gL6OpYZJIE7m4nYVjjjhS8/edit",
+   "status": "current",
+   "patch_note": "updated 2026-11-11 (3.30); the guide says Rog became weaker in 3.30",
+   "summary": [
+    "Run Expedition logbooks (the guide uses item level 83 ones of the faction it names) to collect Rog's scrap metal and artifacts.",
+    "Pick the bases Rog offers with the guide's search pattern; item level decides the best tiers (the guide: ilvl 85 dex bases for T1 spell suppression, ilvl 86 for 35% movement speed boots and +2 arrow bows).",
+    "Rog offers up to 9 changes per item: reroll prefixes or suffixes, remove a low tier, upgrade a tier, add or remove a modifier; skipping an offer also uses one.",
+    "3.30 made Rog weaker: fewer rerolls and rarer tier upgrades (the guide gives no exact numbers). Its price examples are from older leagues: check today's prices."
+   ],
+   "why_not_simulated": "Rog's crafting is not modelled in the app"
+  },
+  {
+   "name": "Early-league profit crafting and flipping (personal guide)",
+   "author": "unknown (Google Doc)",
+   "url": "https://docs.google.com/document/d/1G7pQkSOIUgkZceOqj_xgj0VsApmpfaX4WDDe078vVqw/edit",
+   "status": "older",
+   "patch_note": "undated, written for 3.28 or earlier; its Scarab flips no longer work in 3.30",
+   "summary": [
+    "Idea: crafting for profit early in a league as extra income next to playing, without over-crafting.",
+    "League start: Heist contracts, finish the atlas, Expedition logbooks for Rog bases, then cluster jewels and other popular items.",
+    "Cheap crafts it lists: Stygian Vise and Cord Belt by chaos essence spam on item level 86 bases, fractured jewels with Harvest reforges, armour/evasion body armours, ward gear, caster shields.",
+    "Medium and expensive crafts: +2 weapons with fossils, +2 amulets by Chaos Orb spam, shields with Awakener's Orb, tri-element weapons with Deafening essences, influenced rings and helmets with imprints.",
+    "Flips: rerolling essences, fossils and catalysts with Harvest; splitting good bases and recombining them; rerolling influence on belts and rings.",
+    "Cluster jewels: rates each kind from 1 to 5 and says cheap cluster crafting stops paying after the first week.",
+    "Outdated in 3.30: every Scarab flip (Scarabs were replaced by Threads). Its prices and odds have no patch: check today's prices and odds before using them."
+   ],
+   "why_not_simulated": "a list of ideas without exact steps or targets; cluster jewels are not modelled yet"
   }
  ],
  "sheet": {
