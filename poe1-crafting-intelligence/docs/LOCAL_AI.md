@@ -15,8 +15,13 @@ Question: should the app use a free AI model that runs on this PC, or keep rules
 
 A local model runner (for example Ollama) is free but needs a separate install, several GB of disk per model, and a lot of memory and processor time while it answers. The app today starts in about 5 s and needs none of that.
 
-## Decision
+## Decision (updated 2026-12-11, at the user's request)
 
 - All numbers stay rule-based: game data, simulation, poe.ninja. This does not change.
-- No AI is built in now. The most useful place for one would be reading guide text into steps. It would be an **optional** add-on that only proposes steps; the rules engine checks them and the user confirms. Its output would carry an "AI suggestion" label and stay apart from verified data.
-- Revisit only if guide import fails often on real guides.
+- **Built in, optional:** *Write with local AI* (Farming & Strategies) asks a free local model through Ollama (`ministral-3:8b`, Apache 2.0, 6 GB, chosen for its open licence and long context) to turn a transcript or post into a strategy draft. Code: `backend/poeci/knowledge/ai_reader.py`.
+  - It gets the source plus what the app knows: the source's patch, the hand-checked changes since then and today's prices of the items named.
+  - The answer is forced into a fixed JSON shape (Ollama's `format`), cleaned of markdown, and labelled "AI suggestion" in the notes; the original text stays below it.
+  - The patch check runs again on what the AI wrote.
+  - The reading window is sized to the text (4k steps, at most 32k tokens). A fixed 32k window filled the 12 GB graphics card and made it about 50 times slower while other programs used the card; a 9-minute video now takes about 15 s.
+  - Without Ollama or the model the button explains what to install; nothing else depends on it.
+- **"Learning" means your own record, not a trained model:** logged real crafts correct the cost estimates (`PROBABILITY_MODELS.md`, "Learning from your crafts"). A model trained on crafting data would only learn a blurrier copy of the exact odds, and our data (hundreds of guides and recipes) is far too small to train or usefully fine-tune one.

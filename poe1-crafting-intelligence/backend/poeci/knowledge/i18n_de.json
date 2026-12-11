@@ -1784,9 +1784,78 @@
 "Reddit refused the request (it limits tools without a login). Copy the post into Notes and press Check pasted text.": "Reddit hat die Anfrage abgelehnt (es begrenzt Programme ohne Anmeldung). Den Beitrag in die Notizen kopieren und „Eingefügten Text prüfen“ drücken.",
 "Check pasted text": "Eingefügten Text prüfen",
 "Patch check and prices for the name, patch and notes below (e.g. a post you pasted)": "Patch-Prüfung und Preise für Name, Patch und Notizen unten (z. B. ein eingefügter Beitrag)",
-"Paste the post or guide text into Notes first.": "Zuerst den Text des Beitrags oder Guides in die Notizen einfügen."
+"Paste the post or guide text into Notes first.": "Zuerst den Text des Beitrags oder Guides in die Notizen einfügen.",
+"Write with local AI": "Mit lokaler KI schreiben",
+"Let the free AI on this PC (Ollama) write the steps from the text below; takes up to a minute": "Die kostenlose KI auf diesem PC (Ollama) schreibt die Schritte aus dem Text unten; dauert bis zu einer Minute",
+"Read a link or paste a text into Notes first.": "Zuerst einen Link einlesen oder Text in die Notizen einfügen.",
+"The local AI is writing… (up to a minute; the first time longer while the model loads)": "Die lokale KI schreibt… (bis zu einer Minute; beim ersten Mal länger, während das Modell lädt)",
+"AI suggestion": "KI-Vorschlag",
+"Check the steps against the source before saving. The original text stays below the line in Notes.": "Die Schritte vor dem Speichern mit der Quelle vergleichen. Der Originaltext bleibt unter der Linie in den Notizen.",
+"Ollama is not running. Start it from the Start menu (it is free).": "Ollama läuft nicht. Starte es über das Startmenü (es ist kostenlos).",
+"4. Your crafts: estimate vs real": "4. Deine Crafts: Schätzung und Wirklichkeit",
+"The odds stay exact. What your record corrects is the cost: your luck, the prices you really paid and what the app does not model. One craft moves it only a little; the more you log, the more it counts.": "Die Chancen bleiben exakt. Deine Aufzeichnung korrigiert die Kosten: dein Glück, die Preise, die du wirklich bezahlt hast, und was die App nicht abbildet. Ein Craft verschiebt sie nur wenig; je mehr du einträgst, desto mehr zählt es.",
+"Log my real result": "Mein echtes Ergebnis eintragen",
+"Chaos it cost me": "Gekostet (Chaos)",
+"Tries": "Versuche",
+"Finished": "Fertig",
+"Note": "Notiz",
+"Your record": "Deine Bilanz",
+"Real": "Echt",
+"Enter what it cost you in chaos.": "Gib ein, was es dich in Chaos gekostet hat.",
+"Saved ✓ Estimates use it from the next calculation.": "Gespeichert ✓ Die Schätzungen nutzen es ab der nächsten Berechnung.",
+"Delete this logged craft? This cannot be undone.": "Diesen eingetragenen Craft löschen? Das kann nicht rückgängig gemacht werden.",
+"Nothing learned yet. After a craft, open its route (Route Planner, or a recipe's simulation below) and use \"Log my real result\".": "Noch nichts gelernt. Öffne nach einem Craft seine Route (Routenplaner oder die Simulation eines Rezepts unten) und nutze „Mein echtes Ergebnis eintragen“.",
+"For you about": "Für dich etwa"
 },
 "patterns": [
+[
+"Your crafts mostly paid in (.+) cost ([\\d.,]+)× the estimate \\((\\d+) logged, range ([\\d.,]+)× – ([\\d.,]+)×\\)\\.",
+"Deine Crafts, meist mit {1} bezahlt, kosteten das {2}-Fache der Schätzung ({3} eingetragen, Spanne {4}× – {5}×)."
+],
+[
+"Your crafts mostly paid in (.+) cost ([\\d.,]+)× the estimate \\((\\d+) logged\\)\\.",
+"Deine Crafts, meist mit {1} bezahlt, kosteten das {2}-Fache der Schätzung ({3} eingetragen)."
+],
+[
+"All your logged crafts cost ([\\d.,]+)× the estimate \\((\\d+) logged, range ([\\d.,]+)× – ([\\d.,]+)×\\)\\.",
+"Alle deine eingetragenen Crafts kosteten das {1}-Fache der Schätzung ({2} eingetragen, Spanne {3}× – {4}×)."
+],
+[
+"All your logged crafts cost ([\\d.,]+)× the estimate \\((\\d+) logged\\)\\.",
+"Alle deine eingetragenen Crafts kosteten das {1}-Fache der Schätzung ({2} eingetragen)."
+],
+[
+"Mostly (.+): ([\\d.,]+)× the estimate from (\\d+) crafts? \\(range ([\\d.,]+)× – ([\\d.,]+)×\\)",
+"Meist {1}: das {2}-Fache der Schätzung aus {3} Crafts (Spanne {4}× – {5}×)"
+],
+[
+"Mostly (.+): ([\\d.,]+)× the estimate from (\\d+) crafts?",
+"Meist {1}: das {2}-Fache der Schätzung aus {3} Craft(s)"
+],
+[
+"All crafts: ([\\d.,]+)× the estimate from (\\d+) crafts? \\(range ([\\d.,]+)× – ([\\d.,]+)×\\)",
+"Alle Crafts: das {1}-Fache der Schätzung aus {2} Crafts (Spanne {3}× – {4}×)"
+],
+[
+"All crafts: ([\\d.,]+)× the estimate from (\\d+) crafts?",
+"Alle Crafts: das {1}-Fache der Schätzung aus {2} Craft(s)"
+],
+[
+"(\\d+) steps written by (.+)\\.",
+"{1} Schritte geschrieben von {2}."
+],
+[
+"The model (.+) is not downloaded\\. In PowerShell: ollama pull (.+)",
+"Das Modell {1} ist nicht heruntergeladen. In PowerShell: ollama pull {2}"
+],
+[
+"The local AI did not answer properly: (.+)",
+"Die lokale KI hat nicht richtig geantwortet: {1}"
+],
+[
+"Count everything you used, at the prices you paid\\. Unticked: you gave up; what it cost so far still counts\\.(.*)",
+"Zähle alles, was du verbraucht hast, zu den Preisen, die du bezahlt hast. Nicht angehakt: du hast aufgegeben; was es bis dahin gekostet hat, zählt trotzdem.{1}"
+],
 [
 "Made for patch (\\d+\\.\\d+); the game is now (\\d+\\.\\d+)\\.",
 "Gemacht für Patch {1}; das Spiel ist jetzt bei {2}."

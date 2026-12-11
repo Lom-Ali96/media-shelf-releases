@@ -52,6 +52,21 @@ The app only listens on your own PC (127.0.0.1). To reach it from another device
 4. **Item Analyzer:** in game, hover an item and press **Ctrl+Alt+C**. While the app runs, the overlay saves the item and the app analyses it by itself; you can also paste it here.
 5. **Simulator:** for example *Chaos Orb* on a rare *Sapphire Ring* until `IncreasedLife:2`, meaning a tier 1 or 2 life roll.
 
+## Optional: local AI (free, runs on your PC)
+
+Only needed for *Write with local AI* in Farming & Strategies. Everything else works without it.
+
+1. Install **Ollama** (free, open source) from https://ollama.com/download.
+2. Optional: keep its models on another drive, e.g. E: (PowerShell, then quit and restart Ollama from the tray icon):
+   ```powershell
+   [Environment]::SetEnvironmentVariable('OLLAMA_MODELS','E:\Claude\ollama-models','User')
+   ```
+3. Download the model (6 GB, Apache 2.0 licence):
+   ```powershell
+   ollama pull ministral-3:8b
+   ```
+Another model: set `POECI_AI_MODEL` before starting the app. Ollama on another address: `POECI_OLLAMA_URL`. It needs a graphics card with about 8 GB of memory to be quick; programs that use the graphics card at the same time (emulators, live wallpapers, games) can make it much slower.
+
 ## 6. Run the tests
 
 ```powershell

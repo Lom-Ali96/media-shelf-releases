@@ -21,7 +21,7 @@ from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from .. import config
-from ..engine import workbench
+from ..engine import learning, workbench
 from ..engine.actions import ACTIONS, ELDRITCH_TIERS, INFLUENCES, apply as apply_action, InvalidAction, dominant_side, eldritch_pool, eldritch_tier
 from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
@@ -29,7 +29,7 @@ from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until, wilson_interval
-from ..knowledge import act_route, atlas, catalogue, importer, parts, patch_check, patchnotes, sheet, sources
+from ..knowledge import act_route, ai_reader, atlas, catalogue, importer, parts, patch_check, patchnotes, sheet, sources
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -225,7 +225,18 @@ class StrategyIn(BaseModel):
     minutes: float | None = Field(None, gt=0)
     favourite: bool = False
 
-class SourceIn(BaseModel):
+class CraftResultIn(BaseModel):
+    label: str = Field(min_length=1, max_length=200)
+    method: str = Field(min_length=1, max_length=100)
+    base: str = Field("", max_length=200)
+    recipe_id: int | None = None
+    predicted_chaos: float | None = Field(None, gt=0, lt=1e9)
+    actual_chaos: float = Field(gt=0, lt=1e9)
+    actual_tries: int | None = Field(None, ge=1, le=10_000_000)
+    finished: bool = True
+    note: str = Field("", max_length=2000)
+
+class LinkIn(BaseModel):
     url: str = Field(min_length=8, max_length=2000)
 
 class SourceTextIn(BaseModel):
@@ -1152,7 +1163,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         return {"patch": patch, "patch_reason": how, "current_patch": current_patch(), "items": items, "check": c}
 
     @app.post("/api/sources/fetch")
-    def source_fetch(body: SourceIn):
+    def source_fetch(body: LinkIn):
         """Captions of a YouTube video or a Reddit post (one link, when the user asks), checked for today's patch."""
         try:
             src = sources.fetch(body.url)
@@ -1164,6 +1175,39 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def source_check(body: SourceTextIn):
         """The same check for text you pasted yourself (e.g. a Reddit post Reddit would not give the app)."""
         return source_review(body.title, f"{body.patch}\n{body.text}" if body.patch else body.text, "")
+
+    @app.post("/api/crafts/results")
+    def craft_result_add(body: CraftResultIn):
+        d = {**body.model_dump(), "finished": int(body.finished), "league": league() or "", "game_version": gd().version}
+        cur = st.conn.execute(f"INSERT INTO craft_results({', '.join(d)}) VALUES ({', '.join('?' * len(d))})", tuple(d.values()))
+        st.conn.commit()
+        return {"id": cur.lastrowid}
+
+    @app.get("/api/crafts/results")
+    def craft_results():
+        rows = [{**dict(r), "finished": bool(r["finished"])} for r in st.conn.execute("SELECT * FROM craft_results ORDER BY id DESC")]
+        return {"results": rows, "learned": learning.learned(rows)}
+
+    @app.delete("/api/crafts/results/{cid}")
+    def craft_result_delete(cid: int):
+        st.conn.execute("DELETE FROM craft_results WHERE id = ?", (cid,))
+        st.conn.commit()
+        return {"deleted": cid}
+
+    @app.post("/api/sources/ai")
+    def source_ai(body: SourceTextIn):
+        """A strategy draft written by the local AI (if installed); labelled as AI, checked again by the rules."""
+        text = f"{body.patch}\n{body.text}" if body.patch else body.text
+        review = source_review(body.title, text, "")
+        try:
+            draft = ai_reader.write_strategy(body.title, text, review)
+        except ai_reader.AIError as e:
+            raise HTTPException(503, str(e))
+        notes = ai_reader.as_text(draft)
+        # the rules check what the AI wrote too: an item it names that no longer exists still counts
+        again = source_review(body.title, f"{text}\n{notes}", "")
+        return {"draft": draft, "notes": notes, "patch": review["patch"], "current_patch": review["current_patch"],
+                "check": again["check"], "items": again["items"]}
 
     @app.get("/api/strategies")
     def strategies():
@@ -1577,6 +1621,8 @@ def _price_routes(conn, lg: str, routes: list) -> list[dict]:
             return None
         return sum(v * prices[n]["chaos_value"] for n, v in units.items())
 
+    rows = [dict(x) for x in conn.execute("SELECT method, predicted_chaos, actual_chaos FROM craft_results")]
+    learn = learning.learned(rows) if rows else None
     out = []
     for r in routes:
         d = asdict(r)
@@ -1584,6 +1630,11 @@ def _price_routes(conn, lg: str, routes: list) -> list[dict]:
         d["range_chaos"] = [chaos_of(u) for u in r.units_range] if r.units_range else None
         d["at_least_chaos"] = chaos_of(r.at_least_units)
         d["missing_prices"] = sorted(n for n in (r.expected_units or r.at_least_units or {}) if prices.get(n) is None)
+        units = r.expected_units or r.at_least_units or {}
+        # method = the currency most of the cost is in (by chaos when priced, else by count); your record is kept per method
+        d["method"] = max(units, key=lambda n: units[n] * (prices[n]["chaos_value"] if prices.get(n) else 1), default="")
+        rec = learning.correction(learn, d["method"]) if learn and d["method"] else None
+        d["your_record"] = rec and {**rec, "chaos": d["expected_chaos"] * rec["factor"] if d["expected_chaos"] else None}
         out.append(d)
     return out
 

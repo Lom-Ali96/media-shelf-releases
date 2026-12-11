@@ -86,3 +86,16 @@ def test_pasted_text_gets_the_same_check(client):
     r = client.post("/api/sources/check", json={"title": "Beast farm", "text": "use einhar beasts", "patch": "3.29"}).json()
     assert (r["patch"], r["check"]["status"]) == ("3.29", "needs_review") and r["check"]["changes"][0]["keyword"] == "einhar"
     assert client.post("/api/sources/check", json={"text": ""}).status_code == 422
+
+
+def test_local_ai_draft_is_labelled_and_checked_again(client, monkeypatch):
+    from poeci.knowledge import ai_reader
+    monkeypatch.setattr(ai_reader, "status", lambda: {"ready": False, "model": "m", "why": "Ollama is not running."})
+    assert client.post("/api/sources/ai", json={"text": "x"}).status_code == 503
+    monkeypatch.setattr(ai_reader, "status", lambda: {"ready": True, "model": "m", "why": ""})
+    monkeypatch.setattr(ai_reader.httpx, "post", lambda *a, **k: type("R", (), {"raise_for_status": lambda s: None, "json": lambda s: {"message": {"content":
+        '{"name": "N", "kind": "farming", "for_build": "any", "setup": "8 Legion Threads", "steps": ["[0:05] use an Orb of Binding"], '
+        '"why_it_works": "w", "cost_per_map_chaos": 50, "return_per_map_chaos": null, "minutes_per_map": null, "warnings": []}'}}})())
+    r = client.post("/api/sources/ai", json={"title": "Legion", "text": "run legion", "patch": "3.30"}).json()
+    assert r["notes"].startswith("AI suggestion (") and "1. [0:05] use an Orb of Binding" in r["notes"] and "cost per map (chaos): 50" in r["notes"]
+    assert r["check"]["status"] == "viable"  # same patch as today: what the AI wrote does not invent an old-patch warning

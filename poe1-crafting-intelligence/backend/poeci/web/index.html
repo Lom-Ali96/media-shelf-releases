@@ -360,6 +360,7 @@
         <h2 id="stFormTitle">Save a strategy</h2>
         <div class="row"><label style="flex:1">From a video or post <input id="srcUrl" maxlength="2000" placeholder="YouTube or Reddit link"></label>
           <button id="srcFetch">Read it</button><button id="srcRecipe" disabled title="Send the text to Recipes and suggest crafting steps">Use as crafting recipe</button>
+          <button id="srcAi" title="Let the free AI on this PC (Ollama) write the steps from the text below; takes up to a minute">Write with local AI</button>
           <button id="srcCheck" title="Patch check and prices for the name, patch and notes below (e.g. a post you pasted)">Check pasted text</button></div>
         <div id="srcOut" class="small" role="status"></div>
         <div class="row">
@@ -531,6 +532,9 @@
       <ol id="rxGuide" class="guide"></ol>
     </div>
     <div class="card"><h2>3. This recipe vs the app's best route</h2><div id="rxOut" class="small muted">Nothing simulated yet.</div></div>
+    <div class="card"><h2>4. Your crafts: estimate vs real</h2>
+      <p class="small muted">The odds stay exact. What your record corrects is the cost: your luck, the prices you really paid and what the app does not model. One craft moves it only a little; the more you log, the more it counts.</p>
+      <div id="crLearned" class="small"></div><div id="crList" class="small"></div></div>
   </section>
 
   <section id="ideas">
@@ -778,6 +782,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === b.dataset.s));
   if (b.dataset.s === "coverage") loadCoverage();
   if (b.dataset.s === "strat") loadStrategies();
+  if (b.dataset.s === "recipes") loadCrafts();
   if (b.dataset.s === "bases") loadBaseRef();
   if (b.dataset.s === "sim") simSchedule(0);
   if (b.dataset.s === "notes") loadNotes();
@@ -1771,7 +1776,7 @@ const whyOf = (step) => { const a = actionsList.filter(x => step.startsWith(x.na
 const FEASIBLE = {realistic: ["ok", "Realistic estimate"], rough: ["part", "Uncertain estimate"], "not realistic": ["bad", "Not realistic"]};
 const feasiblePill = (d) => d.feasibility ? `<span class="pill ${FEASIBLE[d.feasibility][0]}" title="Realistic: at least 30 simulated successes. Uncertain: fewer, so the cost can be far off. Not realistic: none.">${FEASIBLE[d.feasibility][1]}</span>` : "";
 const stepItems = (steps) => steps.map(s => `<li>${esc(s)}${whyOf(s)}</li>`).join("");
-function routeCard(title, d, divine) {
+function routeCard(title, d, divine, base = "", recipeId = null) {
   if (!d) return `<div class="card" style="background:var(--panel2)"><b>${esc(title)}</b><p class="muted">No result.</p></div>`;
   const c = (x) => x == null ? null : `${num(x, 0)} c` + (divine ? ` <span class="muted">(${num(x / divine, 2)} div)</span>` : "");
   const cost = d.successes ? (c(d.expected_chaos) ?? `<span class="muted">missing price: ${esc(d.missing_prices.join(", "))}</span>`)
@@ -1780,13 +1785,61 @@ function routeCard(title, d, divine) {
     <div style="font-size:17px;margin:6px 0">${feasiblePill(d)} ${cost}</div>
     <ol>${stepItems(d.steps)}</ol>
     <div class="muted">Chance per try ${pct(d.tries ? d.successes / d.tries : 0)}, ${num(d.tries, 0)} tries simulated.</div>
-    ${d.notes.length ? `<ul class="warnings">${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>`;
+    ${d.notes.length ? `<ul class="warnings">${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}${recordLine(d)}${logBox(d, base, recipeId)}</div>`;
+}
+// ---- your crafts: log what a craft really cost; the estimates learn from it (engine/learning.py)
+const logTargets = [];
+const times = (f) => `${num(f, 2)}×`;
+function recordLine(rt) {
+  const r = rt.your_record;
+  if (!r) return "";
+  return `<div class="small"><span class="pill part">Your record</span> ${r.based_on === "all your crafts" ? "All your logged crafts" : `Your crafts mostly paid in ${esc(r.based_on)}`} cost ${times(r.factor)} the estimate (${r.n} logged${r.low ? `, range ${times(r.low)} – ${times(r.high)}` : ""}).${r.chaos != null ? ` <span>For you about</span> <b>${num(r.chaos, 0)} c</b>.` : ""}</div>`;
+}
+function logBox(rt, base, recipeId = null) {
+  if (!rt.method) return "";
+  const k = logTargets.push({label: rt.name, method: rt.method, base: base || "", recipe_id: recipeId, predicted_chaos: rt.expected_chaos || null}) - 1;
+  return `<details class="small logbox" data-log="${k}"><summary>Log my real result</summary>
+    <div class="row"><label>Chaos it cost me <input type="number" min="0.01" step="any" data-f="actual_chaos" style="width:100px"></label>
+      <label>Tries <input type="number" min="1" step="1" data-f="actual_tries" style="width:80px"></label>
+      <label><input type="checkbox" data-f="finished" checked> Finished</label>
+      <label style="flex:1">Note <input data-f="note" maxlength="2000"></label><button data-logsave>Save</button></div>
+    <div class="muted">Count everything you used, at the prices you paid. Unticked: you gave up; what it cost so far still counts.${rt.expected_chaos ? ` The app's estimate now: ${num(rt.expected_chaos, 0)} c.` : " No estimate (missing prices): it is kept but does not change the estimates."}</div>
+    <span data-logmsg role="status"></span></details>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-logsave]");
+  if (!b) return;
+  const box = b.closest("[data-log]"), f = (n) => box.querySelector(`[data-f="${n}"]`), msg = box.querySelector("[data-logmsg]");
+  const actual = +f("actual_chaos").value;
+  if (!(actual > 0)) { msg.innerHTML = '<span class="bad">Enter what it cost you in chaos.</span>'; return f("actual_chaos").focus(); }
+  try {
+    await api("/api/crafts/results", {method: "POST", body: JSON.stringify({...logTargets[+box.dataset.log], actual_chaos: actual,
+      actual_tries: f("actual_tries").value ? +f("actual_tries").value : null, finished: f("finished").checked, note: f("note").value.trim()})});
+    msg.innerHTML = '<span class="good">Saved ✓ Estimates use it from the next calculation.</span>'; loadCrafts();
+  } catch (err) { msg.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+});
+async function loadCrafts() {
+  try {
+    const {results, learned} = await api("/api/crafts/results");
+    const line = (name, r) => r ? `<li>${esc(name)}: ${times(r.factor)} the estimate from ${r.n} craft${r.n === 1 ? "" : "s"}${r.low ? ` (range ${times(r.low)} – ${times(r.high)})` : ""}</li>` : "";
+    $("crLearned").innerHTML = learned.all ? `<ul>${line("All crafts", learned.all)}${Object.entries(learned.methods).map(([m, r]) => line(`Mostly ${m}`, r)).join("")}</ul>`
+      : '<p class="muted">Nothing learned yet. After a craft, open its route (Route Planner, or a recipe\'s simulation below) and use "Log my real result".</p>';
+    $("crList").innerHTML = results.length ? `<table><tr><th>Craft</th><th>Estimate</th><th>Real</th><th></th></tr>${results.map(r => `<tr>
+      <td>${esc(r.label)}<div class="small muted">${esc(r.created_at.slice(0, 10))} · ${esc(r.base)} · ${esc(r.method)}${r.finished ? "" : " · gave up"}${r.note ? " · " + esc(r.note) : ""}</div></td>
+      <td>${r.predicted_chaos ? `${num(r.predicted_chaos, 0)} c` : '<span class="muted">–</span>'}</td>
+      <td>${num(r.actual_chaos, 0)} c${r.predicted_chaos ? ` <span class="${r.actual_chaos > r.predicted_chaos ? "bad" : "good"}">(${times(r.actual_chaos / r.predicted_chaos)})</span>` : ""}</td>
+      <td><button data-crdel="${r.id}" aria-label="Delete">✕</button></td></tr>`).join("")}</table>` : "";
+    $("crList").querySelectorAll("[data-crdel]").forEach(b => b.onclick = async () => {
+      if (!confirm("Delete this logged craft? This cannot be undone.")) return;
+      await api(`/api/crafts/results/${b.dataset.crdel}`, {method: "DELETE"}); loadCrafts();
+    });
+  } catch (e) { $("crLearned").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
 $("rxSim").onclick = async () => {
   $("rxOut").textContent = "Simulating this recipe and the app's routes… (about 20 s)";
   try {
     const r = await api("/api/recipes/simulate", {method: "POST", body: JSON.stringify({...rxBody(), compare: true})});
-    $("rxOut").innerHTML = `<div class="two">${routeCard("This recipe", r.recipe, r.divine_chaos)}${routeCard(`App's best of ${r.app_routes} routes`, r.app_best, r.divine_chaos)}</div>` +
+    $("rxOut").innerHTML = `<div class="two">${routeCard("This recipe", r.recipe, r.divine_chaos, $("rxBase").value.trim(), rxId)}${routeCard(`App's best of ${r.app_routes} routes`, r.app_best, r.divine_chaos, $("rxBase").value.trim())}</div>` +
       (r.compare_error ? `<p class="warn">${esc(r.compare_error)}</p>` : "") +
       `<p><span class="pill part">Estimate</span> <span class="muted">Chance to finish the whole craft, worked out by trying it many times in the simulator. Same simulation and prices for both. Base item not included. Methods the app does not model yet (see All Crafts) can make a real route cheaper than shown.
        Game data ${esc(r.game_data)}, crafting rules checked for patch ${esc(r.rules_patch)}${r.league ? `, prices from ${esc(r.league)}` : ""}.</span></p>`;
@@ -2191,6 +2244,7 @@ $("planGo").onclick = async () => {
           <div class="muted">Chance per try ${pct(rt.tries ? rt.successes / rt.tries : 0)} (95% CI ${pct(lo)} – ${pct(hi)}), ${num(rt.tries, 0)} tries simulated${rt.successes ? `, about ${num(rt.tries / rt.successes, 0)} tries per finished item` : ""}. ${range}</div>
           ${rt.notes.length ? `<ul class="warnings">${rt.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
           ${rt.assumptions.length ? `<div class="muted">Assumptions: ${rt.assumptions.map(a => `<code>${esc(a.name)}</code> <span class="warn">(${esc(a.status)})</span>`).join(", ")}</div>` : ""}
+          ${recordLine(rt)}${logBox(rt, $("planBase").value.trim())}
           <div class="row" style="margin-top:6px"><button data-copy="${i}" title="Copies this route as text you can paste into Reddit or Discord to ask if it is optimal">Copy for Reddit</button></div>
         </div>`;
     }
@@ -2621,6 +2675,25 @@ $("srcCheck").onclick = async () => {
     $("srcOut").innerHTML = `${statusPill(r.check.status)} patch ${esc(r.patch || "unknown")} <span class="muted">(${esc(r.patch_reason)})</span>
       ${patchReport(r.check.reasons, r.check.changes)}<p>${r.items.length ? `Items named: ${esc(priced.join(", "))}.` : "No item names found in the text."}</p>`;
   } catch (e) { $("srcOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$("srcAi").onclick = async () => {
+  const text = $("stNotes").value.trim();
+  if (!text) { $("srcOut").innerHTML = '<span class="bad">Read a link or paste a text into Notes first.</span>'; return; }
+  $("srcAi").disabled = true; $("srcOut").innerHTML = "The local AI is writing… (up to a minute; the first time longer while the model loads)";
+  try {
+    const r = await api("/api/sources/ai", {method: "POST", body: JSON.stringify({title: $("stName").value.trim(), text, patch: $("stPatch").value.trim()})});
+    const d = r.draft;
+    if (d.name && !$("stName").value.trim()) $("stName").value = d.name.slice(0, 120);
+    if (!$("stPatch").value.trim() && r.patch) $("stPatch").value = r.patch;
+    if (d.setup) $("stSetup").value = d.setup.slice(0, 2000);
+    for (const [id, k] of [["stCost", "cost_per_map_chaos"], ["stReturn", "return_per_map_chaos"], ["stMinutes", "minutes_per_map"]])
+      if (typeof d[k] === "number" && d[k] > 0 && $(id).value === "") $(id).value = d[k];
+    $("stNotes").value = `${r.notes}\n\n---\n${text}`.slice(0, 20000);
+    srcText = d.steps.join("\n"); $("srcRecipe").disabled = !srcText;
+    $("srcOut").innerHTML = `${statusPill(r.check.status)} <span class="pill part">AI suggestion</span> ${esc(d.steps.length)} steps written by ${esc(d.model)}.
+      ${patchReport(r.check.reasons, r.check.changes)}<p>Check the steps against the source before saving. The original text stays below the line in Notes.</p>`;
+  } catch (e) { $("srcOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  finally { $("srcAi").disabled = false; }
 };
 $("srcRecipe").onclick = () => { $("rxText").value = srcText.replace(/^\[\d+:\d\d\] /gm, "").slice(0, 20000); showTab("recipes"); $("rxSuggest").click(); };
 const ST_FIELDS = {stName: "name", stPatch: "patch", stSetup: "setup", stNotes: "notes", stUrl: "source_url", stCost: "cost_chaos", stReturn: "return_chaos", stMinutes: "minutes"};

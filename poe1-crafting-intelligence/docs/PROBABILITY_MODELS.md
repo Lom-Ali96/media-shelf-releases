@@ -34,3 +34,14 @@ See `backend/poeci/knowledge/assumptions.json`.
 - Spam routes: tries are independent; expected currency = currency over all tries / successful tries (Wald). *Realistic* needs at least 30 successes (relative error about 1/sqrt(successes) ≤ 18%), *uncertain* 1–29, *not realistic* 0 (only a minimum from the 95% upper bound of the chance per try).
 - Staged routes (one side first, lock, reroll the other side): stage 1 is estimated from single uses (each essence / reroll rerolls the whole item, so every use is an independent sample); stage 2 from runs that start on stage-1 results, until done or a wanted stage-1 mod is lost. Expected currency per item = stage-1 cost per hit × (stage-2 runs / successful runs) + stage-2 currency / successful runs. Relative error ≈ sqrt(1/stage-1 hits + 1/stage-2 successes); realistic when that is at most 1/sqrt(30), like a spam route with 30 successes.
 - Ranking: realistic first, then uncertain (those from fewer than 5 successes last), then not realistic, each group by expected chaos.
+
+## Learning from your crafts (`engine/learning.py`)
+
+The odds are never changed by what you log. What changes is the **cost estimate shown next to them** ("Your record"):
+
+- each logged craft gives ratio = real chaos / estimated chaos at the time of logging; crafts you gave up count with what they cost so far (a lower bound, so the record leans optimistic);
+- the correction is the geometric mean of the ratios, shrunk toward 1 as if 2 extra crafts had matched the estimate exactly: one craft at 4× gives 4^(1/3) = 1.59×, 30 crafts at 2× give about 1.9×;
+- from 3 crafts a rough 95% band is shown (mean ± 1.96 · sd / √n on the log scale);
+- the record is kept per *method* = the currency most of the estimated cost is in (e.g. Chaos Orb, Orb of Alteration); a method without its own crafts uses all crafts once there are 3 or more;
+- crafts logged without an estimate (missing prices) are kept but teach nothing.
+
