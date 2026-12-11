@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Two more written guides** (summary only, in our own words, with links): Shallus's Rog crafting guide (3.30) and an undated early-league profit and flipping guide, marked older because its Scarab flips no longer work in 3.30.
 - **Item card like the game's tooltip** (Craft and Simulator share it): picture, base type and item class, item level, requirements, base values, influences, implicits, prefixes and suffixes as "n of max" with their free slots, and Corrupted / Synthesised / Fractured marks. Pasted items now keep their quality and sockets; for a virtual item the card says "Sockets, quality: not known" instead of guessing. "Modifier details" (or Alt) shows each modifier's name, tier and tags; hovering shows its range.
 - **Can this be crafted?** (Craft, wanted mods): checks each wanted mod against the game data (needed item level, the base and influences, free prefix and suffix slots, one modifier per group, corruption), shows the exact chance per new random modifier and with one tier lower, says when a worse roll of the same group blocks it, and lists the methods with the best chance for the next use: essences that force a wanted mod (exact), Harvest reforges with a wanted tag and single fossils (estimates from virtual tries), plus the orbs already shown on the buttons. Options that corrupt the item are left out. New endpoint `POST /api/craft/target`.
 - **Overlay instructions:** a *Help* button in the overlay shows what each key, mark and option does.
