@@ -13,11 +13,11 @@ import time
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from .. import config
 from ..engine import workbench
@@ -69,6 +69,17 @@ class ParseIn(BaseModel):
 
 class PobIn(BaseModel):
     code: str = Field(max_length=2_000_000)
+
+class JournalIn(BaseModel):
+    id: int | None = None
+    kind: Literal["build", "farming", "crafting", "other"] = "other"
+    title: str = Field(min_length=1, max_length=200)
+    body: str = Field("", max_length=100_000)
+    league: str = Field("", max_length=60)
+    items: list[str] = Field(default_factory=list, max_length=50)
+    pictures: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}\.(png|jpg|bmp)$")]] = Field(default_factory=list, max_length=30)
+    atlas_nodes: list[str] = Field(default_factory=list, max_length=400)
+    links: list[Annotated[str, StringConstraints(pattern=r"^https?://", max_length=2000)]] = Field(default_factory=list, max_length=30)
 
 class PobItemIn(BaseModel):
     text: str = Field(min_length=1, max_length=20_000)
@@ -401,15 +412,11 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 "hand_kept_lists_current": versions.major_minor(g.version) == catalogue.LISTS["reviewed_for_patch"]}
 
     # ------------------------------------------------------------ knowledge
-    def icon_of(b) -> str:
-        """The game's own image server serves every item picture under its path in the game files."""
-        return "https://web.poecdn.com/image/" + b.art.removesuffix(".dds") + ".png" if b.art.startswith("Art/") else ""
-
     @app.get("/api/bases")
     def bases(q: str = "", limit: int = 50):
         return [
             {"id": b.id, "name": b.name, "item_class": b.item_class, "domain": b.domain, "drop_level": b.drop_level, "tags": b.tags,
-             "icon": icon_of(b)}
+             "icon": b.icon}
             for b in gd().search_bases(q, limit)
         ]
 
@@ -427,7 +434,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             pool = eligible_pool(g, view.item)
             lvl, st, dx, it = b.requirements
             out.append({
-                "name": b.name, "item_class": b.item_class, "icon": icon_of(b), "drop_level": b.drop_level,
+                "name": b.name, "item_class": b.item_class, "icon": b.icon, "drop_level": b.drop_level,
                 "requires": {"level": lvl, "strength": st, "dexterity": dx, "intelligence": it},
                 "stats": [list(x) for x in b.stats], "implicits": [g.mods[i].text for i in b.implicits if i in g.mods],
                 "prefixes": view.max_affixes("prefix"), "suffixes": view.max_affixes("suffix"),
@@ -551,6 +558,11 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             lo, hi = wilson_interval(hits, n)
             out[a["id"]] = {"p": hits / n, "exact": False, "low": lo, "high": hi, "tries": n}
         return {"have": now_hits, "of": len(wants), "chances": out}
+
+    @app.get("/api/item-info")
+    def item_info():
+        """Name -> the game's own description (currency, essences, fossils, oils, ...), shown when hovering a picture."""
+        return {b.name: b.description for b in gd().bases.values() if b.description and b.release_state == "released"}
 
     @app.get("/api/icons")
     def icons():
@@ -987,6 +999,36 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         except (screen.ScreenError, subprocess.TimeoutExpired) as e:
             raise HTTPException(422, str(e))
         return {"lines": lines, **screen.read_mods(gd(), lines, base)}
+
+    # ------------------------------------------------------------ my notes (journal)
+    JOURNAL_JSON = ("items", "pictures", "atlas_nodes", "links")
+
+    @app.get("/api/journal")
+    def journal_list():
+        return [{**dict(r), **{k: json.loads(r[k]) for k in JOURNAL_JSON}}
+                for r in st.conn.execute("SELECT * FROM journal ORDER BY updated_at DESC, id DESC")]
+
+    @app.post("/api/journal")
+    def journal_save(body: JournalIn):
+        now_ = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        vals = [body.kind, body.title, body.body, body.league, *(json.dumps(getattr(body, k)) for k in JOURNAL_JSON)]
+        if body.id:
+            cur = st.conn.execute("UPDATE journal SET kind=?, title=?, body=?, league=?, items=?, pictures=?, atlas_nodes=?, links=?, updated_at=? WHERE id=?",
+                                  (*vals, now_, body.id))
+            if not cur.rowcount:
+                raise HTTPException(404, "this note no longer exists")
+            nid = body.id
+        else:
+            nid = st.conn.execute("INSERT INTO journal(kind, title, body, league, items, pictures, atlas_nodes, links, created_at, updated_at) "
+                                  "VALUES (?,?,?,?,?,?,?,?,?,?)", (*vals, now_, now_)).lastrowid
+        st.conn.commit()
+        return {"id": nid}
+
+    @app.delete("/api/journal/{nid}")
+    def journal_delete(nid: int):
+        st.conn.execute("DELETE FROM journal WHERE id=?", (nid,))
+        st.conn.commit()
+        return {"deleted": nid}
 
     # ------------------------------------------------------------ strategies, atlas tree, acts
     @app.get("/api/strategies")

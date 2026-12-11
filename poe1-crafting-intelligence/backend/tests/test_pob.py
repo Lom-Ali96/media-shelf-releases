@@ -138,3 +138,18 @@ def test_notes_say_what_was_not_read_and_items_can_be_corrected(gd, conn):
     fixed = c.post("/api/pob/item", json={"text": GAME_RING}).json()
     assert fixed["base"] == "Test Ring" and fixed["wants"][0]["mod_type"] == "FireResistance"
     assert c.post("/api/pob/item", json={"text": "hello"}).status_code == 422
+
+
+def test_journal_keeps_notes_pictures_items_and_trees(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    note = {"kind": "farming", "title": "Legion juice", "body": "8 Threads", "league": "Covens", "items": [GAME_RING],
+            "pictures": ["0123456789abcdef01234567.png"], "atlas_nodes": ["123", "456"], "links": ["https://example.com/guide"]}
+    nid = c.post("/api/journal", json=note).json()["id"]
+    got = c.get("/api/journal").json()[0]
+    assert {k: got[k] for k in note} == note
+    assert c.post("/api/journal", json={**note, "id": nid, "title": "Legion 2"}).status_code == 200
+    assert c.get("/api/journal").json()[0]["title"] == "Legion 2"
+    assert c.post("/api/journal", json={**note, "pictures": ["../secret.png"]}).status_code == 422  # only own screenshot names
+    assert c.post("/api/journal", json={**note, "links": ["javascript:alert(1)"]}).status_code == 422
+    c.delete(f"/api/journal/{nid}")
+    assert c.get("/api/journal").json() == []

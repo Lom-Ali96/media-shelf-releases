@@ -146,7 +146,10 @@ def describe(gd: GameData, item: ItemState, wants: list[ModRequirement] = ()) ->
                      "range": m.text, "tier": tier, "tiers": tiers, "tags": m.implicit_tags, "fractured": mi.fractured, "crafted": mi.crafted,
                      "wanted": any(_hits(gd, item, r) and r.mod_type == m.type for r in wants)})
     mods.sort(key=lambda m: m["affix"])
-    return {"base": view.base.name, "item_class": view.base.item_class, "rarity": item.rarity, "item_level": item.item_level,
+    b = view.base
+    req = dict(zip(("level", "strength", "dexterity", "intelligence"), b.requirements))
+    return {"base": b.name, "item_class": b.item_class, "rarity": item.rarity, "item_level": item.item_level,
+            "base_info": {"icon": b.icon, "stats": [list(x) for x in b.stats], "requirements": {k: v for k, v in req.items() if v}, "jewel": b.jewel},
             "influences": sorted(item.influences), "corrupted": item.corrupted, "mods": mods,
             "implicits": [gd.mods[i].text for i in view.base.implicits if i in gd.mods],
             "eldritch": {s: {"text": gd.mods[mid].text, "tier": ELDRITCH_TIERS.get(eldritch_tier(mid), "?")}

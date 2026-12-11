@@ -22,6 +22,20 @@
     --text: #2a2118; --muted: #6e604c; --gold: #8a5f14; --prefix: #2f55b8; --suffix: #3f7a1e;
     --warn: #a8650a; --bad: #b4392b; --good: #2e7d32; --crafted: #2b6c94; --fract: #7d6a2f;
   }
+  /* grey and blue: same layout and accents, cooler surfaces */
+  :root[data-theme="grey"] { --bg: #0d0d0e; --panel: #19191b; --panel2: #232326; --line: #3a3a3f; --line2: #66666e; --panel-top: #1f1f22;
+    --text: #ececef; --muted: #a9a9b2; --edge: rgba(255, 255, 255, .06); }
+  :root[data-theme="blue"] { --bg: #080c12; --panel: #111926; --panel2: #192335; --line: #2c3a52; --line2: #4f6a92; --panel-top: #16213a;
+    --text: #e6edf7; --muted: #9fb0c8; --gold: #e0bf7d; --edge: rgba(190, 215, 255, .07); }
+  :root[data-theme="grey"] .picks button[aria-pressed="true"], :root[data-theme="grey"] .cur[aria-pressed="true"] { background: #2e2a22; }
+  :root[data-theme="blue"] .picks button[aria-pressed="true"], :root[data-theme="blue"] .cur[aria-pressed="true"] { background: #23304a; }
+  /* larger text scales the whole page area, so tables and pictures keep their proportions */
+  :root[data-text="large"] main { zoom: 1.12; } :root[data-text="larger"] main { zoom: 1.25; }
+  :root[data-icons="large"] .cur img, :root[data-icons="large"] .cur .orb { width: 66px; height: 66px; }
+  :root[data-icons="large"] .cur { min-height: 128px; } :root[data-icons="large"] .curs { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+  :root[data-icons="large"] .picks.groups .sym, :root[data-icons="large"] .picks.groups img { width: 56px; height: 56px; }
+  :root[data-icons="large"] .picks.groups button { width: 124px; } :root[data-icons="large"] .chip img { width: 34px; height: 34px; }
+  :root[data-icons="large"] #groups button { font-size: 21px; padding: 10px 20px; } :root[data-icons="large"] #nav button { font-size: 18px; }
   :root[data-theme="light"] button.primary { background: #8a5f14; border-color: #6e4a0e; color: #fff; }
   :root[data-theme="light"] .picks button[aria-pressed="true"], :root[data-theme="light"] .picks button[aria-selected="true"], :root[data-theme="light"] .cur[aria-pressed="true"] { background: #efdfc0; }
   :root[data-theme="light"] .mod.hit, :root[data-theme="light"] .wanted-row { background: #dcebd5; } :root[data-theme="light"] tr.onitem td { background: #f1e3c4; }
@@ -33,7 +47,9 @@
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px 24px; padding: 12px 24px 10px; flex-wrap: wrap;
     background: linear-gradient(var(--panel-top), var(--panel)); border-bottom: 1px solid var(--line2); box-shadow: 0 1px 0 var(--edge) inset, 0 3px 0 -1px var(--bg), 0 4px 0 -1px var(--line2), var(--shadow); }
   header h1 { font: 600 26px/1.2 var(--serif); margin: 0; color: var(--gold); letter-spacing: .02em; text-shadow: 0 1px 0 #000; }
-  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; } nav[hidden], nav button[hidden] { display: none; }
+  #groups { flex-basis: 100%; } #groups button { font-size: 18.5px; padding: 9px 18px; }
+  #nav { flex-basis: 100%; padding-top: 4px; border-top: 1px solid var(--line); } #nav button { font-size: 16px; padding: 6px 14px; }
   main { padding: 24px; max-width: 1480px; margin: 0 auto; }
   a { color: var(--gold); }
   section { display: none; } section.active { display: block; }
@@ -115,6 +131,18 @@
   .scroll.wide { max-height: 70vh; overflow-x: auto; }
   .divider { grid-column: 1 / -1; margin: 8px 0 2px; padding-top: 6px; border-top: 1px solid var(--line2); color: var(--bad); font-size: 13px; }
   .cur .why { color: var(--bad); font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .notesgrid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .jnrow { display: grid; gap: 2px; width: 100%; text-align: left; margin-bottom: 6px; } .jnrow.on { border-color: var(--gold); }
+  .jnpics { display: flex; flex-wrap: wrap; gap: 8px; } .jnpics figure { position: relative; margin: 0; }
+  .jnpics img { height: 110px; border: 1px solid var(--line2); border-radius: 6px; display: block; } .jnpics button { position: absolute; top: 4px; right: 4px; padding: 0 6px; }
+  .jnitem pre { margin: 6px 0; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; font-size: 13px; max-height: 180px; overflow: auto; }
+  @media (max-width: 900px) { .notesgrid { grid-template-columns: minmax(0, 1fr); } }
+  .basehead { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--text); }
+  .basehead img { width: 64px; max-height: 96px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .7)); }
+  :root[data-icons="large"] .basehead img { width: 88px; max-height: 130px; }
+  .jewel { display: inline-block; margin-bottom: 3px; padding: 1px 8px; border-radius: 10px; font-size: 12.5px; border: 1px solid; }
+  .j-red { color: #ff8a7a; border-color: #a6483c; } .j-green { color: #8fe08a; border-color: #3f7c3a; } .j-blue { color: #8fb8ff; border-color: #3f5f9c; }
+  .j-white { color: #f0f0f0; border-color: #8a8a8a; } .j-cluster { color: #e0b0ff; border-color: #7a4f99; }
   .stepcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 8px 0 12px; }
   .step { display: grid; gap: 5px; align-content: start; } .step.done .item { box-shadow: 0 0 0 2px var(--good); }
   .virtual { display: inline-block; margin-bottom: 8px; padding: 2px 8px; border: 1px dashed var(--magic); border-radius: 4px; color: var(--magic); font-size: 12.5px; }
@@ -167,19 +195,33 @@
 <body>
 <header>
   <h1>PoE1 Companion</h1>
-  <nav id="nav">
-    <button data-s="overview" class="active">Overview</button>
-    <button data-s="craft">Craft</button>
-    <button data-s="strat">Strategies</button>
-    <button data-s="analyzer">Item Analyzer</button>
-    <button data-s="build">Build Import</button>
-    <button data-s="plan">Route Planner</button>
-    <button data-s="ideas">Craft Ideas</button>
-    <button data-s="recipes">Recipes</button>
-    <button data-s="sim">Simulator</button>
-    <button data-s="coverage">All Crafts</button>
-    <button data-s="bases">Item Bases</button>
-    <button data-s="settings">Settings</button>
+  <nav id="groups" aria-label="Sections">
+    <button data-g="overview" class="active">Overview</button>
+    <button data-g="crafting">Crafting</button>
+    <button data-g="builds">Builds</button>
+    <button data-g="farming">Farming &amp; Strategies</button>
+    <button data-g="atlas">Atlas</button>
+    <button data-g="sim">Simulator</button>
+    <button data-g="notes">My Notes</button>
+    <button data-g="help">Help</button>
+    <button data-g="settings">Settings</button>
+  </nav>
+  <nav id="nav" aria-label="Pages">
+    <button data-g="overview" data-s="overview" class="active">Overview</button>
+    <button data-g="crafting" data-s="craft">Craft</button>
+    <button data-g="crafting" data-s="analyzer">Item Analyzer</button>
+    <button data-g="crafting" data-s="plan">Route Planner</button>
+    <button data-g="crafting" data-s="recipes">Recipes</button>
+    <button data-g="crafting" data-s="ideas">Craft Ideas</button>
+    <button data-g="crafting" data-s="coverage">All Crafts</button>
+    <button data-g="crafting" data-s="bases">Item Bases</button>
+    <button data-g="builds" data-s="build">Build Import</button>
+    <button data-g="farming" data-s="strat">Strategies</button>
+    <button data-g="atlas" data-s="strat" data-focus="atlasCard">Atlas tree</button>
+    <button data-g="sim" data-s="sim">Simulator</button>
+    <button data-g="notes" data-s="notes">My Notes</button>
+    <button data-g="help" data-s="help">Help</button>
+    <button data-g="settings" data-s="settings">Settings</button>
   </nav>
 </header>
 <div id="pnBanner" class="card" style="display:none;margin:8px 12px;border-color:var(--warn)"></div>
@@ -286,7 +328,7 @@
         <div class="card"><h2>Ideas to start with</h2><div id="stStarters"></div></div>
       </div>
       <div class="card" id="stTableCard"><h2 id="stTableTitle"></h2><div id="stTable"></div></div>
-      <div class="card">
+      <div class="card" id="atlasCard">
         <h2>Atlas tree <span class="small muted" id="atPoints"></span></h2>
         <div class="row">
           <input id="atSearch" size="22" placeholder="search: legion, boss, map..." aria-label="Search atlas passives">
@@ -548,10 +590,104 @@
       <div class="scroll wide"><table id="bsOut" class="bases"></table></div></div>
   </section>
 
+  <section id="notes">
+    <div class="notesgrid">
+      <div class="card">
+        <h2>My Notes</h2>
+        <div class="row"><input id="jnSearch" placeholder="Search notes" aria-label="Search notes" style="flex:1">
+          <select id="jnFilter" aria-label="Kind of note"><option value="">All</option><option value="build">Builds</option><option value="farming">Farming</option><option value="crafting">Crafting</option><option value="other">Other</option></select></div>
+        <button class="primary" id="jnNew">New note</button>
+        <div id="jnList" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2 id="jnHead">New note</h2>
+        <div class="row">
+          <label>Kind <select id="jnKind"><option value="build">Build</option><option value="farming">Farming</option><option value="crafting">Crafting</option><option value="other">Other</option></select></label>
+          <label style="flex:1">Title <input id="jnTitle" maxlength="200"></label>
+          <label>League <input id="jnLeague" maxlength="60" size="12"></label>
+        </div>
+        <label>Notes <textarea id="jnBody" style="min-height:160px;font-family:inherit;font-size:15px" maxlength="100000"></textarea></label>
+        <h3>Screenshots</h3>
+        <div class="row"><label class="filebtn">Add screenshots… <input type="file" id="jnPicFile" accept="image/png,image/jpeg,image/bmp" multiple></label>
+          <span class="small muted">or paste one with Ctrl+V while this page is open. Stored only on this PC.</span></div>
+        <div id="jnPics" class="jnpics"></div>
+        <h3>Item references</h3>
+        <div class="small muted">Paste an item text copied in the game (Ctrl+C) or from Path of Building, then Add.</div>
+        <textarea id="jnItemText" style="min-height:70px" aria-label="Item text"></textarea>
+        <div class="row" style="margin-top:6px"><button id="jnItemAdd">Add item</button></div>
+        <div id="jnItems"></div>
+        <h3>Atlas tree</h3>
+        <div class="row"><button id="jnTreeTake">Take my current atlas tree</button><button id="jnTreeOpen">Open this tree in Atlas</button><span id="jnTree" class="small muted"></span></div>
+        <h3>Links</h3>
+        <label>One web address per line <textarea id="jnLinks" style="min-height:60px" maxlength="60000"></textarea></label>
+        <div class="row" style="margin-top:12px"><button class="primary" id="jnSave">Save note</button><button id="jnDelete">Delete note</button><span id="jnMsg" class="small" role="status"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="help">
+    <div class="card" data-noi18n>
+      <div data-lang="en">
+        <h2>How to use PoE1 Companion</h2>
+        <p>Everything runs on this PC. The app reads game data from GGG's own export (through RePoE) and prices from poe.ninja. It never sends keys or clicks to the game and never logs in anywhere for you.</p>
+        <h3>1. Craft an item</h3>
+        <ol><li><b>Crafting → Craft:</b> choose an item group, base and item level, or paste an item (in the game: hover it and press Ctrl+C, or Ctrl+Alt+C for exact tiers).</li>
+          <li>Under <b>What can roll</b>, click the modifiers you want. Each method then shows the chance that its next use adds one of them: <b>exact</b> means it comes straight from the game's mod weights, <b>≈</b> means an estimate from virtual tries.</li>
+          <li>Click a method to use it on the virtual item. <b>Undo</b> (Ctrl+Z) goes one step back, <b>Start over</b> goes back to the start item. Nothing happens in the game.</li></ol>
+        <h3>2. Get a plan</h3>
+        <ol><li><b>Crafting → Route Planner</b> compares several routes for the wanted modifiers: steps, materials, cost and chance per try.</li>
+          <li>Chances are simulated many times with the game's rules; they are estimates and get a range. A route that never succeeded in the simulation is marked <i>not realistic</i>, never "guaranteed".</li>
+          <li>Prices come from poe.ninja for the league in Settings, with the time they were fetched. Missing prices are named, not guessed.</li></ol>
+        <h3>3. Import a build or items</h3>
+        <ul><li><b>Builds → Build Import:</b> paste a Path of Building code. On poe.ninja it is the box "Import code for Path of Building" on a character page. A saved PoB file (.xml) or item texts work too.</li>
+          <li>Check the items, choose a stage where the build does not name one, then make plans. Save it as a craft project: the original code stays with it.</li></ul>
+        <h3>4. Simulator</h3>
+        <p>Choose a start item, a method and the wanted modifiers. The simulator repeats the craft many times and shows the item after each try in one example run, plus the overall chance, average tries and cost. "Craft it yourself" opens the same item in the Craft tab.</p>
+        <h3>5. Atlas and strategies</h3>
+        <ul><li><b>Atlas:</b> click a passive to add the shortest way to it; click again to remove it. Hover or click shows its details. Paste an official tree link to load one.</li>
+          <li><b>Farming &amp; Strategies:</b> saved strategies with cost and return per map, starter ideas, boss tables and the act route checklist.</li></ul>
+        <h3>6. My Notes</h3>
+        <p>Your own build and farming notes with screenshots, item texts, an atlas tree and links. They stay in the app's database on this PC.</p>
+        <h3>When is a number trustworthy?</h3>
+        <ul><li><b>Exact / Reliable:</b> worked out from the game data (mod weights, tiers, item level rules).</li>
+          <li><b>Estimate:</b> from simulated tries, or from community-reported rules that GGG has not published. These carry a range or a note.</li>
+          <li><b>Not modelled:</b> listed in All Crafts and Known limitations; the app does not pretend to know them.</li></ul>
+      </div>
+      <div data-lang="de" hidden>
+        <h2>So benutzt du PoE1 Companion</h2>
+        <p>Alles läuft auf diesem PC. Die App liest Spieldaten aus GGGs eigenem Export (über RePoE) und Preise von poe.ninja. Sie sendet nie Tasten oder Klicks ans Spiel und meldet dich nirgends an.</p>
+        <h3>1. Ein Item craften</h3>
+        <ol><li><b>Crafting → Craften:</b> Item-Gruppe, Basis und Item-Level wählen oder ein Item einfügen (im Spiel: darüberfahren und Strg+C drücken, oder Strg+Alt+C für genaue Tiers).</li>
+          <li>Unter <b>Was rollen kann</b> die gewünschten Mods anklicken. Jede Methode zeigt dann die Chance, dass ihr nächster Einsatz einen davon hinzufügt: <b>genau</b> heißt direkt aus den Mod-Gewichten des Spiels, <b>≈</b> heißt geschätzt aus virtuellen Versuchen.</li>
+          <li>Eine Methode anklicken, um sie auf das virtuelle Item anzuwenden. <b>Rückgängig</b> (Strg+Z) geht einen Schritt zurück, <b>Neu anfangen</b> zurück zum Start-Item. Im Spiel passiert nichts.</li></ol>
+        <h3>2. Einen Plan bekommen</h3>
+        <ol><li><b>Crafting → Routenplaner</b> vergleicht mehrere Routen für die gewünschten Mods: Schritte, Material, Kosten und Chance pro Versuch.</li>
+          <li>Chancen werden mit den Regeln des Spiels viele Male simuliert; es sind Schätzungen mit Spanne. Eine Route, die in der Simulation nie geklappt hat, heißt <i>nicht realistisch</i>, nie „garantiert“.</li>
+          <li>Preise kommen von poe.ninja für die Liga aus den Einstellungen, mit Abrufzeit. Fehlende Preise werden genannt, nicht geraten.</li></ol>
+        <h3>3. Build oder Items importieren</h3>
+        <ul><li><b>Builds → Build-Import:</b> einen Path-of-Building-Code einfügen. Auf poe.ninja ist es das Feld „Import code for Path of Building“ auf einer Charakterseite. Eine gespeicherte PoB-Datei (.xml) oder Item-Texte gehen auch.</li>
+          <li>Items prüfen, eine Stufe wählen, wo der Build keine nennt, dann Pläne erstellen. Als Craft-Projekt speichern: der Original-Code bleibt dabei.</li></ul>
+        <h3>4. Simulator</h3>
+        <p>Start-Item, Methode und gewünschte Mods wählen. Der Simulator wiederholt das Craften viele Male und zeigt das Item nach jedem Versuch in einem Beispiel-Durchlauf, dazu Gesamtchance, durchschnittliche Versuche und Kosten. „Selbst craften“ öffnet dasselbe Item im Tab Craften.</p>
+        <h3>5. Atlas und Strategien</h3>
+        <ul><li><b>Atlas:</b> eine Passive anklicken fügt den kürzesten Weg dorthin hinzu; nochmal klicken entfernt sie. Darüberfahren oder Klicken zeigt die Details. Einen offiziellen Baum-Link einfügen, um einen zu laden.</li>
+          <li><b>Farming &amp; Strategien:</b> gespeicherte Strategien mit Kosten und Ertrag pro Map, Startideen, Boss-Tabellen und die Akt-Checkliste.</li></ul>
+        <h3>6. Meine Notizen</h3>
+        <p>Eigene Build- und Farming-Notizen mit Screenshots, Item-Texten, einem Atlasbaum und Links. Sie bleiben in der Datenbank der App auf diesem PC.</p>
+        <h3>Wann ist eine Zahl verlässlich?</h3>
+        <ul><li><b>Genau / Verlässlich:</b> aus den Spieldaten berechnet (Mod-Gewichte, Tiers, Item-Level-Regeln).</li>
+          <li><b>Schätzung:</b> aus simulierten Versuchen oder aus Community-Regeln, die GGG nicht veröffentlicht hat. Diese haben eine Spanne oder einen Hinweis.</li>
+          <li><b>Nicht modelliert:</b> in „Alle Crafts“ und den bekannten Grenzen aufgeführt; die App tut nicht so, als wüsste sie es.</li></ul>
+      </div>
+    </div>
+  </section>
+
   <section id="settings">
     <div class="card">
       <h2>Appearance and language</h2>
-      <div class="row"><label>Appearance <select id="uiTheme"><option value="system">Like Windows</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+      <div class="row"><label>Appearance <select id="uiTheme"><option value="system">Like Windows</option><option value="dark">Dark (warm)</option><option value="grey">Grey</option><option value="blue">Blue</option><option value="light">Light</option></select></label>
+        <label>Text size <select id="uiText"><option value="normal">Normal</option><option value="large">Large</option><option value="larger">Larger</option></select></label>
+        <label>Icons and tabs <select id="uiIcons"><option value="normal">Normal</option><option value="large">Large</option></select></label>
         <label>Language <select id="uiLang"><option value="en">English</option><option value="de">Deutsch</option></select></label></div>
       <p class="small muted">The window size and position and the last open tab are remembered too.</p>
     </div>
@@ -587,18 +723,33 @@ async function api(path, opts = {}) {
   if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body));
   return body;
 }
+// two rows: section groups, and the pages of the chosen group (the second row only shows when a group has several pages)
+const lastInGroup = {};
+document.querySelectorAll("#groups button").forEach(g => g.onclick = () =>
+  (lastInGroup[g.dataset.g] || document.querySelector(`#nav button[data-g="${g.dataset.g}"]`)).click());
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("active", x === b));
+  const g = b.dataset.g, pages = document.querySelectorAll(`#nav button[data-g="${g}"]`);
+  lastInGroup[g] = b;
+  document.querySelectorAll("#groups button").forEach(x => x.classList.toggle("active", x.dataset.g === g));
+  document.querySelectorAll("#nav button").forEach(x => { x.classList.toggle("active", x === b); x.hidden = x.dataset.g !== g || pages.length < 2; });
+  $("nav").hidden = pages.length < 2;
+  if (b.dataset.focus) loadStrategies().then(() => {  // Atlas: the tree is part of the strategy pages, not of the act route
+    if (stratCat === "acts") { stratCat = "atlas"; renderStrategies(); }
+    $(b.dataset.focus).scrollIntoView({block: "start"});
+  });
+  else if (b.dataset.g !== "overview") window.scrollTo(0, 0);
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === b.dataset.s));
   if (b.dataset.s === "coverage") loadCoverage();
   if (b.dataset.s === "strat") loadStrategies();
   if (b.dataset.s === "bases") loadBaseRef();
   if (b.dataset.s === "sim") simSchedule(0);
+  if (b.dataset.s === "notes") loadNotes();
   if (ui.page !== b.dataset.s) saveUi({page: b.dataset.s});
 });
 new ResizeObserver(([e]) => document.documentElement.style.setProperty("--head", `${e.target.offsetHeight}px`)).observe(document.querySelector("header"));
 const simOnItem = () => { $("simFromItem").checked = true; $("simNew").style.display = "none"; showTab("sim"); };
 const showTab = (id) => document.querySelector(`#nav button[data-s="${id}"]`).click();
+document.querySelectorAll("#nav button").forEach(x => { x.hidden = x.dataset.g !== "overview"; }); $("nav").hidden = true;
 // ---- German: every text the page shows is looked up in the dictionary, also text added later
 let de = null, deObserver = null;
 const ATTRS = ["placeholder", "title", "aria-label", "label"];  // label: list groups
@@ -614,7 +765,7 @@ function deText(s) {
 }
 function deNode(n) {
   if (n.nodeType === 3) { const g = deText(n.nodeValue); if (g !== null && g !== n.nodeValue) n.nodeValue = g; return; }
-  if (n.nodeType !== 1 || n.closest("script,style,code,textarea,#sheet")) return;
+  if (n.nodeType !== 1 || n.closest("script,style,code,textarea,#sheet,[data-noi18n]")) return;
   for (const a of ATTRS) if (n.hasAttribute(a)) { const g = deText(n.getAttribute(a)); if (g !== null) n.setAttribute(a, g); }
   if (n.tagName === "INPUT" && (n.type === "button" || n.type === "submit")) { const g = deText(n.value); if (g !== null) n.value = g; }
   for (const c of n.childNodes) deNode(c);
@@ -626,6 +777,7 @@ async function setLanguage(lang) {
     de = {texts: d.texts, patterns: d.patterns.map(([re, to]) => [new RegExp(`^${re}$`), to])};
   } catch { return; }
   document.documentElement.lang = "de";
+  document.querySelectorAll("[data-lang]").forEach(el => el.hidden = el.dataset.lang !== "de");  // the Help text exists in both languages
   deNode(document.body); document.title = deText(document.title) || document.title;
   deObserver ||= new MutationObserver(list => { for (const m of list) m.type === "characterData" ? deNode(m.target) : m.addedNodes.forEach(deNode); });
   deObserver.observe(document.body, {childList: true, subtree: true, characterData: true});
@@ -637,10 +789,14 @@ const dark = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
   const t = ui.theme || "dark";
   document.documentElement.dataset.theme = t === "system" ? (dark.matches ? "dark" : "light") : t;
+  document.documentElement.dataset.text = $("uiText").value = ui.text_size || "normal";
+  document.documentElement.dataset.icons = $("uiIcons").value = ui.icon_size || "normal";
   $("uiTheme").value = t;
 }
 dark.onchange = applyTheme;
 $("uiTheme").onchange = () => { saveUi({theme: $("uiTheme").value}); applyTheme(); };
+$("uiText").onchange = () => { saveUi({text_size: $("uiText").value}); applyTheme(); };
+$("uiIcons").onchange = () => { saveUi({icon_size: $("uiIcons").value}); applyTheme(); };
 $("uiLang").onchange = () => { saveUi({language: $("uiLang").value}); setLanguage($("uiLang").value); };
 function windowNow() {
   const maximized = outerWidth >= screen.availWidth - 2 && outerHeight >= screen.availHeight - 2;
@@ -738,7 +894,7 @@ async function loadBases() {
   try { allBases = (await api("/api/bases?limit=5000")).filter(b => b.item_class !== "HiddenItem"); } catch { return; }
   $("baseList").innerHTML = allBases.map(b => `<option value="${esc(b.name)}">${esc(b.item_class)}</option>`).join("");
   pickGroup("Armour");
-  try { icons = await api("/api/icons"); renderActions(); renderGuides(); } catch {}
+  try { [icons, itemInfo] = await Promise.all([api("/api/icons"), api("/api/item-info")]); renderActions(); renderGuides(); } catch {}
 }
 let actionsList = [];
 async function loadActions() {
@@ -770,14 +926,17 @@ const SYMBOLS = {
 };
 // game picture, or a plain gold diamond when the picture is unknown or does not load
 const NOPIC = (size) => `<svg class="sym nopic" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9z"/></svg> `;
-const img = (url, size) => url ? `<img src="${esc(url)}" alt="" width="${size}" height="${size}" style="vertical-align:middle;object-fit:contain" referrerpolicy="no-referrer" onerror="this.outerHTML=NOPIC(${size})"> ` : NOPIC(size);
-const pic = (n, size = 24) => Object.keys(icons).length ? img(icons[n], size) : "";
+const img = (url, size, tip = "") => url ? `<img src="${esc(url)}" alt="${esc(tip.split(":")[0])}" ${tip ? `title="${esc(tip)}"` : ""} width="${size}" height="${size}" style="vertical-align:middle;object-fit:contain" referrerpolicy="no-referrer" onerror="this.outerHTML=NOPIC(${size})"> ` : NOPIC(size);
+// hover help: the name and the game's own description of a currency, essence, fossil, ...
+let itemInfo = {};
+const about = (n) => itemInfo[n] ? `${n}: ${itemInfo[n].replace(/\s+/g, " ")}` : n;
+const pic = (n, size = 24) => Object.keys(icons).length ? img(icons[n], size, about(n)) : "";
 // picture of a group or class: the highest-level base in it, as in the game's own item filter screens
 const basePic = (group, cls, size) => img(allBases.filter(b => (cls ? [cls] : ITEM_GROUPS.find(g => g[0] === group)[2].map(c => c[0])).some(c => inGroup(b, group, c)) && b.icon)
   .sort((a, b) => b.drop_level - a.drop_level)[0]?.icon, size);
 const KINDS = ["base", "currency", "essence", "fossil", "harvest", "catalyst", "eldritch", "fracture", "veiling", "recombinator", "beast", "bench", "metamods", "influenced", "ssf", "life", "es"];
 const kindClass = (k) => `k-${KINDS.includes(k) ? k : "other"}`;
-const chips = (parts) => parts.map(([k, n]) => `<span class="chip ${kindClass(k)}" title="${esc(k)}">${k === "base" ? basePicOf(n) : pic(n, 20)}${esc(n)}</span>`).join("");
+const chips = (parts) => parts.map(([k, n]) => `<span class="chip ${kindClass(k)}" title="${esc(k === "base" ? n : about(n))}">${k === "base" ? basePicOf(n) : pic(n, 20)}${esc(n)}</span>`).join("");
 const tags = (list) => list.map(t => `<span class="tag ${kindClass(t)}">${esc(t)}</span>`).join("");
 const basePicOf = (name) => img(allBases.find(b => b.name === name)?.icon, 20);
 const sym = (n) => `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[n]}"/></svg>`;
@@ -874,7 +1033,7 @@ async function renderCraft() {
   const props = [...v.influences.map(i => `<span style="color:${INFLUENCES[i]};display:inline-flex;align-items:center;gap:4px;margin:0 6px">${sym(i)}${i}</span>`), ...v.implicits.map(x => `<div>${esc(x)}</div>`),
     ...Object.entries(v.eldritch).map(([k, e]) => `<div style="color:${k === "exarch" ? "#f0a070" : "#8fc4f0"}">${esc(e.text)} <span class="muted">(${esc(e.tier)}${v.dominant === k ? ", dominant" : ""})</span></div>`)];
   $("ckItem").innerHTML = `<span class="virtual">Virtual item: a simulation, it cannot change your items in the game</span><div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}${v.corrupted ? ", corrupted" : ""}, item level ${v.item_level}</small></h3>
-    ${props.length ? `<div class="props">${props.join("")}</div>` : ""}${side("prefix", v.open_prefixes)}${side("suffix", v.open_suffixes)}
+    ${baseHead(v)}${props.length ? `<div class="props">${props.join("")}</div>` : ""}${side("prefix", v.open_prefixes)}${side("suffix", v.open_suffixes)}
     ${v.rarity === "normal" ? '<div class="props">No modifiers yet. Start with an Orb of Alchemy, an Orb of Transmutation or an essence.</div>' : ""}</div>`;
   $("ckItem").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => craftCall({do: b.dataset.edit, index: +b.dataset.i}, {label: "Changed by hand"}));
   const old = new Set((s.before?.mods || []).map(modKey)), cur = new Set(v.mods.map(modKey));
@@ -952,7 +1111,7 @@ function renderActions() {
   const none = '<span class="muted">Nothing matches.</span>', top = $("ckActions").firstElementChild?.dataset.m === method ? $("ckActions").firstElementChild.scrollTop : 0;
   $("ckActions").innerHTML = method === "Bench"
     ? `<div class="benchlist" data-m="Bench">${shown.map((c, i) => `${divider(c, i)}<button data-c="${i}" ${c.reason ? 'aria-disabled="true"' : ""} class="${c.reason ? "muted" : "crafted"}"><span>${esc(c.name)}</span><small class="muted">${esc(c.reason || costText(c))}</small></button>`).join("") || none}</div>`
-    : `<div class="curs" data-m="${method}">${shown.map((c, i) => `${divider(c, i)}<button class="cur" data-c="${i}" ${c.reason ? 'aria-disabled="true"' : method === "Fossils" ? `aria-pressed="${fossils.has(c.name)}"` : ""} title="${esc(c.reason ? "Not possible: " + c.reason : costText(c))}">
+    : `<div class="curs" data-m="${method}">${shown.map((c, i) => `${divider(c, i)}<button class="cur" data-c="${i}" ${c.reason ? 'aria-disabled="true"' : method === "Fossils" ? `aria-pressed="${fossils.has(c.name)}"` : ""} title="${esc(about(c.name) + "\n\n" + (c.reason ? "Not possible: " + c.reason : costText(c)))}">
         ${picture(c.icon)}<span ${c.colour ? `style="color:${c.colour}"` : ""}>${esc(c.name)}</span>${chanceOf(c)}${c.reason ? `<small class="why">${esc(c.reason)}</small>` : c.chaos != null ? `<small>${num(c.chaos, c.chaos < 10 ? 2 : 0)} c</small>` : ""}</button>`).join("") || none}</div>
       ${method === "Fossils" ? `<div class="row" style="margin:10px 0 0"><button class="primary" id="ckFossils" ${fossils.size ? "" : "disabled"}>Use ${fossils.size ? esc([...fossils].join(" + ")) : "the chosen fossils"}</button><span class="small muted">Choose 1 to 4 fossils for one resonator.</span></div>` : ""}`;
   $("ckActions").firstElementChild.scrollTop = top;
@@ -1251,6 +1410,84 @@ async function loadBuilds() {
   } catch {}
 }
 loadBuilds();
+
+// ---- My Notes: own build and farming notes with screenshots, item texts, an atlas tree and links
+let jn = [], jnCur = null;
+const jnEmpty = () => ({id: null, kind: "build", title: "", body: "", league: $("league")?.value || "", items: [], pictures: [], atlas_nodes: [], links: []});
+async function loadNotes() { try { jn = await api("/api/journal"); } catch (e) { $("jnList").innerHTML = `<span class="bad">${esc(e.message)}</span>`; return; } renderNoteList(); if (!jnCur) openNote(jnEmpty()); }
+function renderNoteList() {
+  const q = $("jnSearch").value.trim().toLowerCase(), k = $("jnFilter").value;
+  const list = jn.filter(n => (!k || n.kind === k) && (!q || [n.title, n.body, n.league, ...n.items].join(" ").toLowerCase().includes(q)));
+  $("jnList").innerHTML = list.map(n => `<button class="jnrow ${jnCur?.id === n.id ? "on" : ""}" data-open="${n.id}"><b>${esc(n.title)}</b>
+    <span class="small muted">${esc(n.kind)}${n.league ? " · " + esc(n.league) : ""} · ${esc(n.updated_at.slice(0, 10))}${n.pictures.length ? ` · ${n.pictures.length} screenshots` : ""}${n.atlas_nodes.length ? " · atlas tree" : ""}</span></button>`).join("")
+    || `<p class="small muted">${jn.length ? "No note matches." : "No notes yet."}</p>`;
+  $("jnList").querySelectorAll("[data-open]").forEach(b => b.onclick = () => openNote(structuredClone(jn.find(n => n.id === +b.dataset.open))));
+}
+function openNote(n) {
+  jnCur = n;
+  $("jnHead").textContent = n.id ? "Edit note" : "New note";
+  for (const f of ["kind", "title", "body", "league"]) $("jn" + f[0].toUpperCase() + f.slice(1)).value = n[f];
+  $("jnLinks").value = n.links.join("\n"); $("jnDelete").disabled = !n.id; $("jnMsg").textContent = "";
+  renderNoteParts(); renderNoteList();
+}
+function renderNoteParts() {
+  const n = jnCur;
+  $("jnPics").innerHTML = n.pictures.map((p, i) => `<figure><a href="/api/recipes/pictures/${p}" target="_blank" rel="noopener"><img src="/api/recipes/pictures/${p}" alt="Screenshot ${i + 1}"></a>
+    <button data-picrm="${i}" aria-label="Remove this screenshot">✕</button></figure>`).join("");
+  $("jnItems").innerHTML = n.items.map((t, i) => `<div class="jnitem"><pre>${esc(t)}</pre><div class="row"><button data-itan="${i}">Analyze</button><button data-itrm="${i}">Remove</button></div></div>`).join("");
+  $("jnTree").textContent = n.atlas_nodes.length ? `${n.atlas_nodes.length} passives saved` : "no tree saved";
+  $("jnTreeOpen").disabled = !n.atlas_nodes.length;
+  $("jnPics").querySelectorAll("[data-picrm]").forEach(b => b.onclick = () => { n.pictures.splice(+b.dataset.picrm, 1); renderNoteParts(); });
+  $("jnItems").querySelectorAll("[data-itrm]").forEach(b => b.onclick = () => { n.items.splice(+b.dataset.itrm, 1); renderNoteParts(); });
+  $("jnItems").querySelectorAll("[data-itan]").forEach(b => b.onclick = () => { $("itemText").value = n.items[+b.dataset.itan]; showTab("analyzer"); $("parseGo").click(); });
+}
+async function addNotePicture(blob) {
+  if (!jnCur) return;
+  if (jnCur.pictures.length >= 30) return $("jnMsg").innerHTML = '<span class="warn">30 screenshots per note at most.</span>';
+  try {
+    const r = await fetch("/api/recipes/pictures", {method: "POST", body: blob});
+    if (!r.ok) throw new Error((await r.json()).detail);
+    jnCur.pictures.push((await r.json()).ref); renderNoteParts();
+    $("jnMsg").innerHTML = '<span class="muted">Screenshot added: save the note to keep it.</span>';
+  } catch (e) { $("jnMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+$("jnPicFile").onchange = async (ev) => { for (const f of ev.target.files) await addNotePicture(f); ev.target.value = ""; };
+document.addEventListener("paste", (ev) => {
+  if (!$("notes").classList.contains("active")) return;
+  const f = [...ev.clipboardData.files].find(x => x.type.startsWith("image/"));
+  if (f) { ev.preventDefault(); addNotePicture(f); }
+});
+$("jnItemAdd").onclick = () => { const t = $("jnItemText").value.trim(); if (t) { jnCur.items.push(t); $("jnItemText").value = ""; renderNoteParts(); } };
+$("jnTreeTake").onclick = async () => {
+  await loadStrategies();
+  if (!chosen.size) return $("jnMsg").innerHTML = '<span class="warn">The atlas tree is empty: choose passives under Atlas first.</span>';
+  jnCur.atlas_nodes = [...chosen]; renderNoteParts();
+};
+$("jnTreeOpen").onclick = async () => {
+  const nodes = jnCur.atlas_nodes;
+  document.querySelector('#nav button[data-focus="atlasCard"]').click();
+  await loadStrategies(); setChosen(nodes.filter(id => atNodes[id]), true);
+};
+$("jnNew").onclick = () => openNote(jnEmpty());
+$("jnSearch").oninput = $("jnFilter").onchange = renderNoteList;
+$("jnSave").onclick = async () => {
+  const n = jnCur;
+  Object.assign(n, {kind: $("jnKind").value, title: $("jnTitle").value.trim(), body: $("jnBody").value, league: $("jnLeague").value.trim(),
+    links: $("jnLinks").value.split("\n").map(s => s.trim()).filter(Boolean)});
+  if (!n.title) return $("jnMsg").innerHTML = '<span class="warn">Give the note a title.</span>';
+  const bad = n.links.find(l => !/^https?:\/\//.test(l));
+  if (bad) return $("jnMsg").innerHTML = `<span class="warn">Links must start with https:// — check: ${esc(bad)}</span>`;
+  try {
+    n.id = (await api("/api/journal", {method: "POST", body: JSON.stringify(n)})).id;
+    $("jnMsg").innerHTML = '<span class="good">Saved ✓</span>'; $("jnHead").textContent = "Edit note"; $("jnDelete").disabled = false;
+    jn = await api("/api/journal"); renderNoteList();
+  } catch (e) { $("jnMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$("jnDelete").onclick = async () => {
+  const ask = "Delete this note? This cannot be undone.";
+  if (!jnCur?.id || !confirm((de && deText(ask)) || ask)) return;
+  await api(`/api/journal/${jnCur.id}`, {method: "DELETE"}); jnCur = null; loadNotes();
+};
 
 let lastParsed = null, planWants = [];
 function renderWants() {
@@ -1836,10 +2073,20 @@ const simStartBody = () => $("simFromItem").checked ? {item_text: $("itemText").
 const simTargets = () => $("simTarget").value.split(",").map(s => s.trim()).filter(Boolean).map(s => { const [t, tier] = s.split(":"); return {mod_type: t.trim(), max_tier: tier ? +tier : 99}; });
 const setTargets = (list) => { $("simTarget").value = list.map(t => `${t.mod_type}:${t.max_tier}`).join(", "); renderWants2(); simSchedule(); };
 const SIM_STATE = {now: "Works on this item now", choice: "Works once you pick an option below", no: "Not possible on this item"};
+// the item's picture (from the game's image server), base values, requirements and, for jewels, which kind it is
+function baseHead(v) {
+  const b = v.base_info;
+  if (!b) return "";
+  const req = Object.entries(b.requirements).map(([k, n]) => `${k === "level" ? "Level" : k.slice(0, 3).replace(/^./, c => c.toUpperCase())} ${n}`).join(", ");
+  return `<div class="basehead">${b.icon ? `<img src="${esc(b.icon)}" alt="${esc(v.base)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+    <div>${b.jewel ? `<span class="jewel j-${b.jewel.colour}">${esc(b.jewel.kind)}</span>` : ""}
+      ${b.stats.map(([k, x]) => `<div>${esc(k)}: <b>${esc(x)}</b></div>`).join("")}
+      ${req ? `<div class="muted">Requires ${esc(req)}</div>` : ""}</div></div>`;
+}
 function simItemCard(v) {
   const mods = v.mods.map(m => `<div class="mod"><span class="t">${m.affix === "prefix" ? "P" : "S"}${m.tier ? " T" + m.tier : ""}</span><span class="x ${m.crafted ? "crafted" : ""}">${esc(m.text)}</span><span></span></div>`).join("");
   return `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}, item level ${v.item_level}</small></h3>
-    ${v.implicits.length ? `<div class="props">${v.implicits.map(esc).join("<br>")}</div>` : ""}${mods || '<div class="props">No modifiers yet.</div>'}
+    ${baseHead(v)}${v.implicits.length ? `<div class="props">${v.implicits.map(esc).join("<br>")}</div>` : ""}${mods || '<div class="props">No modifiers yet.</div>'}
     ${v.rarity === "normal" ? "" : `<div class="props">Open: ${v.open_prefixes} prefix, ${v.open_suffixes} suffix</div>`}</div>`;
 }
 async function simRefreshStart() {
@@ -2069,7 +2316,7 @@ function renderStrategies() {
   });
   const acts = stratCat === "acts";
   $("stPlans").style.display = acts ? "none" : ""; $("stActs").style.display = acts ? "" : "none";
-  $("stInfo").textContent = acts ? "Tick off each step. Your progress stays saved in this browser." : `Checked: ${strat.checked}.`;
+  $("stInfo").textContent = acts ? "Tick off each step. The app keeps your progress." : `Checked: ${strat.checked}.`;
   if (acts) return renderAct();
   const favs = strat.saved.filter(s => s.favourite);
   $("stFavCard").style.display = favs.length ? "" : "none";

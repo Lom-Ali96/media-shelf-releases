@@ -14,6 +14,8 @@ from pathlib import Path
 # Domains whose bases can roll random prefixes/suffixes. A base only rolls mods of
 # its own domain (rings/armour/weapons = "item", flasks = "flask", ...).
 CRAFTABLE_DOMAINS = {"item", "flask", "jewel", "abyss_jewel", "affliction_jewel"}
+JEWEL_COLOURS = {"Crimson": "red", "Viridian": "green", "Cobalt": "blue", "Prismatic": "white"}
+ABYSS_COLOURS = {"melee": "red", "ranged": "green", "caster": "blue", "summoner": "white", "special": "white"}
 
 # Influence name as shown on items -> suffix used in the item-class influence tags
 # (item_classes.json lists e.g. "ring_basilisk" for Hunter).
@@ -125,6 +127,25 @@ class Base:
     def game_name(self) -> str:
         """Name in the game and on the trade site: cluster jewels are split by type here, not there."""
         return self.name.partition(" (")[0] if self.domain == "affliction_jewel" else self.name
+
+    @property
+    def icon(self) -> str:
+        """The game's own image server serves every item picture under its path in the game files."""
+        return "https://web.poecdn.com/image/" + self.art.removesuffix(".dds") + ".png" if self.art.startswith("Art/") else ""
+
+    @property
+    def jewel(self) -> dict | None:
+        """Which kind of jewel this is, for telling them apart at a glance (colour as in the game's jewel art)."""
+        if self.domain == "jewel":
+            colour = next((c for w, c in JEWEL_COLOURS.items() if self.name.startswith(w)), "white")
+            return {"kind": "Jewel", "colour": colour}
+        if self.domain == "abyss_jewel":
+            role = next((r for r in ("melee", "ranged", "caster", "summoner", "special") if f"abyss_jewel_{r}" in self.tags), "special")
+            return {"kind": f"Abyss jewel, {role}", "colour": ABYSS_COLOURS[role]}
+        if self.domain == "affliction_jewel":
+            size, _, kind = self.name.partition(" Cluster Jewel")
+            return {"kind": f"{size} cluster jewel{kind}", "colour": "cluster"}
+        return None
 
     @property
     def craftable(self) -> bool:

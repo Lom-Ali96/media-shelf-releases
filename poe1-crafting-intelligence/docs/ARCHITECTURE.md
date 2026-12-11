@@ -36,7 +36,7 @@ backend/poeci/
 ├── updates/     versions.py   Update Engine (patch gate, version checks)
 ├── storage/     db.py + migrations/*.sql   SQLite for user + market state
 ├── api/         app.py        FastAPI: the only interface the UI uses
-└── web/         index.html    M1 UI (single page, no build step)
+└── web/         index.html    UI (single page, no build step): section tabs, My Notes (journal table), Help
 ```
 
 Planned packages, created when their phase starts:
