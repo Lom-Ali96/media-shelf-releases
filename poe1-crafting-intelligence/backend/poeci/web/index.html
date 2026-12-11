@@ -360,6 +360,13 @@
         <div class="row"><button class="primary" id="stSave">Save with the tree above</button><button id="stNew">New, empty form</button><span id="stMsg" class="small" role="status"></span></div>
       </div>
     </div>
+    <div class="card" id="apGoal">
+      <h2>Goal: all 150 atlas points <span id="apCount" class="small muted"></span></h2>
+      <p class="muted small">From GGG's 3.30.0 patch notes: "The total number of Atlas Passive Skill Points you can earn has been increased to 150". The boss quests below give 22 of them. The notes do not list where the other 128 come from, so the app does not guess; the Atlas screen in the game shows your count. <a href="https://www.pathofexile.com/forum/view-thread/4013680" target="_blank" rel="noopener">Patch notes 3.30.0</a></p>
+      <div id="apList"></div>
+      <label style="margin-top:8px">Points you have now (from the Atlas screen) <input id="apHave" type="number" min="0" max="150" style="width:80px"></label>
+      <div class="small" id="apLeft"></div>
+    </div>
     <div id="stActs">
       <div class="card">
         <div class="row">
@@ -470,6 +477,7 @@
       <div class="card">
         <h2>Saved recipes</h2>
         <div class="row"><label>Base <input id="rxFilter" list="baseList" size="22" placeholder="all bases"></label>
+          <label>Sort by <select id="rxSort"><option value="new">Newest</option><option value="status">Status</option><option value="base">Base</option><option value="name">Name</option></select></label>
           <label>&nbsp;<button class="primary" id="rxFilterGo">Show</button></label></div>
         <div id="rxLibrary" class="small muted scroll" style="max-height:300px">Nothing saved yet.</div>
       </div>
@@ -588,6 +596,13 @@
       <div class="row"><input id="bsSearch" size="30" placeholder="search: Hubris, wand, abyssal socket..." aria-label="Search item bases">
         <select id="bsClass" aria-label="Item class"><option value="">all item classes</option></select> <span id="bsCount" class="small muted"></span></div>
       <div class="scroll wide"><table id="bsOut" class="bases"></table></div></div>
+    <div class="card"><h2>Modifiers</h2>
+      <p class="muted">Search every prefix and suffix in the game data. With a base, you see only what can roll on it, with its tier, weight and chance per new modifier; without one, the base tags each modifier rolls on and their weights.</p>
+      <div class="row"><input id="mdSearch" size="30" placeholder="search: maximum Life, Fire Resistance, Spell Damage..." aria-label="Search modifiers">
+        <input id="mdBase" list="baseList" size="24" placeholder="base (optional)" aria-label="Base"><input id="mdIlvl" type="number" min="1" max="100" value="84" style="width:70px" aria-label="Item level">
+        <span id="mdCount" class="small muted"></span></div>
+      <div id="mdSource" class="small muted"></div>
+      <div class="scroll wide" style="max-height:520px"><table id="mdOut"></table></div></div>
   </section>
 
   <section id="notes">
@@ -1411,6 +1426,31 @@ async function loadBuilds() {
 }
 loadBuilds();
 
+// ---- modifier search (Item Bases page)
+let mdTimer = 0;
+async function searchMods() {
+  const q = $("mdSearch").value.trim().toLowerCase(), base = $("mdBase").value.trim();
+  if (!q && !base) { $("mdOut").innerHTML = ""; $("mdCount").textContent = ""; return; }
+  try {
+    if (base) {
+      const p = await api("/api/modpool?" + new URLSearchParams({base, ilvl: $("mdIlvl").value || 84}));
+      const list = p.mods.filter(m => !q || m.text.toLowerCase().includes(q) || m.type.toLowerCase().includes(q));
+      $("mdCount").textContent = `${list.length} of ${p.mods.length} modifiers can roll on ${p.base} at item level ${p.item_level}`;
+      $("mdSource").textContent = `Chance = weight ÷ ${p.total_weight} (all modifiers that can roll here), ${p.probability_kind}.`;
+      $("mdOut").innerHTML = `<tr><th>Modifier</th><th>Affix</th><th>Tier</th><th>Item level</th><th>Weight</th><th>Chance</th><th>Group</th></tr>` + list.slice(0, 300).map(m =>
+        `<tr><td>${esc(m.text)}</td><td>${m.affix}</td><td>T${m.tier} of ${m.tiers}</td><td>${m.ilvl}</td><td>${m.weight}</td><td>${pct(m.probability)}</td><td class="muted">${esc(m.type)}</td></tr>`).join("");
+      return;
+    }
+    const r = await api("/api/mods?" + new URLSearchParams({q, limit: 300}));
+    $("mdCount").textContent = `${r.total} modifiers${r.total > r.mods.length ? `, first ${r.mods.length} shown` : ""}`;
+    $("mdSource").textContent = `Source: ${r.source}, game data ${r.game_version}, imported ${r.imported_at.slice(0, 10)}. Weights are the game's spawn weights per base tag; a tier depends on the base, so choose one to see tiers.`;
+    $("mdOut").innerHTML = `<tr><th>Modifier</th><th>Affix</th><th>Item level</th><th>Rolls on (tag: weight)</th><th>Group</th></tr>` + r.mods.map(m =>
+      `<tr><td>${esc(m.text)}${m.essence_only ? ' <span class="muted">(essence only)</span>' : ""}</td><td>${m.affix}</td><td>${m.ilvl}</td>
+        <td class="small">${m.rolls_on.map(([t, w]) => `${esc(t)}: ${w}`).join(", ") || '<span class="muted">not by normal rolling</span>'}</td><td class="muted">${esc(m.type)}</td></tr>`).join("");
+  } catch (e) { $("mdOut").innerHTML = `<tr><td class="bad">${esc(e.message)}</td></tr>`; }
+}
+$("mdSearch").oninput = $("mdBase").onchange = $("mdIlvl").onchange = () => { clearTimeout(mdTimer); mdTimer = setTimeout(searchMods, 250); };
+
 // ---- My Notes: own build and farming notes with screenshots, item texts, an atlas tree and links
 let jn = [], jnCur = null;
 const jnEmpty = () => ({id: null, kind: "build", title: "", body: "", league: $("league")?.value || "", items: [], pictures: [], atlas_nodes: [], links: []});
@@ -1633,6 +1673,40 @@ $("rxSuggest").onclick = async () => {
 };
 $("rxFromPlan").onclick = () => { $("rxWants").value = planWants.filter(w => w.on && !w.bench).map(w => `${w.mod_type}:${w.max_tier}`).join(", "); if (!$("rxBase").value) $("rxBase").value = $("planBase").value; };
 $("rxAdd").onclick = () => { rxSteps.push({action: "chaos", params: {}, repeat: "once", mods: []}); renderRx(); };
+// why a step is used: what the method does to the item (game rules, in our own words)
+const WHY = {
+  transmutation: "Turns a normal item magic with one modifier: the cheap start for Alteration rolling.",
+  alteration: "Rerolls a magic item: a cheap way to hit one or two wanted modifiers before Regal.",
+  augmentation: "Adds a second modifier to a magic item that has only one.",
+  regal: "Makes a magic item rare and adds one modifier, keeping the ones you already hit.",
+  alchemy: "Turns a normal item rare with random modifiers.",
+  chaos: "Rerolls every modifier of a rare: cheap per use, fully random.",
+  exalted: "Adds one modifier to an open slot. The chance follows the modifier weights; blocking unwanted modifiers first raises it.",
+  annulment: "Removes one random modifier. Risky: it can remove a wanted one unless that side is protected.",
+  scouring: "Removes the modifiers (fractured ones stay), so the base can be used again.",
+  divine: "Rerolls the numbers within each modifier's tier: the last step, once every modifier is there.",
+  essence: "Reforges a rare with one guaranteed modifier: best when a wanted modifier is an essence modifier.",
+  fossil: "Reforges with changed weights: more of some modifier tags, none of others.",
+  bench_craft: "Adds a crafted modifier at a fixed cost: fills a slot, blocks unwanted modifiers or protects one side.",
+  remove_crafted: "Removes crafted modifiers to free their slot.",
+  harvest_reforge: "Reforges with at least one modifier of the chosen tag.",
+  harvest_add_remove: "Adds a modifier of the chosen tag and removes a random one, which can be a wanted one.",
+  harvest_reforge_influence: "Reforges an influenced rare with at least one influence modifier.",
+  harvest_reforge_same: "Reforges, more likely keeping the same modifier types.",
+  harvest_swap: "Changes a resistance or damage modifier to another element.",
+  fracturing: "Locks one random modifier permanently: later steps can no longer remove it.",
+  influence_exalt: "Adds an influence and one modifier of it to a rare without influence.",
+  eldritch_currency: "Adds or rerolls a Searing Exarch or Eater of Worlds implicit.",
+  eldritch_exalted: "Adds a modifier on the side (prefix or suffix) set by the stronger eldritch implicit.",
+  eldritch_annulment: "Removes a modifier on the side set by the stronger eldritch implicit.",
+  beast_suffix_for_prefix: "Adds a suffix and removes a random prefix.",
+  beast_prefix_for_suffix: "Adds a prefix and removes a random suffix.",
+  beast_metamod: "Adds a random meta-modifier (for example, one that protects prefixes or suffixes).",
+};
+// route steps are plain text ("Chaos Orb, repeat until …"): the method is the one whose name starts the step
+const whyOf = (step) => { const a = actionsList.filter(x => step.startsWith(x.name.split(" (")[0])).sort((x, y) => y.name.length - x.name.length)[0];
+  return a && WHY[a.id] ? `<div class="small muted why">Why: ${esc(WHY[a.id])}</div>` : ""; };
+const stepItems = (steps) => steps.map(s => `<li>${esc(s)}${whyOf(s)}</li>`).join("");
 function routeCard(title, d, divine) {
   if (!d) return `<div class="card" style="background:var(--panel2)"><b>${esc(title)}</b><p class="muted">No result.</p></div>`;
   const c = (x) => x == null ? null : `${num(x, 0)} c` + (divine ? ` <span class="muted">(${num(x / divine, 2)} div)</span>` : "");
@@ -1640,7 +1714,7 @@ function routeCard(title, d, divine) {
     : d.at_least_chaos != null ? `<span class="bad">more than ${c(d.at_least_chaos)}</span>` : '<span class="bad">not realistic</span>';
   return `<div class="card" style="background:var(--panel2)"><b>${esc(title)}</b>: ${esc(d.name)}
     <div style="font-size:17px;margin:6px 0">${cost}</div>
-    <ol>${d.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    <ol>${stepItems(d.steps)}</ol>
     <div class="muted">Chance per try ${pct(d.tries ? d.successes / d.tries : 0)}, ${num(d.tries, 0)} tries simulated.</div>
     ${d.notes.length ? `<ul class="warnings">${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>`;
 }
@@ -1662,8 +1736,13 @@ async function loadRecipes() {
   try {
     const base = $("rxFilter").value.trim();
     const rows = await api("/api/recipes" + (base ? "?" + new URLSearchParams({base}) : ""));
-    $("rxLibrary").innerHTML = rows.length ? `<table><tr><th>Name</th><th>Base</th><th>Steps</th><th>Source</th><th></th></tr>` + rows.map(d =>
-      `<tr><td>${esc(d.name)}</td><td>${esc(d.base)} <span class="muted">ilvl ${d.item_level}</span></td><td>${d.progress.length ? `${d.progress.length} of ${d.steps.length} done` : d.steps.length}</td>
+    const order = $("rxSort").value, rank = {viable: 0, needs_review: 1, outdated: 2};
+    rows.sort((a, b) => order === "status" ? rank[a.status] - rank[b.status] || a.name.localeCompare(b.name)
+      : order === "base" ? a.base.localeCompare(b.base) || a.name.localeCompare(b.name) : order === "name" ? a.name.localeCompare(b.name) : b.id - a.id);
+    const STATUS = {viable: ["good", "Viable"], needs_review: ["warn", "Needs review"], outdated: ["bad", "Outdated"]};
+    $("rxLibrary").innerHTML = rows.length ? `<table><tr><th>Name</th><th>Status</th><th>Base</th><th>Steps</th><th>Source</th><th></th></tr>` + rows.map(d =>
+      `<tr><td>${esc(d.name)}<div class="small muted">${esc(d.created_at.slice(0, 10))}${d.league ? " · " + esc(d.league) : ""}${d.game_version ? " · " + esc(d.game_version) : ""}</div></td>
+       <td><span class="${STATUS[d.status][0]}" title="${esc(d.status_reasons.join("\n"))}">${STATUS[d.status][1]}</span>${d.status_reasons.map(r => `<div class="small muted">${esc(r)}</div>`).join("")}</td><td>${esc(d.base)} <span class="muted">ilvl ${d.item_level}</span></td><td>${d.progress.length ? `${d.progress.length} of ${d.steps.length} done` : d.steps.length}</td>
        <td>${d.source_url ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">link</a>` : '<span class="muted">–</span>'}</td>
        <td><button data-open="${d.id}">Open</button> <button data-del="${d.id}">✕</button></td></tr>`).join("") + "</table>"
       : (base ? `No saved recipe for ${esc(base)} yet.` : "Nothing saved yet.");
@@ -1679,7 +1758,7 @@ async function loadRecipes() {
     });
   } catch (e) { $("rxLibrary").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 }
-$("rxFilterGo").onclick = loadRecipes;
+$("rxFilterGo").onclick = $("rxSort").onchange = loadRecipes;
 const newRecipe = () => { rxId = null; rxProgress = []; rxSources = []; renderGuide(); renderSources(); };  // a suggestion or a library guide is not the saved one
 // ---- craft guide: the saved steps as a checklist with action, currency, expected result and decision points
 const modList = (list) => list.map(esc).join(", ");
@@ -1689,7 +1768,7 @@ function stepGuide(s, i) {
     : s.repeat === "until_mods" ? `Repeat until: ${modList(s.mods || [])}. <b class="decide">Stop as soon as it appears.</b>` : "Use once.";
   const check = (s.check || []).length ? `<br><b class="decide">Decision:</b> check for ${modList(s.check)}. If it is missing: ${s.on_fail?.startsWith("goto:") ? `go back to step ${esc(s.on_fail.slice(5))}` : "start over from step 1"}.` : "";
   const currency = a?.currency ? [a.currency] : [(s.params || {}).essence_name, ...((s.params || {}).fossil_names || [])].filter(Boolean);
-  return `<b>${esc(a?.name || s.action)}</b>${what ? ` <span class="muted">${esc(what)}</span>` : ""}
+  return `<b>${esc(a?.name || s.action)}</b>${what ? ` <span class="muted">${esc(what)}</span>` : ""}${WHY[s.action] ? `<div class="small muted why">Why: ${esc(WHY[s.action])}</div>` : ""}
     ${currency.length ? `<br>Currency: ${currency.map(c => pic(c, 20) + esc(c)).join(", ")}` : ""}<br>${result}${check}`;
 }
 function renderGuide() {
@@ -2036,7 +2115,7 @@ $("planGo").onclick = async () => {
         const range = rt.range_chaos && rt.range_chaos[0] != null ? `95% range ${num(rt.range_chaos[0], 0)} – ${num(rt.range_chaos[1], 0)} c` : "";
         return `<div class="card" style="background:var(--panel2)">
           <div class="row" style="justify-content:space-between"><b class="${i === 0 && rt.successes ? "good" : ""}">${i + 1}. ${esc(rt.name)}</b><span style="font-size:16px">${cost}</span></div>
-          <ol>${rt.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+          <ol>${stepItems(rt.steps)}</ol>
           <div class="muted">${rt.successes ? "Expected currency: " + units(rt.expected_units) : rt.at_least_units ? "At least: " + units(rt.at_least_units) : ""}</div>
           <div data-profit="${i}"></div>
           <div class="muted">Chance per try ${pct(rt.successes / rt.tries)} (95% CI ${pct(lo)} – ${pct(hi)}), ${num(rt.tries, 0)} tries simulated. ${range}</div>
@@ -2316,6 +2395,7 @@ function renderStrategies() {
   });
   const acts = stratCat === "acts";
   $("stPlans").style.display = acts ? "none" : ""; $("stActs").style.display = acts ? "" : "none";
+  $("apGoal").style.display = ["atlas", "farming"].includes(stratCat) ? "" : "none"; renderGoal();
   $("stInfo").textContent = acts ? "Tick off each step. The app keeps your progress." : `Checked: ${strat.checked}.`;
   if (acts) return renderAct();
   const favs = strat.saved.filter(s => s.favourite);
@@ -2544,6 +2624,21 @@ $("atCopy").onclick = async () => {
     await navigator.clipboard.writeText(r.link); atMsg("Copied. The link opens on pathofexile.com. Choices inside a passive are not part of it.");
   } catch (e) { atMsg($("atLink").value ? "The browser did not allow copying: the link is in the field." : e.message, "warn"); }
 };
+
+// ---- goal: 150 atlas points (only the sources GGG's 3.30.0 notes state; ticks stored with the act checklist)
+const AP_STEPS = [["maven", "Defeat the Maven", 2], ["exarch", "Defeat the Searing Exarch", 2], ["eater", "Defeat the Eater of Worlds", 2],
+  ["inv", "Complete Maven's six special Invitations (2 points each)", 12], ["uber_elder", "Defeat the Uber Elder", 4]];
+function renderGoal() {
+  const done = AP_STEPS.filter(([k]) => acDone["ap." + k]), from = done.reduce((t, x) => t + x[2], 0);
+  $("apList").innerHTML = AP_STEPS.map(([k, t, n]) => `<label class="check"><input type="checkbox" data-ap="${k}" ${acDone["ap." + k] ? "checked" : ""}> ${esc(t)} <span class="muted">+${n}</span></label>`).join("");
+  $("apCount").textContent = `${from} of 22 quest points ticked`;
+  $("apList").querySelectorAll("[data-ap]").forEach(c => c.onchange = () => { acDone["ap." + c.dataset.ap] = c.checked; acSave(); renderGoal(); });
+  const have = acDone["ap.have"];
+  $("apHave").value = have ?? "";
+  $("apLeft").innerHTML = have === undefined || have === "" ? "" : +have >= 150 ? '<span class="good">All 150 points ✓</span>'
+    : `${150 - have} points to go${from < 22 ? `, ${22 - from} of them from the quests above` : ""}.`;
+}
+$("apHave").onchange = () => { const v = $("apHave").value; acDone["ap.have"] = v === "" ? "" : String(Math.max(0, Math.min(150, Math.round(+v)))); acSave(); renderGoal(); };
 
 // ---- acts
 const AC_KEY = "poeci-acts";

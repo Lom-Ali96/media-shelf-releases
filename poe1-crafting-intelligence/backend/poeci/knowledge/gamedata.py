@@ -227,6 +227,10 @@ class GameData:
         return sorted((b for b in self.bases.values() if b.craftable), key=lambda b: (b.item_class, b.name))
 
     @cached_property
+    def mod_types(self) -> frozenset[str]:
+        return frozenset(m.type for m in self.mods.values())
+
+    @cached_property
     def bases_by_name(self) -> dict[str, Base]:
         # Several internal ids can share a name (e.g. legacy duplicates); prefer released ones.
         out: dict[str, Base] = {}

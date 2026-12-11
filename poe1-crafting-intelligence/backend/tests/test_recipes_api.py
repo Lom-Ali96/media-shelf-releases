@@ -47,6 +47,13 @@ def test_simulate_compare_and_library(gd, conn):
     assert c.post("/api/recipes/simulate", json={**body, "steps": [{"action": "bench_craft"}]}).status_code == 422
     rid = c.post("/api/recipes", json={**body, "source_url": "https://example.org/post"}).json()["id"]
     assert [d["id"] for d in c.get("/api/recipes", params={"base": "Test Ring"}).json()] == [rid]
+    saved = c.get("/api/recipes").json()[0]
+    assert saved["status"] in ("viable", "needs_review") and saved["game_version"] == gd.version
+    conn.execute("UPDATE saved_recipes SET game_version = 'old' WHERE id = ?", (rid,))
+    assert c.get("/api/recipes").json()[0]["status"] == "needs_review"  # saved under another patch: check it
+    conn.execute("UPDATE saved_recipes SET wants = '[{\"mod_type\": \"Gone\", \"max_tier\": 1}]' WHERE id = ?", (rid,))
+    r = c.get("/api/recipes").json()[0]
+    assert r["status"] == "outdated" and "Gone" in r["status_reasons"][0]  # kept, never deleted
     assert c.get("/api/recipes", params={"base": "Other"}).json() == []
     c.delete(f"/api/recipes/{rid}")
     assert c.get("/api/recipes").json() == []
@@ -97,3 +104,12 @@ def test_check_and_goto_in_recipe_json_and_matron(gd):
     assert run_once(gd, rec, start, random.Random(1)) is not None
     with pytest.raises(InvalidAction, match="cannot roll"):
         start_item(gd, RING, 84, frozenset(), [ModRequirement("LocalPhys", 1)])
+
+
+def test_mod_search_names_source_and_weights(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    r = c.get("/api/mods", params={"q": "fire resistance"}).json()
+    assert r["game_version"] == gd.version and r["total"] == len(r["mods"]) > 0
+    assert all("fire resistance" in m["text"].lower() or "fire resistance" in m["name"].lower() or "fireresistance" in m["id"].lower() for m in r["mods"])
+    assert all(w > 0 for m in r["mods"] for _, w in m["rolls_on"])
+    assert c.get("/api/mods").json()["mods"] == []  # nothing searched, nothing listed

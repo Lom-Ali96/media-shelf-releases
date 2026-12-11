@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -26,7 +26,7 @@ from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
-from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
+from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item, validate
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until, wilson_interval
 from ..knowledge import act_route, atlas, catalogue, importer, parts, patchnotes, sheet
 from ..knowledge.coverage import coverage_report
@@ -444,12 +444,16 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         return {"classes": sorted({b.item_class for b in g.craftable_bases} - {"HiddenItem"}), "total": len(hits), "bases": out}
 
     @app.get("/api/mods")
-    def mods(q: str, limit: int = 100):
-        return [
-            {"id": m.id, "name": m.name, "text": m.text, "type": m.type, "generation_type": m.generation_type,
-             "domain": m.domain, "required_level": m.required_level, "groups": m.groups, "tags": m.implicit_tags}
-            for m in gd().search_mods(q, limit)
-        ]
+    def mods(q: str = "", limit: int = Query(100, ge=1, le=500)):
+        """Modifier search over the whole game data: text, prefix/suffix, group, item level and the base tags it rolls on with their weights."""
+        g = gd()
+        hits = g.search_mods(q, 100_000) if q.strip() else []
+        return {"source": g.manifest.get("source", ""), "game_version": g.version, "imported_at": g.manifest.get("imported_at", ""),
+                "total": len(hits), "mods": [
+                    {"id": m.id, "name": m.name, "text": m.text, "type": m.type, "affix": m.generation_type, "domain": m.domain,
+                     "ilvl": m.required_level, "groups": m.groups, "tags": m.implicit_tags, "essence_only": m.is_essence_only,
+                     "rolls_on": [[t, w] for t, w in m.spawn_weights if w > 0]}
+                    for m in sorted(hits, key=lambda m: (m.type, m.required_level))[:limit]]}
 
     @app.get("/api/modpool")
     def modpool(base: str, ilvl: int = 84, rarity: str = "rare", influences: str = ""):
@@ -1140,12 +1144,13 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 raise HTTPException(404, "this recipe no longer exists")
             done = [n for n in json.loads(row["progress"]) if n <= len(body.steps)]  # ticks of removed steps go
             st.conn.execute("UPDATE saved_recipes SET name=?, source_url=?, source_text=?, base=?, item_level=?, influences=?, wants=?, "
-                            "steps=?, notes=?, sources=?, progress=? WHERE id=?", (*values, json.dumps(done), body.id))
+                            "steps=?, notes=?, sources=?, progress=?, league=?, game_version=? WHERE id=?",
+                            (*values, json.dumps(done), league(), gd().version, body.id))
             st.conn.commit()
             return {"id": body.id}
         cur = st.conn.execute(
-            "INSERT INTO saved_recipes(name, source_url, source_text, base, item_level, influences, wants, steps, notes, sources, created_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (*values, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            "INSERT INTO saved_recipes(name, source_url, source_text, base, item_level, influences, wants, steps, notes, sources, created_at, league, game_version) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (*values, datetime.now(timezone.utc).isoformat(timespec="seconds"), league(), gd().version))
         st.conn.commit()
         return {"id": cur.lastrowid}
 
@@ -1165,8 +1170,29 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             d = dict(r)
             for k in ("influences", "wants", "steps", "progress", "sources"):
                 d[k] = json.loads(d[k])
+            d["status"], d["status_reasons"] = recipe_status(d)
             out.append(d)
         return out
+
+    def recipe_status(d: dict) -> tuple[str, list[str]]:
+        """viable / needs_review / outdated, checked against today's game data. Saved recipes are never changed or removed."""
+        g, out = gd(), []
+        b = g.bases_by_name.get(d["base"]) or g.bases.get(d["base"])
+        if b is None:
+            out.append(f"The base {d['base']} is not in today's game data.")
+        types = g.mod_types
+        out += [f"The modifier type {w['mod_type']} no longer exists." for w in d["wants"] if w["mod_type"] not in types]
+        try:
+            validate(recipe_from_json(d["name"], d["steps"], [ModRequirement(w["mod_type"], w["max_tier"]) for w in d["wants"]]))
+        except InvalidAction as e:
+            out.append(f"A step no longer works: {e}")
+        if out:
+            return "outdated", out
+        if d["game_version"] != g.version:
+            out.append(f"Saved with game data {d['game_version']}, now {g.version}: check the patch notes for changes to its methods."
+                       if d["game_version"] else f"Saved before the app recorded the game version; today's data is {g.version}.")
+        out += [f"{ACTIONS[s['action']].name} is modelled as experimental." for s in d["steps"] if ACTIONS[s["action"]].status == "experimental"]
+        return ("needs_review" if out else "viable"), out
 
     @app.delete("/api/recipes/{rid}")
     def recipe_delete(rid: int):

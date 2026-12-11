@@ -1689,9 +1689,65 @@
 "Remove this screenshot": "Diesen Screenshot entfernen",
 "Kind of note": "Art der Notiz",
 "Sections": "Bereiche",
-"Pages": "Seiten"
+"Pages": "Seiten",
+"Viable": "Machbar",
+"Needs review": "Prüfen",
+"Outdated": "Veraltet",
+"Sort by": "Sortieren nach",
+"Newest": "Neueste",
+"Modifiers": "Mods",
+"Chance": "Chance",
+"Group": "Gruppe",
+"Rolls on (tag: weight)": "Rollt auf (Tag: Gewicht)",
+"base (optional)": "Basis (optional)",
+"search: maximum Life, Fire Resistance, Spell Damage...": "Suche: maximum Life, Fire Resistance, Spell Damage …",
+"(essence only)": "(nur Essenz)",
+"not by normal rolling": "nicht durch normales Rollen",
+"Search every prefix and suffix in the game data. With a base, you see only what can roll on it, with its tier, weight and chance per new modifier; without one, the base tags each modifier rolls on and their weights.": "Durchsuche jedes Präfix und Suffix der Spieldaten. Mit einer Basis siehst du nur, was darauf rollen kann, mit Tier, Gewicht und Chance pro neuem Mod; ohne Basis die Basis-Tags, auf denen jeder Mod rollt, und ihre Gewichte.",
+"Goal: all 150 atlas points": "Ziel: alle 150 Atlaspunkte",
+"Defeat the Maven": "Besiege die Maven",
+"Defeat the Searing Exarch": "Besiege den Searing Exarch",
+"Defeat the Eater of Worlds": "Besiege den Eater of Worlds",
+"Complete Maven's six special Invitations (2 points each)": "Schließe Mavens sechs besondere Invitations ab (je 2 Punkte)",
+"Defeat the Uber Elder": "Besiege den Uber Elder",
+"Points you have now (from the Atlas screen)": "Punkte, die du jetzt hast (vom Atlas-Bildschirm)",
+"Patch notes 3.30.0": "Patch Notes 3.30.0",
+"All 150 points ✓": "Alle 150 Punkte ✓",
+"From GGG's 3.30.0 patch notes: \"The total number of Atlas Passive Skill Points you can earn has been increased to 150\". The boss quests below give 22 of them. The notes do not list where the other 128 come from, so the app does not guess; the Atlas screen in the game shows your count.": "Aus GGGs Patch Notes 3.30.0: „The total number of Atlas Passive Skill Points you can earn has been increased to 150“. Die Boss-Quests unten geben 22 davon. Woher die anderen 128 kommen, steht dort nicht, daher rät die App nicht; der Atlas-Bildschirm im Spiel zeigt deinen Stand."
 },
 "patterns": [
+[
+"(\\d+) of 22 quest points ticked",
+"{1} von 22 Quest-Punkten abgehakt"
+],
+[
+"(\\d+) points to go, (\\d+) of them from the quests above\\.",
+"Noch {1} Punkte, {2} davon aus den Quests oben."
+],
+[
+"(\\d+) points to go\\.",
+"Noch {1} Punkte."
+],
+[
+"Why: (.+)",
+"Warum: {1}"
+],
+[
+"(\\d+) modifiers, first (\\d+) shown",
+"{1} Mods, die ersten {2} gezeigt"
+],
+[
+"(\\d+) modifiers",
+"{1} Mods"
+],
+[
+"(\\d+) of (\\d+) modifiers can roll on (.+) at item level (\\d+)",
+"{1} von {2} Mods können auf {3} bei Item-Level {4} rollen"
+],
+[
+"T(\\d+) of (\\d+)",
+"T{1} von {2}"
+],
 [
 "(\\d+) passives saved",
 "{1} Passive gespeichert"
