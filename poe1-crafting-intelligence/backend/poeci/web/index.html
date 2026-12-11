@@ -103,6 +103,10 @@
   .scroll.wide { max-height: 70vh; overflow-x: auto; }
   .divider { grid-column: 1 / -1; margin: 8px 0 2px; padding-top: 6px; border-top: 1px solid var(--line2); color: var(--bad); font-size: 13px; }
   .cur .why { color: var(--bad); font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+  .step { display: grid; gap: 5px; align-content: start; } .step.done .item { box-shadow: 0 0 0 2px var(--good); }
+  .virtual { display: inline-block; margin-bottom: 8px; padding: 2px 8px; border: 1px dashed var(--magic); border-radius: 4px; color: var(--magic); font-size: 12.5px; }
+  .cur .p { font-variant-numeric: tabular-nums; color: var(--good); }
   .simgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px 22px; }
   .simgrid h3 { margin: 10px 0 6px; } label.inline { display: inline-flex; flex-direction: row; gap: 6px; align-items: center; }
   button.big { font-size: 17px; padding: 9px 28px; } button.link { background: none; border: 0; padding: 0 2px; color: inherit; }
@@ -215,6 +219,7 @@
             <select id="ckAtLeast" aria-label="Number of wanted mods" disabled><option>0</option></select><span class="small muted">of my wanted mods are there</span>
           </div>
           <div id="ckMsg" class="small" role="status" style="min-height:18px;margin-bottom:6px"></div>
+          <div id="ckChanceNote" class="small muted" style="margin-bottom:6px">Pick wanted mods under "What can roll" to see, on each method, the chance that its next use adds one of them.</div>
           <div id="ckActions"></div>
         </div>
         <div class="card" id="poolReqCard" style="display:none">
@@ -832,7 +837,7 @@ async function renderCraft() {
   const side = (affix, open) => v.mods.filter(m => m.affix === affix).map(line).join("") + Array(open).fill(`<div class="mod open"><span class="t">${affix === "prefix" ? "P" : "S"}</span><span class="x">open ${affix}</span></div>`).join("");
   const props = [...v.influences.map(i => `<span style="color:${INFLUENCES[i]};display:inline-flex;align-items:center;gap:4px;margin:0 6px">${sym(i)}${i}</span>`), ...v.implicits.map(x => `<div>${esc(x)}</div>`),
     ...Object.entries(v.eldritch).map(([k, e]) => `<div style="color:${k === "exarch" ? "#f0a070" : "#8fc4f0"}">${esc(e.text)} <span class="muted">(${esc(e.tier)}${v.dominant === k ? ", dominant" : ""})</span></div>`)];
-  $("ckItem").innerHTML = `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}${v.corrupted ? ", corrupted" : ""}, item level ${v.item_level}</small></h3>
+  $("ckItem").innerHTML = `<span class="virtual">Virtual item: a simulation, it cannot change your items in the game</span><div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}${v.corrupted ? ", corrupted" : ""}, item level ${v.item_level}</small></h3>
     ${props.length ? `<div class="props">${props.join("")}</div>` : ""}${side("prefix", v.open_prefixes)}${side("suffix", v.open_suffixes)}
     ${v.rarity === "normal" ? '<div class="props">No modifiers yet. Start with an Orb of Alchemy, an Orb of Transmutation or an essence.</div>' : ""}</div>`;
   $("ckItem").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => craftCall({do: b.dataset.edit, index: +b.dataset.i}, {label: "Changed by hand"}));
@@ -843,6 +848,7 @@ async function renderCraft() {
   $("ckSpent").innerHTML = spent.length ? `<p><b>Spent so far${s.total == null ? "" : `: ${num(s.total, 1)} chaos`}</b></p>${spent.map(([n, x]) => `<div>${num(x, 0)} × ${esc(n)}</div>`).join("")}${s.total == null ? '<div class="warn">No total: at least one price is unknown.</div>' : ""}` : "";
   $("ckUndo").disabled = craft.length < 2;
   renderActions();
+  loadChances();
   if (!poolData || poolData.base !== v.base || poolData.item_level !== v.item_level || poolData.influences.join() !== v.influences.join()) { showInPicker(v); await loadPool(v); }
   renderPool();
 }
@@ -851,7 +857,24 @@ $("ckUndo").onclick = undo;
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && $("craft").classList.contains("active") && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); undo(); }
 });
-$("ckReset").onclick = () => newItem(now()?.view.base);
+$("ckReset").onclick = () => {  // back to the item this craft started from (a base, a pasted item or the Simulator's start item)
+  const i = craft.findLastIndex(s => !s.before);
+  if (i < 0) return newItem(now()?.view.base);
+  craft.length = i + 1; craftMsg("Back to the start item.", "good"); renderCraft();
+};
+// chance that the next use of each method adds one of the wanted mods: exact from the mod weights, or an estimate from virtual tries
+let ckChances = {key: "", data: null};
+async function loadChances() {
+  const s = now(), wants = wantList(), key = JSON.stringify([s.item, wants]);
+  if (key === ckChances.key) return;
+  ckChances = {key, data: null};
+  $("ckChanceNote").innerHTML = wants.length ? 'Green %: chance that the next use adds one of your wanted mods. <b>exact</b> = from the game\'s mod weights, <b>≈</b> = estimate from 200 virtual tries.' : 'Pick wanted mods under "What can roll" to see, on each method, the chance that its next use adds one of them.';
+  if (!wants.length) return renderActions();
+  try {
+    const d = await api("/api/craft/chances", {method: "POST", body: JSON.stringify({item: s.item, wants})});
+    if (ckChances.key === key) { ckChances.data = d; renderActions(); }
+  } catch {}
+}
 $("ckPaste").onclick = () => craftCall({item_text: $("ckText").value || " "}, {fresh: true, label: "Item loaded"});
 $("ckCopy").onclick = async () => {
   const v = now().view, text = [`${v.base} (${v.rarity}, item level ${v.item_level}${v.influences.length ? ", " + v.influences.join(" + ") : ""})`,
@@ -886,14 +909,15 @@ function renderActions() {
     if (a.state === "choice") for (const o of a.options) cells.push({id, params: o.params, name: HARVEST_LABEL[id] ? `${HARVEST_LABEL[id]} ${o.label}` : o.label, icon: Object.keys(o.cost)[0] || "", colour: TAG_COLOURS[o.params.tag], cost: o.cost});
     else cells.push({id, params: {}, name: a.name.replace(/^Harvest: |^Crafting bench: /, "").replace(/^Beastcraft \((.*?)\)/, "$1"), icon: currency || ACTION_ICON[id] || a.name, reason: a.state === "no" ? a.reason : "", cost: a.cost, chaos: a.chaos});
   }
-  cells.sort((a, b) => !!a.reason - !!b.reason);  // usable first; the order inside each part stays
+  cells.sort((a, b) => !!a.reason - !!b.reason);
+  const chanceOf = (c) => { const x = !c.reason && !Object.keys(c.params).length && ckChances.data?.chances[c.id]; return x ? `<small class="p" title="${x.exact ? "Exact, from the game's mod weights" : `Estimate from ${x.tries} virtual tries (95%: ${pct(x.low)} – ${pct(x.high)})`}">${x.p ? pct(x.p) : "0%"} ${x.exact ? "exact" : "≈"}</small>` : ""; };  // usable first; the order inside each part stays
   const shown = cells.filter(c => !q || c.name.toLowerCase().includes(q)), costText = (c) => Object.entries(c.cost || {}).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", ");
   const blocked = shown.filter(c => c.reason).length, divider = (c, i) => c.reason && !shown[i - 1]?.reason ? `<div class="divider">Not possible on this item (${blocked}): the reason is under each one</div>` : "";
   const none = '<span class="muted">Nothing matches.</span>', top = $("ckActions").firstElementChild?.dataset.m === method ? $("ckActions").firstElementChild.scrollTop : 0;
   $("ckActions").innerHTML = method === "Bench"
     ? `<div class="benchlist" data-m="Bench">${shown.map((c, i) => `${divider(c, i)}<button data-c="${i}" ${c.reason ? 'aria-disabled="true"' : ""} class="${c.reason ? "muted" : "crafted"}"><span>${esc(c.name)}</span><small class="muted">${esc(c.reason || costText(c))}</small></button>`).join("") || none}</div>`
     : `<div class="curs" data-m="${method}">${shown.map((c, i) => `${divider(c, i)}<button class="cur" data-c="${i}" ${c.reason ? 'aria-disabled="true"' : method === "Fossils" ? `aria-pressed="${fossils.has(c.name)}"` : ""} title="${esc(c.reason ? "Not possible: " + c.reason : costText(c))}">
-        ${picture(c.icon)}<span ${c.colour ? `style="color:${c.colour}"` : ""}>${esc(c.name)}</span>${c.reason ? `<small class="why">${esc(c.reason)}</small>` : c.chaos != null ? `<small>${num(c.chaos, c.chaos < 10 ? 2 : 0)} c</small>` : ""}</button>`).join("") || none}</div>
+        ${picture(c.icon)}<span ${c.colour ? `style="color:${c.colour}"` : ""}>${esc(c.name)}</span>${chanceOf(c)}${c.reason ? `<small class="why">${esc(c.reason)}</small>` : c.chaos != null ? `<small>${num(c.chaos, c.chaos < 10 ? 2 : 0)} c</small>` : ""}</button>`).join("") || none}</div>
       ${method === "Fossils" ? `<div class="row" style="margin:10px 0 0"><button class="primary" id="ckFossils" ${fossils.size ? "" : "disabled"}>Use ${fossils.size ? esc([...fossils].join(" + ")) : "the chosen fossils"}</button><span class="small muted">Choose 1 to 4 fossils for one resonator.</span></div>` : ""}`;
   $("ckActions").firstElementChild.scrollTop = top;
   $("ckActions").querySelectorAll("img").forEach(im => im.onerror = () => { im.outerHTML = orb(im.dataset.n); });
@@ -1767,9 +1791,14 @@ async function simRun(force = false) {
         <li>Craft with <b>${esc(name)}</b>${r.price_per_attempt ? ` (each try: ${num(r.price_per_attempt.chaos_value)} c)` : ""}.</li>
         <li>Look at the item: stop when it has ${wants}.</li>
         <li>Otherwise use it again. Simulated ${num(r.runs, 0)} times, at most ${num(r.max_attempts, 0)} tries each.</li></ol>
-      <h3>Example run</h3><table class="small"><tr><th>Try</th><th>Modifiers after the try</th></tr>${r.example.map(e => `<tr class="${e.done ? "wanted-row" : ""}"><td>${e.try}</td>
-        <td>${e.mods.map(m => `<div class="${e.wanted.includes(m) ? "good" : ""}">${esc(m.split("\n").join(" / "))}</div>`).join("") || '<span class="muted">none</span>'}${e.done ? '<b class="good">✓ Target reached: stop.</b>' : ""}</td></tr>`).join("")}</table>
+      <h3>Example run: the item after each try</h3>
         ${r.example.at(-1)?.done ? "" : `<p class="muted">Not reached within ${r.example.length} tries in this example; the numbers below count all runs.</p>`}</div></div>
+      <div class="steps">${r.example.map(e => `<div class="step ${e.done ? "done" : ""}">
+        <div class="small"><b>Try ${e.try}</b> · used ${esc(Object.entries(e.used).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", ") || "–")}</div>
+        <div class="item ${e.rarity}">${e.mods.map(m => `<div class="mod ${m.wanted ? "hit" : ""}"><span class="t">${m.affix === "prefix" ? "P" : "S"}${m.tier ? " T" + m.tier : ""}</span><span class="x">${esc(m.text.split("\n").join(" / "))}</span><span class="small ${m.new ? "good" : "muted"}">${m.new ? "new" : ""}</span></div>`).join("") || '<div class="props">No modifiers.</div>'}</div>
+        ${e.removed.length ? `<div class="small bad">${e.removed.map(t => `− ${esc(t.split("\n").join(" / "))}`).join("<br>")}</div>` : ""}
+        ${e.done ? '<b class="good">✓ Target reached: stop.</b>' : ""}</div>`).join("")}</div>
+      <div class="row"><button class="primary" id="simSelf">Craft it yourself, step by step (virtual)</button><span class="small muted">Opens this start item and your wanted modifiers in the Craft tab.</span></div>
       <h3>Results</h3>
       <p>${reliable ? '<span class="pill ok">Reliable</span> The chance for the next try is exact: it comes straight from the mod weights in the game files.'
         : `<span class="pill part">Estimate</span> Worked out by trying the craft ${num(r.runs, 0)} times in the simulator${r.action_status === "experimental" ? ", with rules that are not fully confirmed (experimental)" : ""}${r.assumptions.length ? ", using the assumptions listed below" : ""}.`}
@@ -1786,7 +1815,16 @@ async function simRun(force = false) {
       </div>
       <p class="muted">${esc(r.notes.join(" "))} Runs: ${r.runs}, seed ${r.seed}. Cost counts only the repeated currency, not the base item.</p>
       ${r.assumptions.length ? "<p><b>Assumptions used:</b></p><ul>" + r.assumptions.map(a => `<li><code>${esc(a.name)}</code> = ${esc(JSON.stringify(a.value))} — <span class="warn">${esc(a.status)}</span>. ${esc(a.source)}</li>`).join("") + "</ul>" : ""}`;
+    $("simSelf").onclick = simToCraft;
   } catch (e) { if (asked === simAsked) { simLastKey = ""; $("simOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; } }
+}
+// the simulator's start item and wanted modifiers, in the Craft tab where each step is chosen by hand
+async function simToCraft() {
+  if (!simView) return;
+  poolReqs = simTargets().map(t => { const m = (simPool?.mods || []).find(x => x.type === t.mod_type && x.tier === t.max_tier); return {...t, text: m?.text || t.mod_type, affix: m?.affix || ""}; });
+  showTab("craft");
+  await craftCall({do: "show", item: simView.item}, {fresh: true, label: "Start item from the Simulator"});
+  renderReqs();
 }
 $("simGo").onclick = () => { clearTimeout(simTimer); simRefreshStart().then(() => simRun(true)); $("simResult").scrollIntoView({behavior: "smooth", block: "start"}); };
 $("simAction").onchange = () => { simOptions(); simSchedule(); };

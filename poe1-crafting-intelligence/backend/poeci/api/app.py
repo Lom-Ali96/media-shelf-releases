@@ -27,7 +27,7 @@ from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
-from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until
+from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until, wilson_interval
 from ..knowledge import act_route, atlas, catalogue, importer, parts, patchnotes, sheet
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
@@ -70,6 +70,10 @@ class PobIn(BaseModel):
 class Requirement(BaseModel):
     mod_type: str
     max_tier: int = 99
+
+class ChancesIn(BaseModel):
+    item: dict
+    wants: list[Requirement] = Field(min_length=1, max_length=12)
 
 class SimStartIn(BaseModel):
     base: str = ""
@@ -224,7 +228,7 @@ class State:
 def create_app(game_data: GameData | None = None, conn=None, overlay: bool = False, auto_update: bool = False) -> FastAPI:
     app = FastAPI(title="PoE1 Crafting Intelligence", version=versions.ENGINE_VERSION)
     st = app.state.st = State()
-    st.conn = conn or db.connect()
+    st.conn, st.sim_cache = conn or db.connect(), {}
     st.gd, loading = game_data, threading.Event()
     if game_data is None and (snap := importer.latest_snapshot()):
         def load() -> None:
@@ -510,6 +514,32 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         return {"item": workbench.to_json(item), "view": view, "used": used, "chaos": chaos_of(used) if used else 0, "uses": uses,
                 "reached": not body.at_least or view["wanted_hit"] >= body.at_least}
 
+    @app.post("/api/craft/chances")
+    def craft_chances(body: ChancesIn):
+        """For each method usable now: the chance that one use gives the item more of the wanted mods.
+        Exact for methods that add one mod (from the game's mod weights), otherwise an estimate from tries."""
+        g = gd()
+        try:
+            item = workbench.from_json(g, body.item)
+        except InvalidAction as e:
+            raise HTTPException(422, str(e))
+        wants = [ModRequirement(w.mod_type, w.max_tier) for w in body.wants]
+        have = lambda it: sum(Target([w]).met_by(g, it) for w in wants)  # noqa: E731
+        now_hits, rng, out = have(item), random.Random(0), {}
+        for a in workbench.action_states(g, item):
+            if a["state"] != "now":
+                continue
+            if a["id"] in ("exalted", "augmentation", "regal"):
+                start = item.with_(rarity="rare") if a["id"] == "regal" else item
+                out[a["id"]] = {"p": exact_next_mod_probability(g, start, Target(wants)), "exact": True}
+                continue
+            n, hits = 200, 0
+            for _ in range(n):
+                hits += have(apply_action(g, item, a["id"], rng)) > now_hits
+            lo, hi = wilson_interval(hits, n)
+            out[a["id"]] = {"p": hits / n, "exact": False, "low": lo, "high": hi, "tries": n}
+        return {"have": now_hits, "of": len(wants), "chances": out}
+
     @app.get("/api/icons")
     def icons():
         """Currency name -> official picture address (from the stored price lists)."""
@@ -689,7 +719,8 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     @app.post("/api/simulate/actions")
     def simulate_actions(body: SimStartIn):
         """The start item as the Craft tab shows it, with every crafting method: usable now, or why not."""
-        return workbench.describe(gd(), sim_start(body))
+        start = sim_start(body)
+        return {**workbench.describe(gd(), start), "item": workbench.to_json(start)}
 
     @app.post("/api/simulate")
     def simulate(body: SimIn):
@@ -699,11 +730,17 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         target = Target([ModRequirement(r.mod_type, r.max_tier) for r in body.target])
         if body.runs * body.max_attempts > 5_000_000:
             raise HTTPException(422, "runs x max_attempts too large for an interactive request")
-        try:
-            res = simulate_repeat_until(g, start, body.action, target, runs=body.runs, max_attempts=body.max_attempts,
-                                        seed=body.seed, params=body.params)
-        except InvalidAction as e:
-            raise HTTPException(422, str(e))
+        key = (g.version, body.model_dump_json())
+        res = st.sim_cache.get(key)
+        if res is None:
+            try:
+                res = simulate_repeat_until(g, start, body.action, target, runs=body.runs, max_attempts=body.max_attempts,
+                                            seed=body.seed, params=body.params)
+            except InvalidAction as e:
+                raise HTTPException(422, str(e))
+            if len(st.sim_cache) > 64:
+                st.sim_cache.pop(next(iter(st.sim_cache)))
+            st.sim_cache[key] = res
         out = asdict(res)
         info = ACTIONS[body.action]
         try:  # what one attempt uses: currency, essence, fossils + resonator, lifeforce, beast, bench cost
@@ -734,10 +771,19 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         out["target_text"] = [{"mod_type": r.mod_type, "max_tier": r.max_tier, "text": texts[r.mod_type].text if r.mod_type in texts else r.mod_type}
                               for r in body.target]
         rng, item, example = random.Random(body.seed), start, []
+        before = workbench.describe(g, item, reqs)["mods"]
         for k in range(1, 9):
+            try:
+                used = cost_of(g, body.action, body.params, item)
+            except (InvalidAction, KeyError):
+                used = {}
             item = apply_action(g, item, body.action, rng, **body.params)
-            done, mods = target.met_by(g, item), workbench.describe(g, item, reqs)["mods"]
-            example.append({"try": k, "mods": [m["text"] for m in mods], "wanted": [m["text"] for m in mods if m["wanted"]], "done": done})
+            done, view = target.met_by(g, item), workbench.describe(g, item, reqs)
+            old, new = {m["text"] for m in before}, {m["text"] for m in view["mods"]}
+            example.append({"try": k, "used": used, "rarity": view["rarity"], "done": done,
+                            "mods": [{"text": m["text"], "affix": m["affix"], "tier": m["tier"], "wanted": m["wanted"], "new": m["text"] not in old} for m in view["mods"]],
+                            "removed": [m["text"] for m in before if m["text"] not in new]})
+            before = view["mods"]
             if done:
                 break
         out["example"] = example

@@ -147,3 +147,26 @@ def test_methods_for_the_start_item_say_why_not(gd, conn):
     assert acts["transmutation"]["state"] == "now" and acts["chaos"]["state"] == "no" and acts["chaos"]["reason"]
     acts = {a["id"]: a for a in c.post("/api/simulate/actions", json={"base": "Test Ring", "rarity": "rare"}).json()["actions"]}
     assert acts["chaos"]["state"] == "now" and acts["transmutation"]["state"] == "no"
+
+
+def test_example_steps_show_currency_and_changes_and_results_are_cached(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    body = {"base": "Test Ring", "rarity": "rare", "action": "chaos", "target": [{"mod_type": "IncreasedLife", "max_tier": 1}], "runs": 20, "seed": 5}
+    first = c.post("/api/simulate", json=body).json()
+    step = first["example"][0]
+    assert step["used"] == {"Chaos Orb": 1} and step["rarity"] == "rare" and all(m["new"] for m in step["mods"])
+    if len(first["example"]) > 1:  # a Chaos Orb rerolls: what was there before is listed as removed
+        assert set(first["example"][1]["removed"]) <= {m["text"] for m in step["mods"]}
+    again = c.post("/api/simulate", json=body).json()
+    assert again["per_attempt_probability"] == first["per_attempt_probability"] and again["example"] == first["example"]
+
+
+def test_next_use_chances_are_exact_or_marked_as_estimate(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    item = c.post("/api/simulate/actions", json={"base": "Test Ring", "rarity": "rare"}).json()["item"]
+    r = c.post("/api/craft/chances", json={"item": item, "wants": [{"mod_type": "FireResistance", "max_tier": 99}]}).json()
+    assert r["have"] == 0 and r["of"] == 1
+    assert r["chances"]["exalted"]["exact"] and 0 < r["chances"]["exalted"]["p"] <= 1
+    chaos = r["chances"]["chaos"]
+    assert not chaos["exact"] and chaos["low"] <= chaos["p"] <= chaos["high"] and chaos["tries"] == 200
+    assert c.post("/api/craft/chances", json={"item": item, "wants": []}).status_code == 422

@@ -10,6 +10,7 @@ unsupported by the coverage registry instead of being approximated.
 """
 from __future__ import annotations
 
+import functools
 import inspect
 import json
 import random
@@ -215,6 +216,7 @@ def fossil_weight_fn(gd: GameData, fossil_names: list[str]) -> WeightFn:
                     w *= entry["weight"] / 100.0
         return w
 
+    fn.cache_key = ("fossil", tuple(fossil_names))  # same fossils, same weights: the mod pool can be reused
     return fn
 
 
@@ -313,6 +315,7 @@ def harvest_reforge_same(gd, item, rng, **_):
     present = {m.type for _, m in v.mods() if not v.is_protected(_)}
     mult = assumption("harvest_same_type_multiplier")["value"]
     weight_fn = lambda mod, w: w * mult if mod.type in present else w  # noqa: E731
+    weight_fn.cache_key = ("harvest_same", frozenset(present), mult)
     count = _count_from(rng, _rare_count_name(v))
     if assumption("harvest_same_type_keeps_mod_count")["value"]:
         count = max(count, len(item.explicits))
@@ -575,5 +578,10 @@ def _guard(gd: GameData, item: ItemState, rng: random.Random) -> ItemState:
 
 def missing_params(action_id: str, params: dict) -> list[str]:
     """Required keyword parameters of an action that `params` does not provide."""
+    return [n for n in _required(action_id) if n not in params]
+
+
+@functools.cache
+def _required(action_id: str) -> tuple[str, ...]:  # read once: this runs on every simulated try
     sig = inspect.signature(ACTIONS[action_id].fn)
-    return [n for n, p in sig.parameters.items() if p.kind is p.KEYWORD_ONLY and p.default is p.empty and n not in params]
+    return tuple(n for n, p in sig.parameters.items() if p.kind is p.KEYWORD_ONLY and p.default is p.empty)

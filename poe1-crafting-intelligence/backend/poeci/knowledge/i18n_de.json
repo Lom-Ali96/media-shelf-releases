@@ -1566,9 +1566,34 @@
 "an item level from 1 to 100": "ein Item-Level von 1 bis 100",
 "an item: copy one in game with Ctrl+Alt+C, or paste it in Item Analyzer": "ein Item: kopiere eins im Spiel mit Strg+Alt+C oder füge es im Item-Analyzer ein",
 "Start with the start item shown here.": "Beginne mit dem hier gezeigten Start-Item.",
-"Craft with": "Crafte mit"
+"Craft with": "Crafte mit",
+"Example run: the item after each try": "Beispiel-Durchlauf: das Item nach jedem Versuch",
+"Craft it yourself, step by step (virtual)": "Selbst Schritt für Schritt craften (virtuell)",
+"Opens this start item and your wanted modifiers in the Craft tab.": "Öffnet dieses Start-Item und deine gewünschten Mods im Tab Craften.",
+"Virtual item: a simulation, it cannot change your items in the game": "Virtuelles Item: eine Simulation, sie kann deine Items im Spiel nicht verändern",
+"Start item from the Simulator": "Start-Item aus dem Simulator",
+"Back to the start item.": "Zurück zum Start-Item.",
+"Pick wanted mods under \"What can roll\" to see, on each method, the chance that its next use adds one of them.": "Wähle unter „Was rollen kann“ gewünschte Mods, dann zeigt jede Methode die Chance, dass ihr nächster Einsatz einen davon hinzufügt.",
+"Green %: chance that the next use adds one of your wanted mods.": "Grüne %: Chance, dass der nächste Einsatz einen deiner gewünschten Mods hinzufügt.",
+"= from the game's mod weights,": "= aus den Mod-Gewichten des Spiels,",
+"= estimate from 200 virtual tries.": "= Schätzung aus 200 virtuellen Versuchen.",
+"exact": "genau",
+"new": "neu",
+"Not reached within": "Nicht erreicht innerhalb"
 },
 "patterns": [
+[
+"Try (\\d+)",
+"Versuch {1}"
+],
+[
+"· used (.+)",
+"· verbraucht {1}"
+],
+[
+"(.+)% exact",
+"{1}% genau"
+],
 [
 "\\(T(\\d+) or better\\)\\.",
 "(T{1} oder besser)."

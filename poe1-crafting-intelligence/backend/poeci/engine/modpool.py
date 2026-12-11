@@ -48,8 +48,10 @@ def eligible_pool(
     no_caster = apply_metamods and view.cannot_roll_caster
     # The pool depends only on these inputs; simulations hit the same ones constantly.
     blocked = view.base.blocked_tags
-    key = (view.base.domain, tags, blocked, item.item_level, frozenset(taken), open_types, no_attack, no_caster)
-    cache = gd.__dict__.setdefault("_pool_cache", {}) if weight_fn is None else None
+    # a weight function can be cached when it names what it depends on (fossils, Harvest), see actions.py
+    wkey = getattr(weight_fn, "cache_key", None)
+    key = (view.base.domain, tags, blocked, item.item_level, frozenset(taken), open_types, no_attack, no_caster, wkey)
+    cache = gd.__dict__.setdefault("_pool_cache", {}) if weight_fn is None or wkey is not None else None
     if cache is not None and key in cache:
         return cache[key]
     entries: list[tuple[Mod, float]] = []

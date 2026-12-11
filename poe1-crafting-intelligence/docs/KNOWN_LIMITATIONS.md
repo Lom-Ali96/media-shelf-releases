@@ -40,6 +40,7 @@
 - Only the newest saved item is kept, and it is analysed only while the app window is open (the overlay says so after 8 seconds).
 - Item Bases: requirements are those of the plain base; modifiers can raise the level needed.
 - The Simulator's example run is one random run (at most 8 tries shown); the chances come from all runs.
+- Craft tab chances: only for methods usable right away (not for essences, fossils or other methods with options), and "≈" values come from 200 tries, so they can be a few percent off.
 - A line that only looks like a mod is shown as uncertain; its tier is not known. Values above the normal range (e.g. influence or elevated mods) are shown as uncertain too.
 - The German translation covers the web app. The small overlay window stays English.
 
