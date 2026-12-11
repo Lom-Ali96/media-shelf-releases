@@ -72,14 +72,37 @@ def test_stage_comes_only_from_clear_words(title, stage, level):
 
 
 @pytest.mark.parametrize("bad, msg", [
-    ("https://pobb.in/abc", "link"),
+    ("https://pobb.in/abc", "does not open links"),
+    ("https://poe.ninja/poe1/builds/covens/character/a-1/B", "cannot open poe.ninja links.*Import code for Path of Building"),
+    ("elliot1735#2647", "account name"),
     ("not a code!!", "not a Path of Building code"),
     (code("<PathOfBuilding><Items>"), "broken"),
     (code("<PathOfBuilding/>"), "no items"),
+    ("<html><body/></html>", "not a Path of Building build"),
+    ("  ", "Nothing pasted"),
 ])
-def test_bad_codes_are_refused(bad, msg):
+def test_bad_input_gets_a_clear_message(bad, msg):
     with pytest.raises(pob.PobError, match=msg):
-        pob.build(bad)
+        pob.read(bad)
+
+
+GAME_RING = """Item Class: Rings
+Rarity: Rare
+Doom Loop
+Test Ring
+--------
+Item Level: 84
+--------
++43% to Fire Resistance
+"""
+
+
+def test_saved_build_file_and_pasted_items_are_read():
+    assert pob.read(XML)["character"]["class"] == "Necromancer"  # a saved PoB file is plain XML
+    r = pob.read(GAME_RING + "\n" + PB_ITEM)  # game text and PoB item text, one after the other
+    assert [e["slot"] for e in r["items"]] == ["Item 1", "Item 2"] and r["sets"][0]["title"] == "Pasted items"
+    assert r["items"][0]["text"].startswith("Item Class: Rings") and "Item Level: 86" in r["items"][1]["text"]
+    assert all(e["stage"] is None for e in r["items"]) and "no character" in r["notes"][0]
 
 
 def test_decompression_bomb_is_refused(monkeypatch):
@@ -105,3 +128,13 @@ def test_pob_api_gives_wants_and_projects_keep_the_code(gd, conn):
     assert c.post("/api/builds", json={"name": "x", "items": []}).status_code == 422  # no build code
     c.delete(f"/api/builds/{pid}")
     assert c.get(f"/api/builds/{pid}").status_code == 404
+
+
+def test_notes_say_what_was_not_read_and_items_can_be_corrected(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    xml = XML.replace("<Tree>", '<Tree><Sockets><Socket nodeId="1" itemId="3"/></Sockets>').replace("Level 90 endgame", "Set 2").replace("Leveling (acts 1-5)", "Set 1")
+    r = c.post("/api/pob", json={"code": code(xml)}).json()
+    assert any("No item set names a stage" in n for n in r["notes"]) and any("1 jewel" in n for n in r["notes"])
+    fixed = c.post("/api/pob/item", json={"text": GAME_RING}).json()
+    assert fixed["base"] == "Test Ring" and fixed["wants"][0]["mod_type"] == "FireResistance"
+    assert c.post("/api/pob/item", json={"text": "hello"}).status_code == 422

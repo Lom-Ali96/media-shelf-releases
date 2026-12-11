@@ -25,10 +25,19 @@ class PobError(Exception):
     pass
 
 
+NINJA_HELP = ('On the poe.ninja character page, copy the long code in the box "Import code for Path of Building" '
+              "(the Copy button next to it) and paste that here.")
+
+
 def decode(code: str) -> str:
     code = "".join(code.split())
     if code.startswith("http"):
-        raise PobError("that is a link: open it and copy the Path of Building code shown there")
+        if "poe.ninja" in code:  # its character data comes from an internal, protected endpoint: not fetched
+            raise PobError("The app cannot open poe.ninja links. " + NINJA_HELP)
+        raise PobError("That is a link, and the app does not open links. Open it in your browser and copy the "
+                       "Path of Building code shown there, or save the build in Path of Building and choose the file here.")
+    if re.fullmatch(r"[^#\s]{2,}#\d{3,5}", code):
+        raise PobError("That is an account name, not a build. " + NINJA_HELP)
     try:
         raw = base64.urlsafe_b64decode(code.replace("+", "-").replace("/", "_") + "=" * (-len(code) % 4))
         d = zlib.decompressobj()
@@ -38,7 +47,8 @@ def decode(code: str) -> str:
     except PobError:
         raise
     except Exception as e:  # noqa: BLE001 - any decoding failure means "not a PoB code"
-        raise PobError("this is not a Path of Building code") from e
+        raise PobError("This is not a Path of Building code. Paste the whole code (it usually starts with \"eN\"), "
+                       "a saved Path of Building file, or item texts copied from the game or poe.ninja.") from e
     return xml.decode("utf-8", "replace")
 
 
@@ -114,17 +124,68 @@ def stage_of(title: str) -> tuple[str | None, int | None]:
     return (hits[0] if len(hits) == 1 else None), (int(m.group(1)) if m and 1 <= int(m.group(1)) <= 100 else None)
 
 
+_ITEM_START = re.compile(r"\s*(Item Class|Rarity):")
+
+
+def read(source: str) -> dict:
+    """Whatever was pasted or chosen as a file: a Path of Building code, a saved PoB build file (XML),
+    or one or more item texts (game Ctrl+C, or poe.ninja's "Copy Path of Building item code")."""
+    text = source.strip()
+    if not text:
+        raise PobError("Nothing pasted yet.")
+    if text.startswith("<"):
+        if len(text) > MAX_XML_BYTES:
+            raise PobError("build is too large")
+        return build_xml(text)
+    if _ITEM_START.match(text.splitlines()[0]):
+        return pasted_items(text)
+    return build_xml(decode(text))
+
+
+def pasted_items(text: str) -> dict:
+    """Item texts without a build around them: no character, no item sets, no stages."""
+    blocks, cur = [], []
+    for ln in text.splitlines():
+        follows_class = ln.lstrip().startswith("Rarity:") and cur and cur[-1].lstrip().startswith("Item Class:")
+        if _ITEM_START.match(ln) and not follows_class and any(x.strip() for x in cur):
+            blocks.append(cur)
+            cur = []
+        cur.append(ln)
+    blocks.append(cur)
+    items = []
+    for n, block in enumerate(blocks[:300], 1):
+        raw = "\n".join(block).strip()
+        e = {"id": str(n), "slot": f"Item {n}", "sets": ["pasted"], "pob_text": raw, "stage": None,
+             "item_level_assumed": "Item Level:" not in raw}
+        try:  # game text has "--------" separators; Path of Building's own item text does not
+            e["text"] = raw + "\n" if SEP in raw else to_clipboard(raw)
+        except PobError as err:
+            e["error"] = str(err)
+        items.append(e)
+    return {"character": {"class": None, "level": None, "tree_specs": [], "skill_sets": []},
+            "sets": [{"id": "pasted", "title": "Pasted items", "stage": None, "level": None, "active": True, "items": len(items)}],
+            "items": items, "stages": list(STAGES),
+            "notes": ["Only item texts were pasted, so there is no character, item set or stage information. "
+                      "For a whole build use its Path of Building code. " + NINJA_HELP]}
+
+
 def build(code: str) -> dict:
+    return build_xml(decode(code))
+
+
+def build_xml(xml: str) -> dict:
     """Everything a craft plan needs from a build: character, all item sets with their stage, and each
     equipped item once, listing the sets it is used in. An item's stage is only filled in when all its
     sets name the same stage."""
     try:
-        root = ET.fromstring(decode(code))
+        root = ET.fromstring(xml)
     except ET.ParseError as e:
-        raise PobError("the code decodes, but the build data is broken") from e
+        raise PobError("The build data is broken (the code or file is cut off or changed). Copy it again in full.") from e
+    if root.tag != "PathOfBuilding":
+        raise PobError("This file is not a Path of Building build.")
     node = root.find("Items")
     if node is None:
-        raise PobError("no items in this build")
+        raise PobError("This build has no items.")
     b = root.find("Build")
     names = [b.get(k) for k in ("ascendClassName", "className")] if b is not None else []
     char = {"class": next((x for x in names if x and x != "None"), None),
@@ -157,9 +218,17 @@ def build(code: str) -> dict:
             sets.append({"id": st.get("id"), "title": title or f"Item set {n}", "stage": stage, "level": level,
                          "active": st.get("id") == node.get("activeItemSet"), "items": len(set(used))})
     if not items:
-        raise PobError("no equipped items in this build")
+        raise PobError("This build has no equipped items.")
     stage_by_set = {s["id"]: s["stage"] for s in sets}
     for e in items.values():
         found = {stage_by_set[i] for i in e["sets"]}
         e["stage"] = found.pop() if len(found) == 1 and None not in found else None
-    return {"character": char, "sets": sets, "items": list(items.values()), "stages": list(STAGES)}
+    notes = []
+    if not any(s["stage"] for s in sets):
+        notes.append("No item set names a stage (like Leveling or Endgame): choose the stage for each item or item set.")
+    jewels = sum(1 for sk in root.iter("Socket") if sk.get("itemId") not in (None, "0"))
+    if jewels:
+        notes.append(f"{jewels} jewel(s) socketed in the passive tree are not imported.")
+    if bad := sum("error" in e for e in items.values()):
+        notes.append(f"{bad} item(s) could not be read; they are marked below.")
+    return {"character": char, "sets": sets, "items": list(items.values()), "stages": list(STAGES), "notes": notes}

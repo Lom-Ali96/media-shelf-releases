@@ -7,52 +7,64 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
   :root { color-scheme: dark;
-    --bg: #0c0a08; --panel: #15110d; --panel2: #1f1913; --line: #3b2f21; --line2: #6d5635;
-    --text: #e9dfcd; --muted: #a39680; --gold: #d0ae6c; --prefix: #93b3ff; --suffix: #b9e39c;
+    --bg: #0a0806; --panel: #17120d; --panel2: #221a12; --line: #47382a; --line2: #7a6038;
+    --text: #f0e6d4; --muted: #b5a68c; --gold: #dcb876; --panel-top: #1d1710; --edge: rgba(255, 226, 170, .07);
+    --shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 6px 18px rgba(0, 0, 0, .45);
+    /* faint stone grain for the page background, like the game's panels (drawn here, not game art) */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); --prefix: #93b3ff; --suffix: #b9e39c;
     --warn: #e8a33c; --bad: #e8786a; --good: #7ccf7c; --crafted: #b8daf2; --fract: #b5a06a;
     --normal: #d2d2d2; --magic: #9a9aff; --rare: #f2ec7b; --currency: #aa9e82; --essence: #c9a0ff; --fossil: #d6b26d;
     --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --out: cubic-bezier(.23, 1, .32, 1);
   }
   :root[data-theme="light"] { color-scheme: light;
-    --bg: #f3ede2; --panel: #fbf7f0; --panel2: #ece3d3; --line: #d6c8ae; --line2: #b39a6c;
+    --bg: #f3ede2; --panel: #fbf7f0; --panel2: #ece3d3; --line: #d6c8ae; --line2: #b39a6c; --panel-top: #fffcf6; --edge: rgba(255, 255, 255, .7);
+    --shadow: 0 1px 2px rgba(60, 40, 10, .12), 0 4px 12px rgba(60, 40, 10, .08); --grain: none;
     --text: #2a2118; --muted: #6e604c; --gold: #8a5f14; --prefix: #2f55b8; --suffix: #3f7a1e;
     --warn: #a8650a; --bad: #b4392b; --good: #2e7d32; --crafted: #2b6c94; --fract: #7d6a2f;
   }
   :root[data-theme="light"] button.primary { background: #8a5f14; border-color: #6e4a0e; color: #fff; }
   :root[data-theme="light"] .picks button[aria-pressed="true"], :root[data-theme="light"] .picks button[aria-selected="true"], :root[data-theme="light"] .cur[aria-pressed="true"] { background: #efdfc0; }
   :root[data-theme="light"] .mod.hit, :root[data-theme="light"] .wanted-row { background: #dcebd5; } :root[data-theme="light"] tr.onitem td { background: #f1e3c4; }
+  :root[data-theme="light"] header h1 { text-shadow: none; }
   :root[data-theme="light"] .atlas { background: #1a1410; } /* game art stays dark, as in the game */
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); }
+  body { margin: 0; color: var(--text); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: var(--grain), radial-gradient(ellipse at 50% 0, var(--panel-top), var(--bg) 70%) fixed, var(--bg); }
   html { scroll-padding-top: calc(var(--head, 100px) + 8px); }  /* jumps land below the fixed top bar */
-  header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px 20px; padding: 10px 18px; border-bottom: 1px solid var(--line2); background: var(--panel); flex-wrap: wrap; }
-  header h1 { font: 600 20px/1.2 var(--serif); margin: 0; color: var(--gold); }
-  nav { display: flex; gap: 2px; flex-wrap: wrap; }
-  main { padding: 18px; max-width: 1480px; margin: 0 auto; }
+  header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px 24px; padding: 12px 24px 10px; flex-wrap: wrap;
+    background: linear-gradient(var(--panel-top), var(--panel)); border-bottom: 1px solid var(--line2); box-shadow: 0 1px 0 var(--edge) inset, 0 3px 0 -1px var(--bg), 0 4px 0 -1px var(--line2), var(--shadow); }
+  header h1 { font: 600 26px/1.2 var(--serif); margin: 0; color: var(--gold); letter-spacing: .02em; text-shadow: 0 1px 0 #000; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  main { padding: 24px; max-width: 1480px; margin: 0 auto; }
   a { color: var(--gold); }
   section { display: none; } section.active { display: block; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
-  .card h2 { margin: 0 0 10px; font: 600 18px/1.25 var(--serif); color: var(--gold); }
-  .card h3 { margin: 12px 0 4px; font-size: 14px; color: var(--gold); }
+  .card { background: linear-gradient(var(--panel-top), var(--panel) 120px); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin-bottom: 20px;
+    box-shadow: inset 0 1px 0 var(--edge), var(--shadow); }
+  /* the signature: a gilded rule under each section title, fading out like the game's panel dividers */
+  .card h2 { margin: 0 0 14px; padding-bottom: 8px; font: 600 22px/1.25 var(--serif); color: var(--gold); border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg, var(--line2), var(--gold) 12%, var(--line2) 45%, transparent) 1; }
+  .card h3 { margin: 16px 0 6px; font: 600 17px/1.3 var(--serif); color: var(--gold); }
+  .card .card { box-shadow: inset 0 1px 0 var(--edge); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-  .kv { background: var(--panel2); border-radius: 4px; padding: 8px 10px; }
-  .kv .k { color: var(--muted); font-size: 13px; } .kv .v { font-size: 16px; font-variant-numeric: tabular-nums; }
-  input, select, textarea { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font: inherit; max-width: 100%; }
+  .kv { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+  .kv .k { color: var(--muted); font-size: 13px; } .kv .v { font-size: 17px; font-variant-numeric: tabular-nums; }
+  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line2); border-radius: 6px; padding: 7px 10px; font: inherit; max-width: 100%; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); }
   textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
-  button { font: inherit; cursor: pointer; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; transition: transform 140ms var(--out); }
+  button { font: inherit; cursor: pointer; background: linear-gradient(var(--panel2), var(--panel)); color: var(--text); border: 1px solid var(--line2); border-radius: 6px; padding: 6px 14px;
+    box-shadow: inset 0 1px 0 var(--edge); transition: transform 140ms var(--out), border-color 140ms, background-color 140ms, color 140ms; }
   button:active { transform: scale(.97); }
-  button.primary { background: #5a4422; color: #f6ead2; border-color: #94733b; padding: 6px 14px; }
-  nav button { background: none; border-color: transparent; color: var(--muted); padding: 6px 11px; }
-  nav button.active { color: var(--gold); border-color: var(--line2); background: var(--panel2); }
+  button.primary { background: linear-gradient(#6e5228, #4b3818); color: #fbefd6; border-color: #b08a45; padding: 8px 18px; font-weight: 500; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
+  nav button { background: none; border-color: transparent; box-shadow: none; color: var(--muted); padding: 8px 16px; font: 500 17px/1.2 var(--serif); letter-spacing: .01em; }
+  nav button.active { color: var(--gold); border-color: var(--line2); background: linear-gradient(var(--panel2), var(--bg)); box-shadow: inset 0 1px 0 var(--edge), inset 0 -2px 0 var(--gold); }
   button:disabled { opacity: .5; cursor: default; }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-  @media (hover: hover) { button:hover { border-color: var(--line2); } button.primary:hover { background: #6d5229; } nav button:hover { color: var(--text); } }
+  @media (hover: hover) { button:hover { border-color: var(--gold); } button.primary:hover { background: linear-gradient(#7d5e2e, #574120); } nav button:hover { color: var(--text); background: var(--panel2); } }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-  label { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  label { color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
   label.check { flex-direction: row; align-items: center; gap: 5px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--gold); font-weight: 500; position: sticky; top: 0; background: var(--panel2); z-index: 1; }
+  tbody tr:nth-child(even) td, table tr:nth-child(even) td { background: color-mix(in srgb, var(--panel2) 45%, transparent); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; }
   #sheet { width: 98vw; height: 96vh; max-width: none; max-height: none; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line2); border-radius: 6px; }
@@ -72,14 +84,14 @@
   .bar > i { display: block; height: 100%; background: var(--gold); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .two > * { min-width: 0; }
-  .small { font-size: 13px; }
-  .sym { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .small { font-size: 14px; }
+  .sym { width: 1.7em; height: 1.7em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   /* pickers: one choice out of a row */
   .picks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .picks button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; color: var(--c, var(--text)); }
+  .picks button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; color: var(--c, var(--text)); }
   .picks button[aria-pressed="true"], .picks button[aria-selected="true"] { border-color: var(--c, var(--gold)); background: #2b2217; box-shadow: inset 0 0 0 1px var(--c, var(--gold)); }
-  .picks.groups button { flex-direction: column; width: 84px; padding: 8px 4px 6px; font-size: 13px; text-align: center; line-height: 1.15; }
-  .picks.groups .sym { width: 30px; height: 30px; }
+  .picks.groups button { flex-direction: column; width: 104px; padding: 10px 4px 8px; font-size: 14px; text-align: center; line-height: 1.15; }
+  .picks.groups .sym, .picks.groups img { width: 42px; height: 42px; }
   .nopic { color: var(--gold); opacity: .6; }
   .guide { padding-left: 0; list-style: none; }
   .guide li { display: flex; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; }
@@ -90,10 +102,10 @@
   /* craft tab */
   .bench { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; align-items: start; }
   .bench > aside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
-  .curs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; }
+  .curs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; max-height: 380px; overflow: auto; }
   /* recipe parts and kind labels, coloured like the game's own item texts where it has one */
   .chip { display: inline-flex; align-items: center; gap: 4px; margin: 2px 4px 2px 0; padding: 1px 7px 1px 3px; border: 1px solid color-mix(in srgb, var(--k) 55%, transparent); border-radius: 4px; color: var(--k); background: color-mix(in srgb, var(--k) 10%, transparent); font-size: 13.5px; white-space: nowrap; }
-  .chip img { width: 20px; height: 20px; }
+  .chip img { width: 26px; height: 26px; }
   .tag { display: inline-block; margin: 1px 3px 1px 0; padding: 0 6px; border-radius: 3px; background: var(--k); color: #120e0a; font: 700 11.5px/1.6 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
   .k-base { --k: var(--normal); } .k-currency { --k: var(--currency); } .k-essence { --k: var(--essence); } .k-fossil { --k: var(--fossil); }
   .k-harvest { --k: #7fc96b; } .k-catalyst { --k: #e3c25a; } .k-eldritch { --k: #e0684f; } .k-fracture { --k: var(--fract); } .k-veiling { --k: #c7a6e0; }
@@ -112,16 +124,16 @@
   .simgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px 22px; }
   .simgrid h3 { margin: 10px 0 6px; } label.inline { display: inline-flex; flex-direction: row; gap: 6px; align-items: center; }
   button.big { font-size: 17px; padding: 9px 28px; } button.link { background: none; border: 0; padding: 0 2px; color: inherit; }
-  .cur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 7px 4px; font-size: 12.5px; line-height: 1.2; text-align: center; }
-  .cur img, .cur .orb { width: 38px; height: 38px; object-fit: contain; }
+  .cur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 108px; padding: 10px 4px 8px; font-size: 13.5px; line-height: 1.2; text-align: center; }
+  .cur img, .cur .orb { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
   .cur small { color: var(--muted); font-variant-numeric: tabular-nums; }
   .cur[aria-disabled="true"] { color: var(--muted); cursor: help; }
   .cur[aria-disabled="true"] img, .cur[aria-disabled="true"] .orb { filter: grayscale(1) brightness(.6); }
-  .cur[aria-disabled="true"]::after { content: ""; position: absolute; left: 25%; right: 25%; top: 26px; border-top: 2px solid #b5483b; transform: rotate(-38deg); }
+  .cur[aria-disabled="true"]::after { content: ""; position: absolute; left: 25%; right: 25%; top: 34px; border-top: 2px solid #b5483b; transform: rotate(-38deg); }
   .cur[aria-pressed="true"] { border-color: var(--gold); background: #2b2217; }
   .benchlist { max-height: 330px; overflow: auto; display: grid; gap: 4px; }
   .benchlist button { display: flex; gap: 10px; justify-content: space-between; text-align: left; white-space: pre-line; }
-  .item { --r: var(--normal); background: #0a0806; border: 1px solid var(--r); border-radius: 4px; overflow: hidden; }
+  .item { --r: var(--normal); background: #0a0806; border: 1px solid var(--r); border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 3px #0a0806, 0 0 0 4px color-mix(in srgb, var(--r) 35%, transparent), var(--shadow); margin: 4px; }
   .item.magic { --r: var(--magic); } .item.rare { --r: var(--rare); }
   .item h3 { margin: 0; padding: 9px 10px; text-align: center; font: 600 19px/1.2 var(--serif); color: var(--r); border-bottom: 1px solid var(--r); background: color-mix(in srgb, var(--r) 13%, #0a0806); }
   .item h3 small { display: block; font: 13px system-ui; color: var(--muted); margin-top: 2px; }
@@ -337,9 +349,15 @@
   <section id="build">
     <div class="card">
       <h2>Import a build (Path of Building)</h2>
-      <div class="small muted">In Path of Building: Import/Export Build → Generate → Copy. On a poe.ninja character page, use its Path of Building export. Paste the code here. All item sets are read, so leveling gear and later gear stay apart.</div>
+      <div class="small muted">Paste one of these, or choose a file:
+        <ul style="margin:4px 0">
+          <li><b>poe.ninja:</b> on the character page, the code in the box "Import code for Path of Building" (its Copy button). The page link itself cannot be read.</li>
+          <li><b>Path of Building:</b> Import/Export Build → Generate → Copy, or choose a saved build file (.xml).</li>
+          <li><b>Single items:</b> item texts copied in the game (Ctrl+C) or with poe.ninja's "Copy Path of Building item code", one after another.</li>
+        </ul>All item sets are read, so leveling gear and later gear stay apart.</div>
       <textarea id="pobCode" style="min-height:70px" placeholder="eNrtfWl3..."></textarea>
-      <div class="row" style="margin-top:8px"><button class="primary" id="pobGo">Import build</button><span id="pobOut" class="small"></span></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="pobGo">Import build</button>
+        <label class="filebtn">Choose a file… <input type="file" id="pobFile" accept=".xml,.txt"></label><span id="pobOut" class="small" role="status"></span></div>
       <div id="bdSaved" class="small" style="margin-top:8px"></div>
     </div>
     <div id="bdReview" style="display:none">
@@ -1108,6 +1126,12 @@ $("parseGo").onclick = async () => {
 // ---- Build import: a Path of Building build becomes a craft project, item by item and stage by stage
 let bd = null;  // {id, name, code, character, sets, stages, items}
 $("pobGo").onclick = () => openBuild($("pobCode").value);
+$("pobFile").onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = "";
+  if (!f) return;
+  if (f.size > 20e6) { $("pobOut").innerHTML = '<span class="bad">This file is too large for a build.</span>'; return; }
+  $("pobCode").value = await f.text(); openBuild($("pobCode").value);
+};
 async function openBuild(code, saved) {
   $("pobOut").textContent = "Reading build…";
   try {
@@ -1115,6 +1139,7 @@ async function openBuild(code, saved) {
     bd = {...r, code, id: saved?.id ?? null, name: saved?.name ?? [r.character.class || "Build", r.character.level ? `level ${r.character.level}` : ""].join(" ").trim()};
     if (saved) bd.items = saved.items;
     $("pobOut").innerHTML = `<span class="good">✓ ${bd.items.length} items in ${bd.sets.length} item sets.</span>`;
+    bd.notes ||= [];
     $("bdName").value = bd.name; $("bdSaveMsg").textContent = ""; $("bdPlanMsg").textContent = "";
     $("bdReview").style.display = ""; renderBuild();
   } catch (e) { $("pobOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
@@ -1123,7 +1148,7 @@ const setTitle = (id) => bd.sets.find(s => s.id === id)?.title ?? id;
 const stageOpts = (cur) => `<option value="">choose…</option>` + bd.stages.map(x => `<option value="${esc(x)}" ${cur === x ? "selected" : ""}>${esc(x)}</option>`).join("");
 function renderBuild() {
   const c = bd.character;
-  $("bdInfo").innerHTML = kv("Character", esc([c.class, c.level ? `level ${c.level}` : ""].filter(Boolean).join(", ") || "not in the code")) +
+  $("bdInfo").innerHTML = (bd.notes.length ? `<ul class="warnings">${bd.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "") + kv("Character", esc([c.class, c.level ? `level ${c.level}` : ""].filter(Boolean).join(", ") || "not in the code")) +
     (c.tree_specs.length ? kv("Passive trees", esc(c.tree_specs.join(" · "))) : "") + (c.skill_sets.length ? kv("Skill sets", esc(c.skill_sets.join(" · "))) : "") +
     `<table style="margin-top:8px"><tr><th>Item set</th><th>Stage named in it</th><th>Level</th><th>Items</th><th>Give all its items the stage</th></tr>` +
     bd.sets.map(s => `<tr><td>${esc(s.title)}${s.active ? ' <span class="muted">(active in PoB)</span>' : ""}</td><td>${s.stage ? esc(s.stage) : '<span class="warn">not named</span>'}</td>
@@ -1146,6 +1171,13 @@ function renderBuild() {
   });
   $("bdItems").querySelectorAll("[data-rmwant]").forEach(b => b.onclick = () => { const it = bd.items[+b.dataset.i]; it.wants.splice(+b.dataset.rmwant, 1); it.plan = null; renderBuild(); });
   $("bdItems").querySelectorAll("[data-rmitem]").forEach(b => b.onclick = () => { bd.items.splice(+b.dataset.rmitem, 1); renderBuild(); });
+  $("bdItems").querySelectorAll("[data-reread]").forEach(b => b.onclick = async () => {
+    const it = bd.items[+b.dataset.reread], text = $("bdItems").querySelector(`[data-text="${b.dataset.reread}"]`).value;
+    try {
+      const r = await api("/api/pob/item", {method: "POST", body: JSON.stringify({text})});
+      Object.assign(it, r, {pob_text: text, plan: null}); delete it.error; renderBuild();
+    } catch (e) { b.insertAdjacentHTML("afterend", ` <span class="bad">${esc(e.message)}</span>`); }
+  });
   $("bdItems").querySelectorAll("[data-idea]").forEach(b => b.onclick = () => collectIdea(bd.items[+b.dataset.idea].text, "", "c", "pob", b));
   $("bdItems").querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planItem(bd.items[+b.dataset.plan]));
   $("bdItems").querySelectorAll("[data-planner]").forEach(b => b.onclick = () => {
@@ -1169,6 +1201,8 @@ function bdItem(it, i) {
     ${why || `<div class="small">${mods}${it.left_out?.length ? `<div class="warn">Not identified, left out: ${esc(it.left_out.join("; "))}</div>` : ""}</div>
       <div class="row" style="margin-top:6px"><button data-plan="${i}">${it.plan ? "Plan again" : "Make plan"}</button><button class="link" data-planner="${i}">Open in Route Planner</button><button class="link" data-idea="${i}">Add as craft idea</button></div>
       <div class="small">${it.plan ? bdPlan(it.plan) : ""}</div>`}
+    ${it.rarity === "Unique" ? "" : `<details class="small"><summary>Correct the item text</summary><textarea data-text="${i}" style="min-height:120px" aria-label="Item text">${esc(it.pob_text || it.text || "")}</textarea>
+      <button data-reread="${i}">Read again</button></details>`}
   </div>`;
 }
 function bdPlan(p) {

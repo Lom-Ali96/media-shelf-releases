@@ -1627,9 +1627,39 @@
 "chances come from simulated tries; costs use this league's prices; the base item is not included.": "Chancen aus simulierten Versuchen; Kosten mit den Preisen dieser Liga; das Basis-Item ist nicht enthalten.",
 "chances come from simulated tries; no prices: choose a league in Settings; the base item is not included.": "Chancen aus simulierten Versuchen; keine Preise: wähle eine Liga in den Einstellungen; das Basis-Item ist nicht enthalten.",
 "Delete this craft project? This cannot be undone.": "Dieses Craft-Projekt löschen? Das kann nicht rückgängig gemacht werden.",
-"Add as craft idea": "Als Craft-Idee hinzufügen"
+"Add as craft idea": "Als Craft-Idee hinzufügen",
+"Paste one of these, or choose a file:": "Füge eins davon ein oder wähle eine Datei:",
+"poe.ninja:": "poe.ninja:",
+"Path of Building:": "Path of Building:",
+"Single items:": "Einzelne Items:",
+"on the character page, the code in the box \"Import code for Path of Building\" (its Copy button). The page link itself cannot be read.": "auf der Charakterseite der Code im Feld „Import code for Path of Building“ (sein Copy-Knopf). Der Link der Seite selbst kann nicht gelesen werden.",
+"Import/Export Build → Generate → Copy, or choose a saved build file (.xml).": "Import/Export Build → Generate → Copy, oder eine gespeicherte Build-Datei (.xml) wählen.",
+"item texts copied in the game (Ctrl+C) or with poe.ninja's \"Copy Path of Building item code\", one after another.": "im Spiel kopierte Item-Texte (Strg+C) oder mit poe.ninjas „Copy Path of Building item code“, einer nach dem anderen.",
+"All item sets are read, so leveling gear and later gear stay apart.": "Alle Item-Sets werden gelesen, Leveling- und spätere Ausrüstung bleiben getrennt.",
+"Choose a file…": "Datei wählen …",
+"Correct the item text": "Item-Text korrigieren",
+"Read again": "Neu lesen",
+"This file is too large for a build.": "Diese Datei ist zu groß für einen Build.",
+"The app cannot open poe.ninja links. On the poe.ninja character page, copy the long code in the box \"Import code for Path of Building\" (the Copy button next to it) and paste that here.": "Die App kann keine poe.ninja-Links öffnen. Auf der poe.ninja-Charakterseite den langen Code im Feld „Import code for Path of Building“ kopieren (der Copy-Knopf daneben) und hier einfügen.",
+"That is an account name, not a build. On the poe.ninja character page, copy the long code in the box \"Import code for Path of Building\" (the Copy button next to it) and paste that here.": "Das ist ein Accountname, kein Build. Auf der poe.ninja-Charakterseite den langen Code im Feld „Import code for Path of Building“ kopieren (der Copy-Knopf daneben) und hier einfügen.",
+"No item set names a stage (like Leveling or Endgame): choose the stage for each item or item set.": "Kein Item-Set nennt eine Stufe (wie Leveling oder Endgame): wähle die Stufe pro Item oder Item-Set.",
+"Only item texts were pasted, so there is no character, item set or stage information. For a whole build use its Path of Building code. On the poe.ninja character page, copy the long code in the box \"Import code for Path of Building\" (the Copy button next to it) and paste that here.": "Es wurden nur Item-Texte eingefügt, also gibt es keine Angaben zu Charakter, Item-Set oder Stufe. Für einen ganzen Build dessen Path-of-Building-Code verwenden. Auf der poe.ninja-Charakterseite den langen Code im Feld „Import code for Path of Building“ kopieren (der Copy-Knopf daneben) und hier einfügen.",
+"Pasted items": "Eingefügte Items",
+"Nothing pasted yet.": "Noch nichts eingefügt."
 },
 "patterns": [
+[
+"(\\d+) jewel\\(s\\) socketed in the passive tree are not imported\\.",
+"{1} im Passivbaum gesockelte Juwel(en) werden nicht importiert."
+],
+[
+"(\\d+) item\\(s\\) could not be read; they are marked below\\.",
+"{1} Item(s) konnten nicht gelesen werden; sie sind unten markiert."
+],
+[
+"Item (\\d+): (.+)",
+"Item {1}: {2}"
+],
 [
 "✓ (\\d+) items in (\\d+) item sets\\.",
 "✓ {1} Items in {2} Item-Sets."

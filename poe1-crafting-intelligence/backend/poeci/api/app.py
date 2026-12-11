@@ -67,6 +67,9 @@ class ParseIn(BaseModel):
 class PobIn(BaseModel):
     code: str = Field(max_length=2_000_000)
 
+class PobItemIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20_000)
+
 class BuildIn(BaseModel):
     id: int | None = None
     name: str = Field(min_length=1, max_length=120)
@@ -691,34 +694,50 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             notes.append(f"{skipped} mod(s) not identified exactly (ambiguous/unmatched) are left out.")
         return {"url": trade.search_url(league(), b.game_name, filters, min_edps), "notes": notes}
 
+    def import_item(g: GameData, parser: ItemParser, e: dict) -> dict:
+        """Name, base and the wanted mods for a crafting plan, from an imported item's text.
+        Unclear mods are listed, not guessed; an unclear tier means any tier until you set one."""
+        if "text" not in e:
+            return e
+        p = parser.parse(e["text"])
+        b = g.bases.get(p.base_id or "")  # tiers depend on the base's tags, not on the other mods
+        tags = ItemView(g, ItemState(b.id, p.item_level or 1, influences=frozenset(p.influences))).tags() if b else None
+        wants, left_out = [], []
+        for m in p.mods:
+            types = {g.mods[m.mod_id].type} if m.status == "matched" else {g.mods[c].type for c in m.candidates if c in g.mods}
+            if len(types) != 1:
+                left_out.append(" / ".join(m.lines))
+            elif all(w["mod_type"] not in types for w in wants):  # a hybrid mod can be read twice
+                wants.append({"mod_type": types.pop(), "max_tier": (m.tier or (b and tier_index(g, b, g.mods[m.mod_id], tags)[0]) or 99) if m.status == "matched" else 99,
+                              "bench": m.crafted, "text": " / ".join(m.lines), "tier_unclear": m.status != "matched"})
+        e.update(name=p.name, base=p.base_name if b else None, rarity=p.rarity, item_level=p.item_level or e.get("item_level"),
+                 influences=p.influences, wants=wants, left_out=left_out, warnings=p.warnings)
+        return e
+
     @app.post("/api/pob")
     def pob_import(body: PobIn):
-        """A Path of Building build: character, item sets with stages, and each item with the wanted mods
-        for a crafting plan (from the mods identified in its text; unclear ones are listed, not guessed)."""
+        """A build (Path of Building code or file) or pasted item texts: character, item sets with stages,
+        and each item with the wanted mods for a crafting plan."""
         g = gd()
         try:
-            out = pob.build(body.code)
+            out = pob.read(body.code)
         except pob.PobError as e:
             raise HTTPException(422, str(e))
         parser = ItemParser(g)
         for e in out["items"]:
-            if "text" not in e:
-                continue
-            p = parser.parse(e["text"])
-            b = g.bases.get(p.base_id or "")  # tiers depend on the base's tags, not on the other mods
-            tags = ItemView(g, ItemState(b.id, p.item_level or 1, influences=frozenset(p.influences))).tags() if b else None
-            wants, left_out = [], []
-            for m in p.mods:
-                types = {g.mods[m.mod_id].type} if m.status == "matched" else {g.mods[c].type for c in m.candidates if c in g.mods}
-                if len(types) != 1:
-                    left_out.append(" / ".join(m.lines))
-                elif all(w["mod_type"] not in types for w in wants):  # a hybrid mod can be read twice
-                    # an unclear tier is not guessed: any tier is accepted until you set one
-                    wants.append({"mod_type": types.pop(), "max_tier": (m.tier or (b and tier_index(g, b, g.mods[m.mod_id], tags)[0]) or 99) if m.status == "matched" else 99,
-                                  "bench": m.crafted, "text": " / ".join(m.lines), "tier_unclear": m.status != "matched"})
-            e.update(name=p.name, base=p.base_name, rarity=p.rarity, item_level=p.item_level, influences=p.influences,
-                     wants=wants, left_out=left_out, warnings=p.warnings)
+            import_item(g, parser, e)
         return {**out, "assumed_item_level": pob.ASSUMED_ITEM_LEVEL}
+
+    @app.post("/api/pob/item")
+    def pob_item(body: PobItemIn):
+        """One imported item read again after you corrected its text."""
+        e = {"text": body.text if pob.SEP in body.text else None, "item_level_assumed": "Item Level:" not in body.text}
+        if e["text"] is None:
+            try:
+                e["text"] = pob.to_clipboard(body.text)
+            except pob.PobError as err:
+                raise HTTPException(422, f"Cannot read this item text: {err}")
+        return import_item(gd(), ItemParser(gd()), e)
 
     @app.post("/api/builds")
     def save_build(body: BuildIn):
