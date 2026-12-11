@@ -35,8 +35,15 @@
 
 `backend/poeci/knowledge/importer.py`: `version.txt` plus 8 JSON files. The importer rejects invalid JSON and writes to a `.partial` folder first, so an interrupted download never corrupts the current snapshot.
 
+## Videos and posts for strategies (implemented)
+
+`backend/poeci/knowledge/sources.py`, endpoint `POST /api/sources/fetch`, button *Read it* in the strategy form. **Personal use only, at the user's request (2026-12-11):** YouTube's terms and Reddit's API rules do not allow automated reading; the user accepted that for this personal, never-shared tool. Limits we keep: one link at a time, only when you press the button; no login, no cookies, no getting around a block; nothing is published.
+
+- **YouTube:** the installed `yt-dlp` command reads the video details (title, channel, upload date, description) and the English captions (the author's first, then automatic). The video itself is never downloaded. Without captions, only the details come back.
+- **Reddit:** the post's public `.json` address with the app's User-Agent; title, author, date, text and the 8 best comments. In a test on 2026-12-11 Reddit refused it (403) without a login: then paste the post into Notes and press *Check pasted text* (`POST /api/sources/check`).
+- The text is then checked by `patch_check.py` (see `docs/STRATEGY_SOURCES.md`). Saved strategies stay in your own database (`data/`, never in Git).
+
 ## Planned
 
 - **GGG OAuth:** read-only scopes `account:stashes` and `account:characters` for your own inventory. This needs an app registration approved by GGG. Without it, inventory is entered manually.
-- **Reddit:** personal script app for reading posts and comments from submitted URLs.
 - **Trade links:** generated URLs that open the official trade site in your browser with a pre-filled query.

@@ -8,6 +8,7 @@
    - update `mechanics_registry.json` (statuses, notes, new mechanics, removals);
    - update `assumptions.json` if anything changed;
    - re-read the Harvest and beast pages linked in `craft_catalogue.json`, update it and `harvest_crafts.json`, then set its `reviewed_for_patch`;
+   - add the new patch to `patch_changes.json` (removed or changed things that old strategies and videos may rely on, with keywords), so saved strategies get the right status;
    - set `verified_for_patch` to the new patch and `last_reviewed` to today;
    - add an entry to `CHANGELOG.md`.
 5. **Hotfixes** (same major.minor): the data installs itself; run the tests. Read the hotfix notes for crafting changes.

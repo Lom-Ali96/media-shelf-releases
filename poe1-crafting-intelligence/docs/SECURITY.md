@@ -6,6 +6,7 @@
 - **External requests:**
   - only to the documented sources in DATA_SOURCES.md;
   - cached and rate-limited;
-  - with a User-Agent that contains no personal data.
+  - with a User-Agent that contains no personal data;
+  - exception, at the user's request for this personal tool: *Read it* (strategies) reads one YouTube video's captions or one Reddit post when you press it, which those sites' terms do not allow for tools. No login, no cookies, no getting around blocks (API_INTEGRATIONS.md).
 - **Untrusted content.** Pasted items and imported posts are treated as data. The UI escapes all text before display.
 - **Secrets.** Future API keys go in environment variables or the OS keyring, never in Git.

@@ -94,6 +94,7 @@
   .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12.5px; border: 1px solid var(--line); white-space: nowrap; }
   .pill.ok { color: var(--good); border-color: #3c6b3c; } .pill.part { color: var(--warn); border-color: #6b5326; }
   .pill.bad { color: var(--bad); border-color: #7a3a3a; }
+  details.outdated > summary { opacity: .55; } details.outdated > summary b { text-decoration: line-through; }
   .pill.no { color: var(--bad); border-color: #6b2f28; } .pill.exp { color: #c79be8; border-color: #563a6b; }
   ul.warnings { margin: 0; padding-left: 18px; } ul.warnings li { color: var(--warn); }
   .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; min-width: 60px; }
@@ -357,6 +358,10 @@
       </div>
       <div class="card">
         <h2 id="stFormTitle">Save a strategy</h2>
+        <div class="row"><label style="flex:1">From a video or post <input id="srcUrl" maxlength="2000" placeholder="YouTube or Reddit link"></label>
+          <button id="srcFetch">Read it</button><button id="srcRecipe" disabled title="Send the text to Recipes and suggest crafting steps">Use as crafting recipe</button>
+          <button id="srcCheck" title="Patch check and prices for the name, patch and notes below (e.g. a post you pasted)">Check pasted text</button></div>
+        <div id="srcOut" class="small" role="status"></div>
         <div class="row">
           <label>Name <input id="stName" size="30" maxlength="120"></label>
           <label>Patch <input id="stPatch" size="8" maxlength="20"></label>
@@ -2504,10 +2509,11 @@ function renderStrategies() {
   $("stSaved").innerHTML = saved.map(s => {
     const profit = s.cost_chaos != null && s.return_chaos != null ? s.return_chaos - s.cost_chaos : null;
     const perHour = profit != null && s.minutes ? profit * 60 / s.minutes : null;
-    return `<details><summary><button class="star" data-fav="${s.id}" title="${s.favourite ? "Remove from favourites" : "Add to favourites"}" aria-pressed="${s.favourite}">${s.favourite ? "★" : "☆"}</button>
-        <b>${esc(s.name)}</b> ${s.patch ? `<span class="pill">${esc(s.patch)}</span>` : ""} ${s.nodes.length ? `<span class="muted">${s.nodes.length} points</span>` : ""}
+    return `<details class="${s.status === "outdated" ? "outdated" : ""}"><summary><button class="star" data-fav="${s.id}" title="${s.favourite ? "Remove from favourites" : "Add to favourites"}" aria-pressed="${s.favourite}">${s.favourite ? "★" : "☆"}</button>
+        <b>${esc(s.name)}</b> ${s.patch ? `<span class="pill">${esc(s.patch)}</span>` : ""} ${statusPill(s.status)} ${s.nodes.length ? `<span class="muted">${s.nodes.length} points</span>` : ""}
         ${profit == null ? "" : `<span class="${profit < 0 ? "bad" : "good"}">${num(profit, 0)} c per map${perHour == null ? "" : `, ${num(perHour, 0)} c per hour${divine ? ` (${num(perHour / divine, 1)} div)` : ""}`}</span>
         <span class="muted small">your estimate from ${esc(s.updated_at.slice(0, 10))}</span>`}</summary>
+      ${patchReport(s.status_reasons, s.changes)}
       ${s.setup ? `<p>${esc(s.setup)}</p>` : ""}${s.notes ? `<p style="white-space:pre-line">${esc(s.notes)}</p>` : ""}${s.source_url ? `<p>${link(s.source_url, "source")}</p>` : ""}
       <div class="row"><button data-open="${s.id}">Open and change</button><button data-del="${s.id}">Delete</button></div></details>`;
   }).join("") || '<p class="muted">Nothing saved here yet. Build a tree, fill in the form at the bottom and save.</p>';
@@ -2577,6 +2583,46 @@ function threadSum() {
 
 // ---- saving
 const stMsg = (text, cls = "good") => { $("stMsg").innerHTML = `<span class="${cls}">${esc(text)}</span>`; };
+const STATUS_PILL = {viable: ["ok", "Still works"], needs_review: ["part", "Check for this patch"], outdated: ["bad", "No longer works"]};
+const statusPill = (st) => STATUS_PILL[st] ? `<span class="pill ${STATUS_PILL[st][0]}">${STATUS_PILL[st][1]}</span>` : "";
+const patchReport = (reasons, changes) => (reasons?.length ? `<ul class="small">${reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "")
+  + (changes?.length ? `<p class="small"><b>Changed since then:</b></p><ul class="small">${changes.map(c =>
+      `<li><span class="${c.effect === "outdated" ? "bad" : "warn"}">${esc(c.patch)}</span> (“${esc(c.keyword)}”): ${esc(c.change)} ${link(c.source, "patch notes")}</li>`).join("")}</ul>` : "");
+let srcText = "";
+$("srcFetch").onclick = async () => {
+  const url = $("srcUrl").value.trim();
+  if (!/^https?:\/\/\S+$/.test(url)) { $("srcOut").innerHTML = '<span class="bad">Paste a YouTube or Reddit link first.</span>'; return $("srcUrl").focus(); }
+  $("srcFetch").disabled = true; $("srcOut").textContent = "Reading… (a long video takes up to a minute)";
+  try {
+    const r = await api("/api/sources/fetch", {method: "POST", body: JSON.stringify({url})});
+    srcText = r.text; $("srcRecipe").disabled = !r.text;
+    const priced = r.items.map(i => i.chaos == null ? i.name : `${i.name} (${num(i.chaos, 1)} c)`);
+    openStrategy(null);
+    $("stName").value = r.title.slice(0, 120); $("stPatch").value = r.patch || ""; $("stUrl").value = r.url;
+    $("stSetup").value = priced.join(", ").slice(0, 2000);
+    $("stNotes").value = `${r.kind === "youtube" ? "Video" : "Post"} by ${r.author}, ${r.date}${r.minutes ? `, ${r.minutes} min` : ""}. Patch: ${r.patch || "unknown"} (${r.patch_reason}).\n`
+      + `Check for ${r.current_patch}: ${STATUS_PILL[r.check.status][1]}. ${r.check.reasons.join(" ")}\n\n`
+      + (r.text ? `${r.kind === "youtube" ? "Transcript" : "Text"}:\n${r.text}` : "This video has no English captions: write the steps yourself.").slice(0, 19000);
+    $("srcOut").innerHTML = `${statusPill(r.check.status)} <b>${esc(r.title)}</b> by ${esc(r.author)}, ${esc(r.date)} · patch ${esc(r.patch || "unknown")} <span class="muted">(${esc(r.patch_reason)})</span>
+      ${patchReport(r.check.reasons, r.check.changes)}
+      <p>${r.items.length ? `Items named: ${esc(priced.join(", "))}.` : "No item names found in the text."} The form below is filled in: check it, write the steps in your own words, then save.</p>`;
+  } catch (e) { $("srcOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  finally { $("srcFetch").disabled = false; }
+};
+$("srcCheck").onclick = async () => {
+  const text = $("stNotes").value.trim();
+  if (!text) { $("srcOut").innerHTML = '<span class="bad">Paste the post or guide text into Notes first.</span>'; return $("stNotes").focus(); }
+  try {
+    const r = await api("/api/sources/check", {method: "POST", body: JSON.stringify({title: $("stName").value.trim(), text, patch: $("stPatch").value.trim()})});
+    srcText = text; $("srcRecipe").disabled = false;
+    const priced = r.items.map(i => i.chaos == null ? i.name : `${i.name} (${num(i.chaos, 1)} c)`);
+    if (!$("stPatch").value.trim() && r.patch) $("stPatch").value = r.patch;
+    if (!$("stSetup").value.trim()) $("stSetup").value = priced.join(", ").slice(0, 2000);
+    $("srcOut").innerHTML = `${statusPill(r.check.status)} patch ${esc(r.patch || "unknown")} <span class="muted">(${esc(r.patch_reason)})</span>
+      ${patchReport(r.check.reasons, r.check.changes)}<p>${r.items.length ? `Items named: ${esc(priced.join(", "))}.` : "No item names found in the text."}</p>`;
+  } catch (e) { $("srcOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$("srcRecipe").onclick = () => { $("rxText").value = srcText.replace(/^\[\d+:\d\d\] /gm, "").slice(0, 20000); showTab("recipes"); $("rxSuggest").click(); };
 const ST_FIELDS = {stName: "name", stPatch: "patch", stSetup: "setup", stNotes: "notes", stUrl: "source_url", stCost: "cost_chaos", stReturn: "return_chaos", stMinutes: "minutes"};
 async function refreshSaved() { strat = await api("/api/strategies"); renderStrategies(); }
 function openStrategy(s) {

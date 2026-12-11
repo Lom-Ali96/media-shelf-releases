@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections import Counter
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,7 +29,7 @@ from ..engine.modpool import eligible_pool
 from ..engine.planner import BenchCraft, Want, describe_step, plan_routes, simulate_recipe, worst_accepted_mods
 from ..engine.recipe import STATES, Condition, cost_of, recipe_from_json, start_item
 from ..engine.simulate import ModRequirement, Target, exact_next_mod_probability, simulate_repeat_until, wilson_interval
-from ..knowledge import act_route, atlas, catalogue, importer, parts, patchnotes, sheet
+from ..knowledge import act_route, atlas, catalogue, importer, parts, patch_check, patchnotes, sheet, sources
 from ..knowledge.coverage import coverage_report
 from ..knowledge.gamedata import GameData
 from ..market import poeninja, trade
@@ -224,6 +225,14 @@ class StrategyIn(BaseModel):
     minutes: float | None = Field(None, gt=0)
     favourite: bool = False
 
+class SourceIn(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+
+class SourceTextIn(BaseModel):
+    title: str = Field("", max_length=300)
+    text: str = Field(min_length=1, max_length=50_000)
+    patch: str = Field("", max_length=20)
+
 class AtlasLinkIn(BaseModel):
     link: str = Field("", max_length=4000)
     nodes: list[str] = Field(default_factory=list, max_length=2000)
@@ -309,6 +318,10 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             s["warnings"].append(f"New patch {', '.join(s['patch_notes']['newer_patches'])}: the crafting rules in this app were checked for {versions.load_registry()['verified_for_patch']}. Game data and prices update by themselves; rules and guides need a check.")
         if not s["league"]:
             s["warnings"].append("No league selected (Settings). Market prices are per league.")
+        review = Counter(x["status"] for x in saved_strategies() if x["status"] in ("outdated", "needs_review"))
+        if review:
+            s["warnings"].append(f"Saved strategies: {review['outdated']} no longer work and {review['needs_review']} need a check "
+                                 f"for patch {current_patch()} (Farming & Strategies).")
         if st.gd:
             s["game_data"] = st.gd.summary()
         return s
@@ -1111,10 +1124,51 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         return {"deleted": nid}
 
     # ------------------------------------------------------------ strategies, atlas tree, acts
+    def current_patch() -> str:
+        """The newest patch: the one the rules were checked for, or a newer one from the official notes."""
+        return max([versions.load_registry()["verified_for_patch"], *patch_notes()["newer_patches"]], key=patch_check.ptuple)
+
+    def saved_strategies() -> list[dict]:
+        """Saved strategies with their patch check (only those with a patch: without one there is nothing to compare)."""
+        out = []
+        for r in st.conn.execute("SELECT * FROM strategies ORDER BY favourite DESC, updated_at DESC, id DESC"):
+            d = {**dict(r), "nodes": json.loads(r["nodes"]), "favourite": bool(r["favourite"])}
+            c = patch_check.check(f"{d['name']}\n{d['setup']}\n{d['notes']}", d["patch"], current_patch()) \
+                if re.fullmatch(r"3\.\d+", d["patch"] or "") else {"status": None, "reasons": [], "changes": []}
+            out.append({**d, "status": c["status"], "status_reasons": c["reasons"], "changes": c["changes"]})
+        return out
+
+    def source_review(title: str, text: str, when: str) -> dict:
+        """Patch, named items with today's prices and the still-viable check for a video, post or pasted text."""
+        g, lg = gd(), league()
+        notes = json.loads(db.get_setting(st.conn, "patch_notes", "[]"))
+        patch, how = patch_check.patch_of_source(title, text, when, notes)
+        c = patch_check.check(f"{title}\n{text}", patch, current_patch())
+        if unknown := patch_check.unknown_scarabs(g, text):
+            c["reasons"].append("Not in today's game data (removed, renamed or a caption typo): " + ", ".join(unknown))
+            c["status"] = "needs_review" if c["status"] == "viable" else c["status"]
+        items = [{"name": n, "chaos": (p or {}).get("chaos_value")} for n in patch_check.items_in(g, f"{title}\n{text}")
+                 for p in [poeninja.price_of(st.conn, lg, n) if lg else None]]
+        return {"patch": patch, "patch_reason": how, "current_patch": current_patch(), "items": items, "check": c}
+
+    @app.post("/api/sources/fetch")
+    def source_fetch(body: SourceIn):
+        """Captions of a YouTube video or a Reddit post (one link, when the user asks), checked for today's patch."""
+        try:
+            src = sources.fetch(body.url)
+        except sources.SourceError as e:
+            raise HTTPException(422, str(e))
+        return {**src, **source_review(src["title"], f"{src['text']}\n{src.get('description', '')}", src["date"])}
+
+    @app.post("/api/sources/check")
+    def source_check(body: SourceTextIn):
+        """The same check for text you pasted yourself (e.g. a Reddit post Reddit would not give the app)."""
+        return source_review(body.title, f"{body.patch}\n{body.text}" if body.patch else body.text, "")
+
     @app.get("/api/strategies")
     def strategies():
         """Your saved strategies, our starter texts with today's prices, and the Thread and boss tables."""
-        saved = [{**dict(r), "nodes": json.loads(r["nodes"]), "favourite": bool(r["favourite"])} for r in st.conn.execute("SELECT * FROM strategies ORDER BY favourite DESC, updated_at DESC, id DESC")]
+        saved = saved_strategies()
         info = json.loads(STRATEGIES.read_text(encoding="utf-8"))
         for s in info["starters"]:
             s["chaos"] = chaos_of(s["uses"]) if s["uses"] else None

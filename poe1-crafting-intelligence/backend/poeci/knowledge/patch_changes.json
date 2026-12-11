@@ -1,0 +1,31 @@
+{
+ "_source": "Hand-checked list of game changes that can make an older strategy or craft wrong. Each entry names the patch and where it was read. 'outdated' = the method cannot work any more; 'review' = it may still work but something changed.",
+ "patches": {
+  "3.30": {
+   "notes_url": "https://www.pathofexile.com/forum/view-forum/patch-notes",
+   "read": "3.30.0 patch notes via the patchbot.io mirror, 2026-11-26 (docs/MECHANICS_3_30.md)",
+   "changes": [
+    {"keywords": ["harvest", "lifeforce", "sacred grove", "horticrafting"], "effect": "review",
+     "change": "Harvest is now Sacred Flora inside maps. Resistance swaps cost 300 + 300 lifeforce of two types; damage swaps also need 1 Crystallised Rancour. The fragment-conversion craft was removed."},
+    {"keywords": ["beastcraft", "bestiary", "einhar", "yellow beast", "red beast", "menagerie"], "effect": "review",
+     "change": "Beastcrafting no longer needs yellow beasts; flask-mod recipes need a red beast."},
+    {"keywords": ["orb of binding", "orbs of binding"], "effect": "outdated",
+     "change": "Orbs of Binding can no longer be obtained."},
+    {"keywords": ["orb of chance", "orbs of chance", "chance orb", "chance spam", "chancing"], "effect": "review",
+     "change": "Orbs of Chance are rarer with a much higher unique chance; bench options that cost Chance now cost Alteration."},
+    {"keywords": ["prefixes cannot be changed", "suffixes cannot be changed", "lock prefixes", "lock suffixes", "metamod", "meta craft", "meta-craft"], "effect": "review",
+     "change": "Locks changed: '1/2 Prefix (Suffix) Modifier(s) cannot be changed' are new bench crafts (1 / 2 Divine Orbs); full locks cost 4 Divine + 1 Sacred (weapons), 4 Divine + 4 Blessed (armour, quivers) or 4 Divine + 8 Exalted (jewellery), recipe from Nightmare Maps."},
+    {"keywords": ["cannot roll attack", "cannot roll caster"], "effect": "review",
+     "change": "'Cannot roll Attack/Caster Modifiers' no longer protects modifiers from Orbs of Annulment."},
+    {"keywords": ["recombinator"], "effect": "review",
+     "change": "Recombinators: the result has the item level of the selected input base; not usable on corrupted items; inputs with 1-3 prefixes or suffixes in total give fewer on average."},
+    {"keywords": ["double corrupt", "altar of corruption", "lapidary lens", "vaal temple"], "effect": "review",
+     "change": "Double corruption: the Altar of Corruption and the Lapidary Lens can corrupt an item a second time; the Lens can destroy it."},
+    {"keywords": ["essence of trickery"], "effect": "review",
+     "change": "New Essence of Trickery."},
+    {"keywords": ["gwennen", "gamble", "broken circle"], "effect": "review",
+     "change": "Gwennen's crafting is a coin flip between two options of a chosen set, paid with Broken Circle Artifacts; no option list or odds are published."}
+   ]
+  }
+ }
+}

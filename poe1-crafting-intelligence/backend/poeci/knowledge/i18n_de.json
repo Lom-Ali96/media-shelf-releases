@@ -1765,9 +1765,48 @@
 "Realistic estimate": "Realistische Schätzung",
 "Uncertain estimate": "Unsichere Schätzung",
 "Not realistic": "Nicht realistisch",
-"No realistic route found": "Keine realistische Route gefunden"
+"No realistic route found": "Keine realistische Route gefunden",
+"From a video or post": "Aus einem Video oder Beitrag",
+"YouTube or Reddit link": "YouTube- oder Reddit-Link",
+"Read it": "Einlesen",
+"Use as crafting recipe": "Als Crafting-Rezept nutzen",
+"Send the text to Recipes and suggest crafting steps": "Text an Rezepte schicken und Crafting-Schritte vorschlagen",
+"Still works": "Funktioniert noch",
+"Check for this patch": "Für diesen Patch prüfen",
+"No longer works": "Funktioniert nicht mehr",
+"Changed since then:": "Seitdem geändert:",
+"patch notes": "Patch Notes",
+"Paste a YouTube or Reddit link first.": "Zuerst einen YouTube- oder Reddit-Link einfügen.",
+"Reading… (a long video takes up to a minute)": "Wird gelesen… (ein langes Video dauert bis zu einer Minute)",
+"No item names found in the text.": "Keine Gegenstandsnamen im Text gefunden.",
+"The form below is filled in: check it, write the steps in your own words, then save.": "Das Formular unten ist ausgefüllt: prüfen, die Schritte in eigenen Worten schreiben, dann speichern.",
+"Paste a YouTube video link or a Reddit post link (reddit.com/r/.../comments/...).": "Einen YouTube-Video-Link oder einen Reddit-Beitragslink einfügen (reddit.com/r/.../comments/...).",
+"Reddit refused the request (it limits tools without a login). Copy the post into Notes and press Check pasted text.": "Reddit hat die Anfrage abgelehnt (es begrenzt Programme ohne Anmeldung). Den Beitrag in die Notizen kopieren und „Eingefügten Text prüfen“ drücken.",
+"Check pasted text": "Eingefügten Text prüfen",
+"Patch check and prices for the name, patch and notes below (e.g. a post you pasted)": "Patch-Prüfung und Preise für Name, Patch und Notizen unten (z. B. ein eingefügter Beitrag)",
+"Paste the post or guide text into Notes first.": "Zuerst den Text des Beitrags oder Guides in die Notizen einfügen."
 },
 "patterns": [
+[
+"Made for patch (\\d+\\.\\d+); the game is now (\\d+\\.\\d+)\\.",
+"Gemacht für Patch {1}; das Spiel ist jetzt bei {2}."
+],
+[
+"The patch it was made for is unknown: check it against (\\d+\\.\\d+)\\.",
+"Für welchen Patch es gemacht wurde, ist unbekannt: gegen {1} prüfen."
+],
+[
+"Items named: (.*)\\.",
+"Genannte Gegenstände: {1}."
+],
+[
+"Not in today's game data \\(removed, renamed or a caption typo\\): (.*)",
+"Nicht in den heutigen Spieldaten (entfernt, umbenannt oder Tippfehler in den Untertiteln): {1}"
+],
+[
+"Saved strategies: (\\d+) no longer work and (\\d+) need a check for patch (\\d+\\.\\d+) \\(Farming & Strategies\\)\\.",
+"Gespeicherte Strategien: {1} funktionieren nicht mehr und {2} müssen für Patch {3} geprüft werden (Farming & Strategien)."
+],
 [
 " ?with the methods the app can simulate: the routes below are rough estimates\\. Relax a tier, untick a mod, start from a base that already has a wanted mod \\(fractured\\), or buy the item\\.",
 " mit den Methoden, die die App simulieren kann: die Routen unten sind grobe Schätzungen. Lockere eine Stufe, wähle einen Mod ab, starte mit einer Basis, die schon einen gewünschten Mod hat (fractured), oder kaufe das Item."
