@@ -27,8 +27,8 @@ class ItemState:
     corrupted: bool = False
     synthesised: bool = False
     quality: int = 0
-    sockets: str = ""
-    extra_implicits: tuple[str, ...] = ()  # corrupted implicits found on a pasted item (mod ids); no crafting method here adds or keeps track of them  # as the copied item shows them ("R-G-B W"); "" = not known. The crafting methods here never change them.
+    sockets: str = ""  # as the copied item shows them ("R-G-B W"); "" = not known. The crafting methods here never change them.
+    extra_implicits: tuple[str, ...] = ()  # corrupted implicits found on a pasted item (mod ids); no crafting method adds them
     exarch: str | None = None  # Searing Exarch implicit (mod id), from Eldritch Embers
     eater: str | None = None   # Eater of Worlds implicit (mod id), from Eldritch Ichors
     guarded: frozenset[str] = frozenset()  # mod ids a partial lock protects during one action (set by actions.apply)

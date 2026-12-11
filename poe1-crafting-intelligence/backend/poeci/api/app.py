@@ -976,7 +976,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 routes.append(route)
         lg = league()
         out = _price_routes(st.conn, lg, routes)
-        out.sort(key=lambda d: (d["expected_chaos"] is None, d["expected_chaos"] or d["at_least_chaos"] or float("inf")))
+        out = _rank(out)
         divine = poeninja.price_of(st.conn, lg, "Divine Orb") if lg else None
         base_price = poeninja.price_of(st.conn, lg, b.game_name) if lg else None
         trade_url, trade_notes = None, []
@@ -998,6 +998,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
                 "influences": sorted(infl), "wants_text": wants_text, "game_version": g.version,
                 "prices_as_of": versions.status(st.conn, g.version).get("latest_market_update"),
                 "trade_url": trade_url, "trade_notes": trade_notes, "saved_sale_chaos": saved["sale_chaos"] if saved else None,
+                "not_modelled": [f"{n} ({why})" for n, why in NOT_MODELLED],
                 "rules_verified_for_current_data": versions.status(st.conn, g.version)["rules_verified_for_current_data"]}
 
     # ------------------------------------------------------------ community / saved recipes
@@ -1212,8 +1213,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             try:
                 routes = plan_routes(g, b.id, body.item_level, [Want(w.mod_type, w.max_tier, w.bench, w.implicit) for w in body.wants],
                                      influences=infl, budget_s=body.budget_s)
-                priced = _price_routes(st.conn, league(), routes)
-                priced.sort(key=lambda d: (d["expected_chaos"] is None, d["expected_chaos"] or d["at_least_chaos"] or float("inf")))
+                priced = _rank(_price_routes(st.conn, league(), routes))
                 out.update(app_best=priced[0] if priced else None, app_routes=len(priced))
             except InvalidAction as e:
                 out["compare_error"] = str(e)
@@ -1499,6 +1499,16 @@ def _try_recipe(g: GameData, start: ItemState, wants: list[Want], r: dict, seed:
         return None
 
 
+FEASIBLE_RANK = {"realistic": 0, "rough": 1, "not realistic": 2}
+
+
+def _rank(priced: list[dict]) -> list[dict]:
+    """Realistic routes first, then rough estimates (those from fewer than 5 successes last), then not
+    realistic; each group cheapest first."""
+    return sorted(priced, key=lambda d: (FEASIBLE_RANK.get(d["feasibility"], 2), d["successes"] < 5, d["expected_chaos"] is None,
+                                         d["expected_chaos"] or d["at_least_chaos"] or float("inf")))
+
+
 def _price_routes(conn, lg: str, routes: list) -> list[dict]:
     """Route dataclasses -> dicts with chaos prices (expected, range, minimum) and missing price names."""
     prices: dict[str, dict | None] = {}
@@ -1525,7 +1535,8 @@ def _price_routes(conn, lg: str, routes: list) -> list[dict]:
 
 
 def _plan_key(body: PlanIn) -> str:
-    wants = sorted((w.mod_type, w.max_tier, w.bench) for w in body.wants)
+    # implicit wants get an extra marker, so keys of plans saved before stay the same
+    wants = sorted((w.mod_type, w.max_tier, w.bench) + (("implicit",) if w.implicit else ()) for w in body.wants)
     raw = json.dumps([body.base, body.item_level, sorted(i.lower() for i in body.influences), wants])
     return hashlib.sha1(raw.encode()).hexdigest()[:16]
 

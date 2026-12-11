@@ -66,10 +66,27 @@ def test_costs(gd):
 
 def test_planner_offers_harvest_and_lock_routes(gd):
     wants = [Want("IncreasedLife", 3), Want("FireResistance", 2)]
-    names = [r.name for r in plan_routes(gd, RING, 84, wants, budget_s=0.1)]
-    assert "Harvest reforge: fire (experimental)" in names
-    assert "Cheap 1-prefix lock, scour, exalt" in names
-    assert "Lock prefixes, scour, exalt" in names and "Lock suffixes, scour, exalt" not in names  # no suffix lock in test data
+    routes = {r.name: r for r in plan_routes(gd, RING, 84, wants, budget_s=0.1)}
+    assert "Harvest reforge: fire (experimental)" in routes
+    staged = [n for n in routes if n.startswith("Prefixes first (Essence)")]
+    assert {"Prefixes first (Essence), lock, Chaos Orb", "Prefixes first (Essence), partial lock, Orb of Scouring, then Exalted Orbs",
+            "Prefixes first (Essence), lock, Harvest: reforge with a fire modifier"} <= set(staged)
+    assert not any(n.startswith("Suffixes first") for n in routes)  # no suffix lock in the test data
+    r = routes["Prefixes first (Essence), lock, Chaos Orb"]
+    assert r.successes and r.expected_units["Deafening Essence of Test"] > 0 and r.expected_units["Chaos Orb"] > 0
+    assert r.feasibility in ("realistic", "rough") and r.notes[-1].startswith(("Stage 1:", "Rough estimate"))
+    assert all(x.feasibility == ("realistic" if x.successes >= 30 else "rough" if x.successes else "not realistic")
+               for x in routes.values() if not x.name.startswith("Prefixes first"))
+
+
+def test_unrealistic_routes_are_never_ranked_first():
+    from poeci.api.app import _rank
+    routes = [{"feasibility": "not realistic", "successes": 0, "expected_chaos": None, "at_least_chaos": 5},
+              {"feasibility": "rough", "successes": 1, "expected_chaos": 100, "at_least_chaos": None},
+              {"feasibility": "rough", "successes": 12, "expected_chaos": 900, "at_least_chaos": None},
+              {"feasibility": "realistic", "successes": 40, "expected_chaos": 1000, "at_least_chaos": None}]
+    assert [(d["feasibility"], d["successes"]) for d in _rank(routes)] == [
+        ("realistic", 40), ("rough", 12), ("rough", 1), ("not realistic", 0)]
 
 
 def test_fracture_swap_and_same_type_reforge(gd):

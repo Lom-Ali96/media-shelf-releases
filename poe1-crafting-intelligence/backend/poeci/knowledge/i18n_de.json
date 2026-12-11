@@ -1761,9 +1761,153 @@
 "Add implicit": "Implizit hinzufügen",
 "Eldritch implicits cannot be added to Shaper, Elder or conqueror items": "Eldritch-Implizite gehen nicht auf Shaper-, Elder- oder Eroberer-Items",
 "choose at least one wanted prefix or suffix (Eldritch implicits alone need no route)": "Wähle mindestens ein gewünschtes Präfix oder Suffix (nur Eldritch-Implizite brauchen keine Route)",
-"Embers and Ichors give tiers 1 to 4 (Lesser to Exceptional): choose one of those": "Embers und Ichors geben Stufe 1 bis 4 (Lesser bis Exceptional): wähle eine davon"
+"Embers and Ichors give tiers 1 to 4 (Lesser to Exceptional): choose one of those": "Embers und Ichors geben Stufe 1 bis 4 (Lesser bis Exceptional): wähle eine davon",
+"Realistic estimate": "Realistische Schätzung",
+"Uncertain estimate": "Unsichere Schätzung",
+"Not realistic": "Nicht realistisch",
+"No realistic route found": "Keine realistische Route gefunden"
 },
 "patterns": [
+[
+" ?with the methods the app can simulate: the routes below are rough estimates\\. Relax a tier, untick a mod, start from a base that already has a wanted mod \\(fractured\\), or buy the item\\.",
+" mit den Methoden, die die App simulieren kann: die Routen unten sind grobe Schätzungen. Lockere eine Stufe, wähle einen Mod ab, starte mit einer Basis, die schon einen gewünschten Mod hat (fractured), oder kaufe das Item."
+],
+[
+" ?with the methods the app can simulate\\. Relax a tier, untick a mod, start from a base that already has a wanted mod \\(fractured\\), or buy the item\\.",
+" mit den Methoden, die die App simulieren kann. Lockere eine Stufe, wähle einen Mod ab, starte mit einer Basis, die schon einen gewünschten Mod hat (fractured), oder kaufe das Item."
+],
+[
+"Stage 1: (\\d+) hits in (\\d+) simulated uses \\(about (\\d+) uses each\\)\\. Stage 2: (\\d+) of (\\d+) simulated runs finished; (\\d+) lost a wanted prefix and went back to stage 1\\.",
+"Stufe 1: {1} Treffer in {2} simulierten Nutzungen (etwa {3} pro Treffer). Stufe 2: {4} von {5} simulierten Durchläufen fertig; {6} verloren ein gewünschtes Präfix und mussten zurück zu Stufe 1."
+],
+[
+"Stage 1: (\\d+) hits in (\\d+) simulated uses \\(about (\\d+) uses each\\)\\. Stage 2: (\\d+) of (\\d+) simulated runs finished; (\\d+) lost a wanted suffix and went back to stage 1\\.",
+"Stufe 1: {1} Treffer in {2} simulierten Nutzungen (etwa {3} pro Treffer). Stufe 2: {4} von {5} simulierten Durchläufen fertig; {6} verloren ein gewünschtes Suffix und mussten zurück zu Stufe 1."
+],
+[
+"(\\d+)\\. Prefixes first \\((.+)\\), partial lock, (.+)",
+"{1}. Präfixe zuerst ({2}), Teilsperre, {3}"
+],
+[
+"(\\d+)\\. Prefixes first \\((.+)\\), lock, (.+)",
+"{1}. Präfixe zuerst ({2}), Sperre, {3}"
+],
+[
+"Prefixes first \\((.+)\\), partial lock, (.+)",
+"Präfixe zuerst ({1}), Teilsperre, {2}"
+],
+[
+"Prefixes first \\((.+)\\), lock, (.+)",
+"Präfixe zuerst ({1}), Sperre, {2}"
+],
+[
+"(\\d+)\\. Suffixes first \\((.+)\\), partial lock, (.+)",
+"{1}. Suffixe zuerst ({2}), Teilsperre, {3}"
+],
+[
+"(\\d+)\\. Suffixes first \\((.+)\\), lock, (.+)",
+"{1}. Suffixe zuerst ({2}), Sperre, {3}"
+],
+[
+"Suffixes first \\((.+)\\), partial lock, (.+)",
+"Suffixe zuerst ({1}), Teilsperre, {2}"
+],
+[
+"Suffixes first \\((.+)\\), lock, (.+)",
+"Suffixe zuerst ({1}), Sperre, {2}"
+],
+[
+"(.+): rerolls the prefixes; the lock goes away with them \\(stop exalting when the free prefix slots are fewer than the wanted prefixes still missing\\)",
+"{1}: würfelt die Präfixe neu; die Sperre verschwindet mit ihnen (keine Exalted Orbs mehr, wenn weniger freie Präfix-Plätze da sind als gewünschte Präfixe fehlen)"
+],
+[
+"(.+): rerolls the suffixes; the lock goes away with them \\(stop exalting when the free suffix slots are fewer than the wanted suffixes still missing\\)",
+"{1}: würfelt die Suffixe neu; die Sperre verschwindet mit ihnen (keine Exalted Orbs mehr, wenn weniger freie Suffix-Plätze da sind als gewünschte Suffixe fehlen)"
+],
+[
+"(.+) until the wanted prefixes appear \\(and a free (prefix|suffix) slot for the lock\\)",
+"{1}, bis die gewünschten Präfixe da sind (und ein freier Platz für die Sperre)"
+],
+[
+"Bench craft '(.+)' \\((.+)\\): your prefixes stay; with more prefixes than the lock covers, the game protects random ones, so a wanted one can be lost",
+"Werkbank: '{1}' ({2}): deine Präfixe bleiben; bei mehr Präfixen als die Sperre abdeckt, schützt das Spiel zufällige, ein gewünschtes kann also verloren gehen"
+],
+[
+"Bench craft '(.+)' \\((.+)\\): your prefixes stay",
+"Werkbank: '{1}' ({2}): deine Präfixe bleiben"
+],
+[
+"(.+): rerolls the prefixes; the lock goes away with them",
+"{1}: würfelt die Präfixe neu; die Sperre verschwindet mit ihnen"
+],
+[
+"Not all wanted prefixes yet: craft the lock again and repeat the step before",
+"Noch nicht alle gewünschten Präfixe: Sperre neu herstellen und den Schritt davor wiederholen"
+],
+[
+"No free prefix slot for the lock: Orb of Annulment until one is free; if it removes a wanted (prefix|suffix), go back to the first step \\(same item\\)",
+"Kein freier Präfix-Platz für die Sperre: Orb of Annulment, bis einer frei ist; entfernt er ein gewünschtes Suffix, zurück zum ersten Schritt (gleiches Item)"
+],
+[
+"(.+) until the wanted suffixes appear \\(and a free (prefix|suffix) slot for the lock\\)",
+"{1}, bis die gewünschten Suffixe da sind (und ein freier Platz für die Sperre)"
+],
+[
+"Bench craft '(.+)' \\((.+)\\): your suffixes stay; with more suffixes than the lock covers, the game protects random ones, so a wanted one can be lost",
+"Werkbank: '{1}' ({2}): deine Suffixe bleiben; bei mehr Suffixen als die Sperre abdeckt, schützt das Spiel zufällige, ein gewünschtes kann also verloren gehen"
+],
+[
+"Bench craft '(.+)' \\((.+)\\): your suffixes stay",
+"Werkbank: '{1}' ({2}): deine Suffixe bleiben"
+],
+[
+"(.+): rerolls the suffixes; the lock goes away with them",
+"{1}: würfelt die Suffixe neu; die Sperre verschwindet mit ihnen"
+],
+[
+"Not all wanted suffixes yet: craft the lock again and repeat the step before",
+"Noch nicht alle gewünschten Suffixe: Sperre neu herstellen und den Schritt davor wiederholen"
+],
+[
+"No free suffix slot for the lock: Orb of Annulment until one is free; if it removes a wanted (prefix|suffix), go back to the first step \\(same item\\)",
+"Kein freier Suffix-Platz für die Sperre: Orb of Annulment, bis einer frei ist; entfernt er ein gewünschtes Präfix, zurück zum ersten Schritt (gleiches Item)"
+],
+[
+"Each miss costs another lock \\((.+)\\); the cost shown includes them\\.",
+"Jeder Fehlversuch kostet eine neue Sperre ({1}); die gezeigten Kosten enthalten sie."
+],
+[
+"Stage 1: (\\d+) hits in (\\d+) simulated uses \\(about (\\d+) uses each\\)\\. Stage 2: (\\d+) of (\\d+) simulated runs finished\\.",
+"Stufe 1: {1} Treffer in {2} simulierten Nutzungen (etwa {3} pro Treffer). Stufe 2: {4} von {5} simulierten Durchläufen fertig."
+],
+[
+"Rough estimate \\(about ±(\\d+)%\\): too few simulated hits for a firm number\\.",
+"Grobe Schätzung (etwa ±{1} %): zu wenige simulierte Treffer für eine feste Zahl."
+],
+[
+"Stage 1 never succeeded in (\\d+) simulated uses: below (.+) per use \\(95%\\)\\. Relax tiers or untick mods\\.",
+"Stufe 1 hat in {1} simulierten Nutzungen nie geklappt: unter {2} pro Nutzung (95 %). Stufen lockern oder Mods abwählen."
+],
+[
+"Stage 2 never finished in (\\d+) simulated runs \\(each starts on a finished stage 1\\)\\.",
+"Stufe 2 wurde in {1} simulierten Durchläufen nie fertig (jeder beginnt mit fertiger Stufe 1)."
+],
+[
+"Not realistic \\((\\d+)\\): no simulated try succeeded, so only a minimum cost is known",
+"Nicht realistisch ({1}): kein simulierter Versuch hat geklappt, nur Mindestkosten sind bekannt"
+],
+[
+"Chance per try ([\\d.,]+%) \\(95% CI ([\\d.,]+%) – ([\\d.,]+%)\\), (.+) tries simulated, about (.+) tries per finished item\\.(.*)",
+"Chance pro Versuch {1} (95-%-KI {2} – {3}), {4} Versuche simuliert, etwa {5} Versuche pro fertigem Item.{6}"
+],
+[
+"Chance per try ([\\d.,]+%) \\(95% CI ([\\d.,]+%) – ([\\d.,]+%)\\), (.+) tries simulated\\.(.*)",
+"Chance pro Versuch {1} (95-%-KI {2} – {3}), {4} Versuche simuliert.{5}"
+],
+[
+"Compared: Chaos, essences, fossils, Harvest reforges, Alteration/Regal/Exalted Orbs, routes that finish one side first and lock it on the bench \\(with Annulments when needed\\), fracturing and Eldritch implicits\\. Not modelled, so a cheaper route may exist: (.+); beast swaps are in Craft but not in these routes\\. Costs are expected values: you can be luckier or unluckier\\.",
+"Verglichen: Chaos, Essenzen, Fossilien, Harvest-Reforges, Alteration/Regal/Exalted Orbs, Routen, die erst eine Seite fertig machen und sie an der Werkbank sperren (bei Bedarf mit Annulments), Fracturing und Eldritch-Implizite. Nicht modelliert, daher kann es eine günstigere Route geben: {1}; Beast-Tausch gibt es in Craft, aber nicht in diesen Routen. Kosten sind Erwartungswerte: du kannst mehr oder weniger Glück haben."
+],
 [
 "(Searing Exarch|Eater of Worlds) implicit, (\\w+) \\(tier (\\d+) of (\\d+)\\), dominant",
 "{1}-Implizit, {2} (Stufe {3} von {4}), dominant"

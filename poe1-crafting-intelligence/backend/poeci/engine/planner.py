@@ -1,25 +1,32 @@
-"""Route planner: rank standard crafting methods for a target by expected cost.
+"""Route planner: rank crafting methods for a target by expected cost.
 
-A *route* is one well-known method built only from actions in actions.ACTIONS
-(no invented mechanics). Each route is simulated as independent *tries*; a try
-ends in success or failure, and a failed try is repeated from scratch. By
-Wald's identity the expected currency spent until the first success is
+A *route* is a method built only from actions in actions.ACTIONS (no invented
+mechanics). Each route is simulated as independent *tries*; a try ends in
+success or failure, and a failed try is repeated from scratch. By Wald's
+identity the expected currency spent until the first success is
 (currency used over all tries) / (successful tries).
 
 Routes:
-  * Alchemy, then Chaos spam
-  * Essence spam (one route per essence that guarantees a wanted mod)
-  * Fossil spam and Harvest tag-reforge spam (experimental)
-  * Lock prefixes/suffixes, scour, exalt and Fracture-then-Chaos (multi-step
-    recipes, engine/recipe.py)
-  * Transmute + Alteration/Augmentation for up to 1 prefix + 1 suffix,
-    Regal, then Exalted Orbs (scour and restart on failure)
+  * Staged (keeps progress): one side (prefixes or suffixes) first with an
+    essence, a Harvest tag reforge or Chaos; lock it on the bench (full lock,
+    or the cheaper 1/2-modifier lock); then reroll the other side with Chaos,
+    a Harvest tag reforge, or scour + Exalted Orbs, re-crafting the lock after
+    each miss. If that side fills up without the wanted mods, an Orb of
+    Annulment frees a slot; if it removes a wanted mod of the first side, the
+    first stage starts again on the same item.
+  * Alchemy, then Chaos spam; Essence spam (per essence that forces a wanted
+    mod); Fossil and Harvest tag-reforge spam (experimental)
+  * Fracture-then-Chaos (experimental)
+  * Transmute + Alteration/Augmentation, Regal, then Exalted Orbs
+  * A wanted Eldritch implicit adds an Ember/Ichor stage with exact odds.
 A wanted mod marked `bench` is not rolled for: the route keeps a slot open and
-finishes with that bench craft.
+finishes with that bench craft. All routes share one time budget.
 
-Not covered yet (so real best routes can be cheaper): Harvest
-add/remove and swaps as route templates, beastcrafting templates, recombinators,
-fracturing, influence currencies. See docs/MECHANICS_3_30.md.
+Feasibility: "realistic" needs at least REALISTIC successful tries; 1 to
+REALISTIC-1 is a rough estimate; 0 is "not realistic" (only a minimum cost).
+
+Not modelled (no published odds or no engine action): see NOT_MODELLED in
+api/app.py and docs/MECHANICS_3_30.md.
 """
 from __future__ import annotations
 
@@ -60,6 +67,10 @@ class Route:
     at_least_units: dict[str, float] | None  # lower bound when no try succeeded
     assumptions: list[dict]
     notes: list[str] = field(default_factory=list)
+    feasibility: str = ""  # realistic / rough / not realistic (see REALISTIC)
+
+
+REALISTIC = 30  # successful simulated tries before an estimate is called realistic
 
 
 class BenchCraft:
@@ -126,11 +137,12 @@ def _route(name, steps, action_ids, tries, successes, used, same_cost, fixed, no
         at_least = total(hi)
         notes = notes + [f"Never succeeded in {tries} simulated tries: the chance per try is below {hi:.2%} (95%). "
                          "The cost shown is a minimum. Relax tiers or untick mods."]
-    elif successes < 30:
+    elif successes < REALISTIC:
         notes = notes + [f"Only {successes} successful tries simulated: the estimate is rough."]
     names = sorted({a for aid in action_ids for a in ACTIONS[aid].assumptions})
+    feasible = "realistic" if successes >= REALISTIC else "rough" if successes else "not realistic"
     return Route(name, steps, tries, successes, (lo, hi), expected, rng_, at_least,
-                 [{"name": a, **assumption(a)} for a in names], notes)
+                 [{"name": a, **assumption(a)} for a in names], notes, feasible)
 
 
 def simulate_recipe(gd: GameData, start: ItemState, recipe: Recipe, *, seed: int = 1,
@@ -204,7 +216,8 @@ def eldritch_stage(gd: GameData, item: ItemState, want: Want) -> tuple[str, dict
 
 def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], *,
                 influences: frozenset[str] = frozenset(), seed: int = 1,
-                budget_s: float = 2.0, max_successes: int = 400) -> list[Route]:
+                budget_s: float = 2.0, max_successes: int = 400, total_s: float = 14.0) -> list[Route]:
+    """`budget_s` caps one route; all routes together share `total_s` seconds."""
     if not wants:
         raise InvalidAction("choose at least one wanted modifier")
     normal = ItemState(base_id, item_level, "normal", influences=influences)
@@ -223,15 +236,11 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
     finish = [f"Bench craft: {bench.text} ({', '.join(f'{v} {k}' for k, v in bench.cost.items())})"] if bench else []
     fixed_bench = dict(bench.cost) if bench else {}
     rng = random.Random(seed)
-    routes: list[Route] = []
+    jobs: list[tuple] = []
 
-    def add(fixed: dict, result: tuple, name: str, steps: list[str], action_ids: list[str], notes=()):
-        merged = Counter(fixed)
-        merged.update(fixed_bench)
-        for _, cost in stages:
-            merged.update(cost)
-        ids = action_ids + (["eldritch_currency"] if stages else [])
-        routes.append(_route(name, [s for s, _ in stages] + steps + finish, ids, *result, dict(merged), list(notes)))
+    def add(fixed: dict, try_fn, name: str, steps: list[str], action_ids: list[str], notes=()):
+        """Queue a route; all are simulated at the end with a fair share of the time."""
+        jobs.append((fixed, try_fn, name, steps, action_ids, notes))
 
     # 1. Alchemy, then Chaos spam (each Chaos reforge is independent of the last).
     rare = apply(gd, normal, "alchemy", rng)
@@ -239,7 +248,7 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
     def chaos_try(r, _deadline):
         return _ready(gd, apply(gd, rare, "chaos", r), rolled, bench), {"Chaos Orb": 1}
 
-    add({"Orb of Alchemy": 1}, _run(chaos_try, budget_s, max_successes, rng),
+    add({"Orb of Alchemy": 1}, chaos_try,
         "Chaos spam", ["Orb of Alchemy on the base", "Chaos Orb until the wanted mods appear"], ["alchemy", "chaos"])
 
     # 2. Essence spam: for each wanted mod type, the strongest essence that guarantees it.
@@ -261,12 +270,8 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
         def ess_try(r, _deadline, ename=ename, per=per):
             return _ready(gd, apply(gd, normal, "essence", r, essence_name=ename), rolled, bench), per
 
-        try:
-            res = _run(ess_try, budget_s, max_successes, rng)
-        except InvalidAction:
-            continue
         how = "" if reforges_rare else " (Orb of Scouring before each one)"
-        add({}, res, f"Essence spam: {ename}", [f"{ename} until the other wanted mods appear{how}"], ["essence"])
+        add({}, ess_try, f"Essence spam: {ename}", [f"{ename} until the other wanted mods appear{how}"], ["essence"])
 
     # 3. Fossil spam (EXPERIMENTAL like the fossil action): simple fossils only (tag weights,
     #    no forced/added mods), never one that blocks a wanted mod. One route per helpful
@@ -298,7 +303,7 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
         def fos_try(r, _deadline, combo=combo, per=per):
             return _ready(gd, apply(gd, normal, "fossil", r, fossil_names=combo), rolled, bench), per
 
-        add({}, _run(fos_try, budget_s, max_successes, rng), f"Fossil spam: {' + '.join(combo)} (experimental)",
+        add({}, fos_try, f"Fossil spam: {' + '.join(combo)} (experimental)",
             [f"{resonators[len(combo)]} with {', '.join(combo)} until the wanted mods appear"], ["fossil"],
             notes=["Fossil weighting is experimental (not yet checked against Craft of Exile)."])
 
@@ -319,54 +324,65 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
         def hv_try(r, _deadline, tag=tag, per=per):
             return _ready(gd, apply(gd, rare, "harvest_reforge", r, tag=tag), rolled, bench), per
 
-        add({"Orb of Alchemy": 1}, _run(hv_try, budget_s, max_successes, rng), f"Harvest reforge: {tag} (experimental)",
+        add({"Orb of Alchemy": 1}, hv_try, f"Harvest reforge: {tag} (experimental)",
             ["Orb of Alchemy on the base",
              f"Harvest: reforge including a {tag} modifier ({_fmt(per)}) until the wanted mods appear"],
             ["alchemy", "harvest_reforge"],
             notes=["Harvest rolling order (tagged mod first, then fill) is experimental."])
 
-    # 5. Lock + scour + exalt (multi-step recipe): roll one side with Chaos, lock it on the
-    #    bench, scour (removes the other side AND the lock, which sits on the other side),
-    #    then Exalted Orbs into the free slots. A failed try starts again from a fresh
-    #    Alchemy. (Chaos on a locked item would also remove the lock, so it is not used.)
+    # 5. Staged routes that keep progress (see the module docstring); simulated after the other routes.
     sides = {g: [w for w in rolled_wants if w.mod_type in pool_rare and pool_rare[w.mod_type].generation_type == g]
              for g in ("prefix", "suffix")}
     req = lambda ws: tuple(ModRequirement(w.mod_type, w.max_tier) for w in ws)  # noqa: E731
     bench_room = {f"min_open_{bench.gen_type}es": 1} if bench else {}
-    for locked, other in (("suffix", "prefix"), ("prefix", "suffix")):
-        if not sides[locked] or not sides[other] or len(sides[other]) > ItemView(gd, rare).max_affixes(other):
+    done = Condition(all_of=req(rolled_wants), **bench_room)
+    best_tag = {}
+    for w in rolled_wants:
+        tags = [t for t in (pool_rare[w.mod_type].implicit_tags if w.mod_type in pool_rare else ()) if t in HARVEST["reforge"]]
+        if tags:
+            best_tag[w.mod_type] = min(tags, key=lambda t: tag_weight[t])
+    staged: list[dict] = []
+    for first, other in (("prefix", "suffix"), ("suffix", "prefix")):
+        if not sides[first] or not sides[other]:
             continue
-        plural = "Suffixes" if locked == "suffix" else "Prefixes"
-        # full lock, plus the cheaper 1/2-mod lock when that covers exactly the wanted mods
-        # (only certain when the side holds no other mod: the game picks at random)
-        n = len(sides[locked])
-        kinds = [("", {})] + ([(("One", "Two")[n - 1], {f"max_{plural.lower()}": n})] if n <= 2 else [])
-        for word, limit in kinds:
+        a_reqs = req(sides[first])
+        # stage 1: an essence that forces one of the wanted mods, else a Harvest reforge with their tag, else Chaos
+        ess = next((e for t, (_, e, _) in best_ess.items() if t in {w.mod_type for w in sides[first]}), None)
+        tag_a = next((best_tag[w.mod_type] for w in sides[first] if w.mod_type in best_tag), None)
+        a_act, a_params, a_start, a_fixed, a_text = (
+            ("essence", {"essence_name": ess}, normal, {}, f"{ess} until the wanted {first}es appear") if ess else
+            ("harvest_reforge", {"tag": tag_a}, rare, {"Orb of Alchemy": 1},
+             f"Orb of Alchemy, then Harvest: reforge with a {tag_a} modifier until the wanted {first}es appear") if tag_a else
+            ("chaos", {}, rare, {"Orb of Alchemy": 1}, f"Orb of Alchemy, then Chaos Orb until the wanted {first}es appear"))
+        plural = "Prefixes" if first == "prefix" else "Suffixes"
+        n = len(sides[first])
+        tag_b = next((best_tag[w.mod_type] for w in sides[other] if w.mod_type in best_tag), None)
+        b_modes = [("chaos", {}, "Chaos Orb")] \
+            + ([("harvest_reforge", {"tag": tag_b}, f"Harvest: reforge with a {tag_b} modifier")] if tag_b else []) \
+            + [("exalt", {}, "Orb of Scouring, then Exalted Orbs")]
+        for word in [""] + ([("One", "Two")[n - 1]] if n <= 2 else []):  # full lock, and the cheaper 1/2-mod lock
             lock = next((m for o in gd.bench_options
                          if (m := gd.mods.get((o.get("actions") or {}).get("add_explicit_mod"))) is not None
                          and is_metamod(m) and f"CannotChange{word}{plural}" in m.id
                          and view.base.item_class in o.get("item_classes", [])), None)
             if lock is None:
                 continue
-            recipe = Recipe(f"Lock {locked}es", (
-                Step("chaos", until=Condition(all_of=req(sides[locked]), **{f"min_open_{lock.generation_type}es": 1}, **limit)),
-                Step("bench_craft", {"mod_id": lock.id}),
-                Step("scouring"),
-                Step("exalted", until=Condition(all_of=req(sides[other]))),  # fails the try once the item is full
-            ), target=Condition(all_of=req(rolled_wants), **bench_room))
-
-            def lock_try(r, deadline, recipe=recipe):
-                return run_once(gd, recipe, rare, r, deadline)
-
-            only = f", no other {locked}" if limit else ""
-            add({"Orb of Alchemy": 1}, _run(lock_try, budget_s, max_successes, rng), (f"Cheap {n}-{locked} lock" if limit else f"Lock {locked}es") + ", scour, exalt",
-                ["Orb of Alchemy on the base",
-                 f"Chaos Orb until the wanted {locked}es appear (and a {lock.generation_type} slot is free{only})",
-                 f"Bench craft '{lock.text}' ({_fmt(cost_of(gd, 'bench_craft', {'mod_id': lock.id}, rare))})",
-                 f"Orb of Scouring: removes all {other}es and the lock, your {locked}es stay",
-                 f"Exalted Orb until the wanted {other}es appear",
-                 "If the item fills up without them: start again from a fresh Orb of Alchemy"],
-                ["alchemy", "chaos", "bench_craft", "scouring", "exalted"])
+            lock_cost = _fmt(cost_of(gd, "bench_craft", {"mod_id": lock.id}, rare))
+            for b_act, b_params, b_text in b_modes:
+                staged.append(dict(
+                    stage1=(a_start, a_act, tuple(sorted(a_params.items())), Condition(all_of=a_reqs, **{f"min_open_{lock.generation_type}es": 1})),
+                    kept=Condition(all_of=a_reqs), b_reqs=req(sides[other]), lock=lock, b_act=b_act, b_params=b_params, fixed=a_fixed, first=first,
+                    name=f"{plural} first ({ACTIONS[a_act].name}), {'partial ' if word else ''}lock, {b_text}",
+                    steps=[a_text + f" (and a free {lock.generation_type} slot for the lock)",
+                           f"Bench craft '{lock.text}' ({lock_cost}): your {first}es stay"
+                           + (f"; with more {first}es than the lock covers, the game protects random ones, so a wanted one can be lost" if word else ""),
+                           f"{b_text}: rerolls the {other}es; the lock goes away with them"
+                     + (f" (stop exalting when the free {other} slots are fewer than the wanted {other}es still missing)" if b_act == "exalt" else ""),
+                           f"Not all wanted {other}es yet: craft the lock again and repeat the step before",
+                           f"No free {lock.generation_type} slot for the lock: Orb of Annulment until one is free; "
+                           f"if it removes a wanted {first}, go back to the first step (same item)"],
+                    action_ids=[a_act, "bench_craft", "annulment"] + (["scouring", "exalted"] if b_act == "exalt" else [b_act]),
+                    notes=[f"Each miss costs another lock ({lock_cost}); the cost shown includes them."]))
 
     # 6. Fracture the hardest wanted mod, then Chaos for the rest (EXPERIMENTAL like the orb).
     #    A wrong fracture ruins the base: the try fails and starts again on a new base.
@@ -388,7 +404,7 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
         def frac_try(r, deadline, recipe=frac):
             return run_once(gd, recipe, rare, r, deadline)
 
-        add({"Orb of Alchemy": 1}, _run(frac_try, budget_s, max_successes, rng), "Fracture, then Chaos (experimental)",
+        add({"Orb of Alchemy": 1}, frac_try, "Fracture, then Chaos (experimental)",
             ["Orb of Alchemy on the base",
              f"Chaos Orb until {hardest.mod_type} appears on an item with at least 4 mods",
              "Fracturing Orb: if it fractures a different mod, the base is lost: start again on a new base",
@@ -431,14 +447,158 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
             return _ready(gd, it, rolled, bench), used
 
         wanted_magic = " + ".join(w.mod_type for w in magic.values())
-        add({}, _run(alt_try, budget_s, max_successes, rng), "Alteration, Regal, Exalt",
+        add({}, alt_try, "Alteration, Regal, Exalt",
             ["Orb of Transmutation on the base",
              f"Orb of Alteration (Augmentation when one wanted mod is alone) until: {wanted_magic}",
              "Regal Orb", "Exalted Orb into the open affixes until the rest appear",
              "If it fails: Orb of Scouring and start again"],
             ["transmutation", "alteration", "augmentation", "regal", "exalted", "scouring"],
             notes=["Counts one Orb of Scouring per try, also the first (small overcount)."])
+
+    routes: list[Route] = []
+    end = time.monotonic() + total_s
+    spam_end = time.monotonic() + total_s * (0.35 if staged else 1.0)  # staged routes get the rest
+    for i, (fixed, try_fn, name, steps, action_ids, notes) in enumerate(jobs):
+        share = max(0.1, min(budget_s, (spam_end - time.monotonic()) / (len(jobs) - i)))
+        try:
+            result = _run(try_fn, share, max_successes, rng)
+        except InvalidAction:
+            continue  # the method cannot be used on this item at all
+        routes.append(_route(name, steps, action_ids, *result, dict(fixed), list(notes)))
+
+    # Staged routes, estimated stage by stage: stage 1 from single uses (every use is one sample),
+    # shared by all variants of that side; stage 2 from runs that start on stage-1 results.
+    stage1: dict[tuple, tuple] = {}
+    n_first = len({s["stage1"] for s in staged})
+    for k, s in enumerate(staged):
+        left = max(0.1, end - time.monotonic())
+        if s["stage1"] not in stage1:
+            stage1[s["stage1"]] = _sample_stage1(gd, *s["stage1"], rng, min(2 * budget_s, left * 0.4 / max(1, n_first - len(stage1))))  # shared by every variant of that side
+        uses, hits, states, per_use = stage1[s["stage1"]]
+        if uses is None:
+            continue  # stage 1 is impossible on this item
+        left = max(0.1, end - time.monotonic())
+        b = _sample_stage2(gd, states, s, done, rng, min(budget_s, left / (len(staged) - k))) if hits else None
+        routes.append(_staged_route(s, uses, hits, per_use, b))
+
+    for r in routes:  # the same Eldritch stages and bench finish for every route
+        r.steps = [st for st, _ in stages] + r.steps + finish
+        for units in [r.expected_units, r.at_least_units, *(r.units_range or ())]:
+            if units:
+                for k, v in list(fixed_bench.items()) + [kv for _, c in stages for kv in c.items()]:
+                    units[k] = units.get(k, 0) + v
+        if stages:
+            r.assumptions = _assumptions(sorted({a["name"] for a in r.assumptions} | set(ACTIONS["eldritch_currency"].assumptions)))
     return routes
 
+
+def _assumptions(names) -> list[dict]:
+    return [{"name": a, **assumption(a)} for a in names]
+
+
+def _sample_stage1(gd, start, act, params, cond, rng, seconds):
+    """Stage 1 from single uses: each use rerolls the whole item, so every use is an independent sample.
+    Returns (uses, hits, hit items, currency per use); uses is None when the method cannot be used."""
+    params = dict(params)
+    try:
+        per_use = cost_of(gd, act, params, start)
+        uses, hits, states = 0, 0, []
+        end = time.monotonic() + seconds
+        while time.monotonic() < end or not uses:
+            it = apply(gd, start, act, rng, **params)
+            uses += 1
+            if cond.met(gd, it):
+                hits += 1
+                states.append(it)
+    except InvalidAction:
+        return None, 0, [], {}
+    return uses, hits, states, per_use
+
+
+def _sample_stage2(gd, states, s, done, rng, seconds, cap: int = 3_000):
+    """Stage 2 runs, each starting on a stage-1 result: lock, reroll the other side, repeat. A run ends
+    when the item is done (success) or a wanted stage-1 mod was lost (back to stage 1).
+    Returns (runs, successes, currency used)."""
+    lock, b_act, b_params, kept = s["lock"], s["b_act"], s["b_params"], s["kept"]
+    runs = ok = 0
+    total: Counter = Counter()
+    end = time.monotonic() + seconds
+    while time.monotonic() < end or not runs:
+        it, used, ops = rng.choice(states), Counter(), 0
+
+        def use(action, **params):
+            nonlocal it
+            used.update(cost_of(gd, action, params, it))
+            it = apply(gd, it, action, rng, **params)
+
+        result, late = False, False
+        try:
+            while kept.met(gd, it) and ops < cap:
+                if done.met(gd, it):
+                    result = True
+                    break
+                if runs and time.monotonic() > end:
+                    late = True  # cut off by the time limit: this run is not counted
+                    break
+                ops += 1
+                if ItemView(gd, it).open_slots(lock.generation_type) == 0:
+                    use("annulment")
+                    continue
+                use("bench_craft", mod_id=lock.id)
+                if b_act == "exalt":
+                    use("scouring")
+                    # stop once the lock side has fewer free slots than wanted mods are missing: then the
+                    # lock still fits next time and no Annulment (which can hit a wanted mod) is needed
+                    v = ItemView(gd, it)
+                    while not done.met(gd, it) and v.open_slots("prefix") + v.open_slots("suffix") > 0 \
+                            and v.open_slots(lock.generation_type) >= sum(not Target([q]).met_by(gd, it) for q in s["b_reqs"]):
+                        use("exalted")
+                        v = ItemView(gd, it)
+                else:
+                    use(b_act, **b_params)
+        except InvalidAction:
+            pass  # a step became impossible: this run fails
+        if late:
+            break
+        runs += 1
+        ok += result
+        total.update(used)
+    return runs, ok, total
+
+
+def _staged_route(s, uses, hits, per_use, b) -> Route:
+    """Expected currency per finished item = stage-1 cost x stage-1 completions needed + stage-2 cost.
+    Each stage-2 run needs one stage-1 completion; runs/successes of them are needed per item."""
+    fixed, notes = dict(s["fixed"]), list(s["notes"])
+    lo1, hi1 = wilson_interval(hits, uses)
+    if not hits:
+        notes.append(f"Stage 1 never succeeded in {uses} simulated uses: below {hi1:.2%} per use (95%). Relax tiers or untick mods.")
+        at_least = {k: v / hi1 for k, v in per_use.items()}
+        for k, v in fixed.items():
+            at_least[k] = at_least.get(k, 0) + v
+        return Route(s["name"], s["steps"], 0, 0, (0.0, hi1), {}, None, at_least, _assumptions(_names_of(s)), notes, "not realistic")
+    runs, ok, used2 = b
+    if not ok:
+        notes.append(f"Stage 2 never finished in {runs} simulated runs (each starts on a finished stage 1).")
+        return Route(s["name"], s["steps"], runs, 0, wilson_interval(0, runs), {}, None, None, _assumptions(_names_of(s)), notes, "not realistic")
+    per_item = runs / ok  # stage-1 completions needed per finished item
+    expected = {k: v / (hits / uses) * per_item for k, v in per_use.items()}
+    for k, v in used2.items():
+        expected[k] = expected.get(k, 0) + v / ok
+    for k, v in fixed.items():
+        expected[k] = expected.get(k, 0) + v
+    rel = (1 / hits + 1 / ok) ** 0.5  # relative uncertainty, like 1/sqrt(successes) for a spam route
+    notes.append(f"Stage 1: {hits} hits in {uses} simulated uses (about {uses / hits:.0f} uses each). "
+                 f"Stage 2: {ok} of {runs} simulated runs finished"
+                 + (f"; {runs - ok} lost a wanted {s['first']} and went back to stage 1." if runs > ok else "."))
+    feasible = "realistic" if rel <= REALISTIC ** -0.5 else "rough"
+    if feasible == "rough":
+        notes.append(f"Rough estimate (about ±{min(rel, 1) * 100:.0f}%): too few simulated hits for a firm number.")
+    return Route(s["name"], s["steps"], runs, ok, wilson_interval(ok, runs), expected, None, None,
+                 _assumptions(_names_of(s)), notes, feasible)
+
+
+def _names_of(s) -> list[str]:
+    return sorted({a for aid in s["action_ids"] for a in ACTIONS[aid].assumptions})
 
 __all__ = ["Want", "Route", "BenchCraft", "plan_routes", "simulate_recipe", "worst_accepted_mods"]

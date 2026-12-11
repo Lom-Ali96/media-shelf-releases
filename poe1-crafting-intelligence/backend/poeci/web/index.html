@@ -1763,6 +1763,8 @@ const WHY = {
 // route steps are plain text ("Chaos Orb, repeat until …"): the method is the one whose name starts the step
 const whyOf = (step) => { const a = actionsList.filter(x => step.startsWith(x.name.split(" (")[0])).sort((x, y) => y.name.length - x.name.length)[0];
   return a && WHY[a.id] ? `<div class="small muted why">Why: ${esc(WHY[a.id])}</div>` : ""; };
+const FEASIBLE = {realistic: ["ok", "Realistic estimate"], rough: ["part", "Uncertain estimate"], "not realistic": ["bad", "Not realistic"]};
+const feasiblePill = (d) => d.feasibility ? `<span class="pill ${FEASIBLE[d.feasibility][0]}" title="Realistic: at least 30 simulated successes. Uncertain: fewer, so the cost can be far off. Not realistic: none.">${FEASIBLE[d.feasibility][1]}</span>` : "";
 const stepItems = (steps) => steps.map(s => `<li>${esc(s)}${whyOf(s)}</li>`).join("");
 function routeCard(title, d, divine) {
   if (!d) return `<div class="card" style="background:var(--panel2)"><b>${esc(title)}</b><p class="muted">No result.</p></div>`;
@@ -1770,7 +1772,7 @@ function routeCard(title, d, divine) {
   const cost = d.successes ? (c(d.expected_chaos) ?? `<span class="muted">missing price: ${esc(d.missing_prices.join(", "))}</span>`)
     : d.at_least_chaos != null ? `<span class="bad">more than ${c(d.at_least_chaos)}</span>` : '<span class="bad">not realistic</span>';
   return `<div class="card" style="background:var(--panel2)"><b>${esc(title)}</b>: ${esc(d.name)}
-    <div style="font-size:17px;margin:6px 0">${cost}</div>
+    <div style="font-size:17px;margin:6px 0">${feasiblePill(d)} ${cost}</div>
     <ol>${stepItems(d.steps)}</ol>
     <div class="muted">Chance per try ${pct(d.tries ? d.successes / d.tries : 0)}, ${num(d.tries, 0)} tries simulated.</div>
     ${d.notes.length ? `<ul class="warnings">${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -2165,23 +2167,28 @@ $("planGo").onclick = async () => {
         <div class="muted">The link opens a search for similar items in your browser (log in to the trade site first, or the filters get lost); the app itself never searches the trade site. Look at the cheapest few listings and enter a realistic price.</div>
         ${r.trade_notes.length ? `<ul class="warnings">${r.trade_notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
       </div>` +
-      r.routes.map((rt, i) => {
+      (r.routes.some(x => x.feasibility === "realistic") ? "" : `<p class="warn"><b>No realistic route found</b> with the methods the app can simulate${r.routes.some(x => x.feasibility === "rough") ? ": the routes below are rough estimates" : ""}. Relax a tier, untick a mod, start from a base that already has a wanted mod (fractured), or buy the item.</p>`) +
+      r.routes.map((rt, i) => [rt, i]).filter(([rt]) => rt.feasibility !== "not realistic").map(([rt, i]) => planRouteCard(rt, i)).join("") +
+      (r.routes.some(x => x.feasibility === "not realistic") ? `<details class="card" style="background:var(--panel2)"><summary>Not realistic (${r.routes.filter(x => x.feasibility === "not realistic").length}): no simulated try succeeded, so only a minimum cost is known</summary>
+        ${r.routes.map((rt, i) => [rt, i]).filter(([rt]) => rt.feasibility === "not realistic").map(([rt, i]) => planRouteCard(rt, i)).join("")}</details>` : "") +
+      similarCard(r.similar_recipes) +
+      `<p class="muted">Compared: Chaos, essences, fossils, Harvest reforges, Alteration/Regal/Exalted Orbs, routes that finish one side first and lock it on the bench (with Annulments when needed), fracturing and Eldritch implicits. Not modelled, so a cheaper route may exist: ${esc(r.not_modelled.join("; "))}; beast swaps are in Craft but not in these routes. Costs are expected values: you can be luckier or unluckier.</p>`;
+    function planRouteCard(rt, i) {
         const [lo, hi] = rt.try_success_ci95;
         const cost = rt.successes ? (money(rt.expected_chaos) ?? `<span class="muted">missing price for ${esc(rt.missing_prices.join(", "))}</span>`)
           : rt.at_least_chaos != null ? `<span class="bad">more than ${money(rt.at_least_chaos)}</span>` : '<span class="bad">not realistic</span>';
         const range = rt.range_chaos && rt.range_chaos[0] != null ? `95% range ${num(rt.range_chaos[0], 0)} – ${num(rt.range_chaos[1], 0)} c` : "";
         return `<div class="card" style="background:var(--panel2)">
-          <div class="row" style="justify-content:space-between"><b class="${i === 0 && rt.successes ? "good" : ""}">${i + 1}. ${esc(rt.name)}</b><span style="font-size:16px">${cost}</span></div>
+          <div class="row" style="justify-content:space-between"><b class="${i === 0 && rt.feasibility === "realistic" ? "good" : ""}">${i + 1}. ${esc(rt.name)}</b><span style="font-size:16px">${feasiblePill(rt)} ${cost}</span></div>
           <ol>${stepItems(rt.steps)}</ol>
           <div class="muted">${rt.successes ? "Expected currency: " + units(rt.expected_units) : rt.at_least_units ? "At least: " + units(rt.at_least_units) : ""}</div>
           <div data-profit="${i}"></div>
-          <div class="muted">Chance per try ${pct(rt.successes / rt.tries)} (95% CI ${pct(lo)} – ${pct(hi)}), ${num(rt.tries, 0)} tries simulated. ${range}</div>
+          <div class="muted">Chance per try ${pct(rt.tries ? rt.successes / rt.tries : 0)} (95% CI ${pct(lo)} – ${pct(hi)}), ${num(rt.tries, 0)} tries simulated${rt.successes ? `, about ${num(rt.tries / rt.successes, 0)} tries per finished item` : ""}. ${range}</div>
           ${rt.notes.length ? `<ul class="warnings">${rt.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
           ${rt.assumptions.length ? `<div class="muted">Assumptions: ${rt.assumptions.map(a => `<code>${esc(a.name)}</code> <span class="warn">(${esc(a.status)})</span>`).join(", ")}</div>` : ""}
           <div class="row" style="margin-top:6px"><button data-copy="${i}" title="Copies this route as text you can paste into Reddit or Discord to ask if it is optimal">Copy for Reddit</button></div>
         </div>`;
-      }).join("") + similarCard(r.similar_recipes) +
-      '<p class="muted">Standard methods, Harvest reforges, bench locks and fracturing are compared; beasts, Eldritch and veiled crafts are not, so a cheaper route may exist. Costs are expected values: you can be luckier or unluckier.</p>';
+    }
     $("planOut").querySelectorAll("[data-similar]").forEach(b => b.onclick = () => { showTab("recipes"); loadGuideRecipe(r.similar_recipes[+b.dataset.similar]); });
     $("planOut").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
       const text = shareText(r, +b.dataset.copy);

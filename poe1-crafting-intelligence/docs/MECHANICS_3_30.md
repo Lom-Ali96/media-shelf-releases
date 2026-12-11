@@ -45,7 +45,7 @@ Researched 2026-11-26 for the "all crafting possibilities" goal. Every statement
 | # | Mechanic | Data available? | Open questions before building |
 |---|---|---|---|
 | 1 | ✅ **Multi-step recipes** (do X until Y, then Z; branch on result): `engine/recipe.py` | n/a (engine work) | none |
-| 2 | ✅ full locks: planner route *Lock …, scour, exalt*. ✅ partial locks (random pick) | ✅ bench data with costs | Answered: random on each use |
+| 2 | ✅ full and partial locks: planner routes *Prefixes/Suffixes first, (partial) lock, Chaos / Harvest / scour + Exalt*, re-crafting the lock after each miss and using an Annulment when the lock side is full. ✅ partial locks (random pick) | ✅ bench data with costs | Answered: random on each use |
 | 3 | ✅ Harvest tag reforges (experimental, planner route + Simulator). ✅ more likely (×90 from an outdated report, flagged). ⬜ less likely | ✅ craft list + costs | How "more/less likely" changes the weights (multiplier) must be sourced |
 | 4 | ✅ Harvest add/remove and resistance/damage swaps (experimental actions; swap keeps the tier number) | ✅ list + costs | Swap = "similar tier" rule |
 | 5 | ✅ Lynx/Wolf beastcrafts (experimental actions). ✅ metamod beast (random). ⬜ imprint | ✅ list | Beast prices: poe.ninja Beast category (fetched by default) |
