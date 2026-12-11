@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from .. import config
 from ..engine import workbench
-from ..engine.actions import ACTIONS, ELDRITCH_TIERS, INFLUENCES, apply as apply_action, InvalidAction, dominant_side, eldritch_tier
+from ..engine.actions import ACTIONS, ELDRITCH_TIERS, INFLUENCES, apply as apply_action, InvalidAction, dominant_side, eldritch_pool, eldritch_tier
 from ..engine.advisor import check_item
 from ..engine.item import ItemState, ItemView, tier_index
 from ..engine.modpool import eligible_pool
@@ -133,6 +133,7 @@ class WantIn(BaseModel):
     max_tier: int = 99
     bench: bool = False
     fractured: bool = False  # recipes only: the base already has this mod, fractured
+    implicit: bool = False  # route planner: an Eldritch implicit, max_tier = Ember/Ichor tier 1-4
 
 class PlanIn(BaseModel):
     base: str
@@ -652,7 +653,8 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         return json.loads(saved) if saved else None
 
     def overlay_parts(goal: dict):
-        wants = [Want(w["mod_type"], w["max_tier"], w["bench"]) for w in goal["wants"]]
+        # the overlay checks prefixes and suffixes; Eldritch implicit wants are only for the route plan
+        wants = [Want(w["mod_type"], w["max_tier"], w["bench"]) for w in goal["wants"] if not w.get("implicit")]
         reqs = [ModRequirement(w.mod_type, w.max_tier) for w in wants]
         return wants, recipe_from_json(goal["name"], goal["steps"], reqs) if goal["steps"] else None
 
@@ -960,7 +962,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
         b = g.bases_by_name.get(body.base) or g.bases.get(body.base)
         if b is None:
             raise HTTPException(404, f"unknown base {body.base!r}")
-        wants = [Want(w.mod_type, w.max_tier, w.bench) for w in body.wants]
+        wants = [Want(w.mod_type, w.max_tier, w.bench, w.implicit) for w in body.wants]
         infl = frozenset(i.lower() for i in body.influences)
         try:
             routes = plan_routes(g, b.id, body.item_level, wants, influences=infl, seed=body.seed, budget_s=body.budget_s)
@@ -1164,6 +1166,21 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
     def recipe_suggest(body: SuggestIn):
         return recipe_text.suggest(gd(), body.text, body.base or None)
 
+    @app.get("/api/eldritch_implicits")
+    def eldritch_implicits(base: str):
+        """Eldritch implicits a Lesser..Exceptional Ember (exarch) / Ichor (eater) can give this base, with the
+        chance per use from the game's spawn weights (boss-presence versions left out)."""
+        g, b = gd(), _base(base)
+        item, out = ItemState(b.id, 100), {}
+        for side in ("exarch", "eater"):
+            for tier in (1, 2, 3, 4):
+                pool = eldritch_pool(g, item, side, tier)
+                total = sum(w for _, w in pool)
+                for m, w in pool:
+                    d = out.setdefault((side, m.type), {"mod_type": m.type, "side": side, "text": m.text, "chance": {}})
+                    d["chance"][tier] = d["chance"].get(tier, 0) + w / total
+        return sorted(out.values(), key=lambda d: (d["side"], d["text"]))
+
     @app.get("/api/bench_options")
     def bench_options(base: str):
         g, b = gd(), _base(base)
@@ -1193,7 +1210,7 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             out["compare_error"] = "The app's own routes start from an empty base, so they are not compared with a fractured start item."
         elif body.compare:
             try:
-                routes = plan_routes(g, b.id, body.item_level, [Want(w.mod_type, w.max_tier, w.bench) for w in body.wants],
+                routes = plan_routes(g, b.id, body.item_level, [Want(w.mod_type, w.max_tier, w.bench, w.implicit) for w in body.wants],
                                      influences=infl, budget_s=body.budget_s)
                 priced = _price_routes(st.conn, league(), routes)
                 priced.sort(key=lambda d: (d["expected_chaos"] is None, d["expected_chaos"] or d["at_least_chaos"] or float("inf")))

@@ -60,7 +60,7 @@ def stat_values(mod: Mod, shown: list[float]) -> tuple[int, ...]:
 # ---------------------------------------------------------------- item <-> JSON
 def to_json(item: ItemState) -> dict:
     return {"base_id": item.base_id, "item_level": item.item_level, "rarity": item.rarity, "influences": sorted(item.influences),
-            "corrupted": item.corrupted, "synthesised": item.synthesised, "quality": item.quality, "sockets": item.sockets, "exarch": item.exarch, "eater": item.eater,
+            "corrupted": item.corrupted, "synthesised": item.synthesised, "quality": item.quality, "sockets": item.sockets, "extra_implicits": list(item.extra_implicits), "exarch": item.exarch, "eater": item.eater,
             "explicits": [{"mod_id": m.mod_id, "values": m.values, "fractured": m.fractured, "crafted": m.crafted} for m in item.explicits]}
 
 
@@ -80,13 +80,16 @@ def from_json(gd: GameData, d: dict) -> ItemState:
     for side in ("exarch", "eater"):
         if d.get(side) and d[side] not in gd.mods:
             raise InvalidAction(f"unknown Eldritch implicit {d[side]!r}")
+    extra = tuple(d.get("extra_implicits") or ())
+    if any(x not in gd.mods or gd.mods[x].generation_type != "corrupted" for x in extra):
+        raise InvalidAction("extra implicits must be corrupted implicits")
     sockets = str(d.get("sockets") or "")
     if not re.fullmatch(r"[RGBWAD]([- ][RGBWAD]){0,5}|", sockets):
         raise InvalidAction("sockets must look like R-G-B W")
     item = ItemState(base.id, int(d.get("item_level") or 84), d.get("rarity") or "normal",
                      tuple(ModInstance(m["mod_id"], tuple(map(int, m.get("values") or ())), bool(m.get("fractured")), bool(m.get("crafted"))) for m in mods),
                      frozenset(d.get("influences") or ()), bool(d.get("corrupted")), bool(d.get("synthesised")),
-                     quality=max(0, min(30, int(d.get("quality") or 0))), sockets=sockets, exarch=d.get("exarch"), eater=d.get("eater"))
+                     quality=max(0, min(30, int(d.get("quality") or 0))), sockets=sockets, extra_implicits=extra, exarch=d.get("exarch"), eater=d.get("eater"))
     view = ItemView(gd, item)
     if any(view.count(g) > view.max_affixes(g) for g in ("prefix", "suffix")):
         raise InvalidAction("too many modifiers for this rarity")
@@ -158,9 +161,27 @@ def describe(gd: GameData, item: ItemState, wants: list[ModRequirement] = ()) ->
             "implicits": [gd.mods[i].text for i in view.base.implicits if i in gd.mods],
             "eldritch": {s: {"text": gd.mods[mid].text, "tier": ELDRITCH_TIERS.get(eldritch_tier(mid), "?")}
                          for s, mid in (("exarch", item.exarch), ("eater", item.eater)) if mid},
+            "implicit_list": implicit_list(gd, item),
             "dominant": dominant_side(item), "open_prefixes": view.open_slots("prefix"), "open_suffixes": view.open_slots("suffix"),
             "actions": action_states(gd, item), "wanted_hit": sum(_hits(gd, item, r) for r in wants),
             "can_add": {e.mod.id: e.probability for e in eligible_pool(gd, item)} if item.rarity != "normal" else {}}
+
+
+def implicit_list(gd: GameData, item: ItemState) -> list[dict]:
+    """Every implicit with where it comes from: the base itself, the Searing Exarch / Eater of Worlds
+    (tier as the currency names it) or a corruption found on a pasted item."""
+    out = [{"text": gd.mods[i].text, "source": "base", "label": "Implicit of the base type", "tier": None, "tiers": None}
+           for i in gd.bases[item.base_id].implicits if i in gd.mods]
+    for side, mid in (("exarch", item.exarch), ("eater", item.eater)):
+        if mid in gd.mods:
+            t = eldritch_tier(mid)
+            who = "Searing Exarch" if side == "exarch" else "Eater of Worlds"
+            out.append({"text": gd.mods[mid].text, "source": side, "tier": t, "tiers": len(ELDRITCH_TIERS),
+                        "label": f"{who} implicit, {ELDRITCH_TIERS.get(t, '?')} (tier {t} of {len(ELDRITCH_TIERS)})"
+                                 + (", dominant" if dominant_side(item) == side else "")})
+    out += [{"text": gd.mods[i].text, "source": "corrupted", "label": "Corrupted implicit (Vaal Orb)", "tier": None, "tiers": None}
+            for i in item.extra_implicits if i in gd.mods]
+    return out
 
 
 def _hits(gd: GameData, item: ItemState, want: ModRequirement) -> bool:

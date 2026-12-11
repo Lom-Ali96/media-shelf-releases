@@ -173,6 +173,8 @@
   .mod.open { color: #85785f; }
   .mod .adv { display: none; margin-top: 3px; font-size: 12px; color: var(--muted); } :root[data-moddetail] .mod .adv { display: block; }
   .sidehead { padding: 4px 10px; font-size: 12px; color: var(--muted); background: #120e0a; border-bottom: 1px solid #241c14; letter-spacing: .02em; }
+  .implrow .x { color: #8fb8ff; text-align: left; } .implrow.exarch .x { color: #f0b080; } .implrow.eater .x { color: #8fd0f0; } .implrow.corrupted .x { color: #e06a5b; }
+  .implrow .t { display: flex; align-items: center; gap: 2px; font-size: 11px; }
   .item .infl { display: inline-flex; align-items: center; gap: 4px; margin: 0 6px; } .item .impl { color: #8fb8ff; }
   .item .flags { font-weight: 600; } .item label.advtoggle { flex-direction: row; gap: 6px; align-items: center; padding: 6px 10px; margin: 0; }
   /* the card is always the game's dark tooltip, also in the light theme */
@@ -442,6 +444,9 @@
       <div class="row" style="margin-top:8px">
         <label>Add a mod type <input id="planAddType" placeholder="IncreasedLife" size="26" title="Mod types are shown in Item Analyzer; it is easier to choose mods in the Craft tab."></label>
         <label>&nbsp;<button class="primary" id="planAdd">Add</button></label>
+        <label>Eldritch implicit <select id="planImpl" style="max-width:260px" title="Added with Eldritch Embers (Searing Exarch) or Ichors (Eater of Worlds). Not possible on influenced items."><option value="">choose…</option></select></label>
+        <label>Currency tier <select id="planImplTier"><option value="1">Lesser</option><option value="2">Greater</option><option value="3">Grand</option><option value="4" selected>Exceptional</option></select></label>
+        <label>&nbsp;<button id="planImplAdd">Add implicit</button></label>
         <label>&nbsp;<button class="primary" id="planGo">Plan routes</button></label>
         <label>&nbsp;<button id="planOverlay" title="Opens a small window above the game. Press Ctrl+Alt+C on your item in game and it shows which wanted mods are there.">Show in overlay</button></label>
         <span id="planOverlayMsg" class="small muted" role="status"></span>
@@ -1293,6 +1298,7 @@ $("parseGo").onclick = async () => {
       ${r.item_state_complete ? kv("Open prefixes / suffixes", `${r.open_prefixes} / ${r.open_suffixes}`) : ""}</div>
       ${r.warnings.length ? `<ul class="warnings">${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
       <p class="muted">Implicits: ${esc(r.implicits.join(" / ") || "none")}</p>
+      ${r.others?.length ? `<p><b>Not a prefix or suffix:</b> ${r.others.map(o => `${esc(o.lines.join(" / "))} <span class="muted">— matches the ${esc(o.source)} ${esc(o.range.split("\n").join(" / "))}</span>`).join("; ")}</p>` : ""}
       <table><tr><th>Affix</th><th>Text</th><th>Mod type</th><th>Tier</th><th>Identification</th></tr>${rows}</table>
       ${r.eldritch && Object.keys(r.eldritch).length ? `<p><b>Eldritch implicits:</b> ${Object.entries(r.eldritch).map(([side, e]) =>
         `${side === "exarch" ? "Searing Exarch" : "Eater of Worlds"} (${esc(e.tier)}): ${esc(e.text.split("\n").join(" / "))}`).join("; ")}
@@ -1567,8 +1573,8 @@ let lastParsed = null, planWants = [];
 function renderWants() {
   $("planWants").innerHTML = `<tr><th>Want</th><th>Mod type</th><th>Text</th><th>Worst tier ok</th><th>Bench</th><th></th></tr>` +
     planWants.map((w, i) => `<tr><td><input type="checkbox" data-i="${i}" data-f="on" ${w.on ? "checked" : ""}></td><td>${esc(w.mod_type)}</td><td class="muted">${esc(w.text ?? "")}</td>
-      <td><input type="number" min="1" max="99" style="width:60px" data-i="${i}" data-f="max_tier" value="${w.max_tier}"></td>
-      <td><input type="checkbox" data-i="${i}" data-f="bench" ${w.bench ? "checked" : ""}></td><td><button data-del="${i}">✕</button></td></tr>`).join("");
+      <td>${w.implicit ? `<span title="Ember/Ichor tier">${["", "Lesser", "Greater", "Grand", "Exceptional"][w.max_tier]}</span>` : `<input type="number" min="1" max="99" style="width:60px" data-i="${i}" data-f="max_tier" value="${w.max_tier}">`}</td>
+      <td>${w.implicit ? "" : `<input type="checkbox" data-i="${i}" data-f="bench" ${w.bench ? "checked" : ""}>`}</td><td><button data-del="${i}">✕</button></td></tr>`).join("");
   $("planWants").querySelectorAll("input").forEach(el => el.onchange = () => { const w = planWants[+el.dataset.i]; w[el.dataset.f] = el.type === "checkbox" ? el.checked : +el.value; });
   $("planWants").querySelectorAll("[data-del]").forEach(el => el.onclick = () => { planWants.splice(+el.dataset.del, 1); renderWants(); });
 }
@@ -1580,12 +1586,29 @@ async function showOverlay(body, msg) {
 }
 $("planOverlay").onclick = () => { const b = planBody(); showOverlay({name: b.base, ...b}, $("planOverlayMsg")); };
 $("rxOverlay").onclick = () => { const b = rxBody(); showOverlay(b, $("rxStatus")); };
+let implOpts = {base: null, list: []};
+async function loadImplOpts() {
+  const base = $("planBase").value.trim();
+  if (!base || implOpts.base === base) return;
+  try { implOpts = {base, list: await api("/api/eldritch_implicits?" + new URLSearchParams({base}))}; } catch { implOpts = {base, list: []}; }
+  $("planImpl").innerHTML = '<option value="">choose…</option>' + implOpts.list.map((o, i) =>
+    `<option value="${i}">${o.side === "exarch" ? "Exarch" : "Eater"}: ${esc(o.text.split("\n").join(" / "))}</option>`).join("");
+}
+$("planBase").addEventListener("change", loadImplOpts);
+$("planImpl").addEventListener("focus", loadImplOpts);
+$("planImplAdd").onclick = () => {
+  const o = implOpts.list[+$("planImpl").value], tier = +$("planImplTier").value;
+  if (!o || $("planImpl").value === "") return;
+  if (!o.chance[tier]) { $("planOut").innerHTML = `<span class="bad">This implicit does not come from that currency tier on this base. Possible: ${Object.keys(o.chance).map(t => ["", "Lesser", "Greater", "Grand", "Exceptional"][t]).join(", ")}.</span>`; return; }
+  planWants.push({mod_type: o.mod_type, text: `${o.side === "exarch" ? "Exarch" : "Eater"} implicit: ${o.text.split("\n").join(" / ")}`, max_tier: tier, bench: false, implicit: true, on: true});
+  renderWants();
+};
 $("planAdd").onclick = () => { const t = $("planAddType").value.trim(); if (t) { planWants.push({mod_type: t, max_tier: 99, bench: false, on: true}); $("planAddType").value = ""; renderWants(); } };
 let divineChaos = null;
 const money = (c) => c == null ? null : `${num(c, 0)} c` + (divineChaos ? ` <span class="muted">(${num(c / divineChaos, 2)} div)</span>` : "");
 const planBody = () => ({base: $("planBase").value, item_level: +$("planIlvl").value,
   influences: $("planInfl").value.split(",").map(s => s.trim()).filter(Boolean),
-  wants: planWants.filter(w => w.on).map(({mod_type, max_tier, bench}) => ({mod_type, max_tier, bench}))});
+  wants: planWants.filter(w => w.on).map(({mod_type, max_tier, bench, implicit}) => ({mod_type, max_tier, bench, implicit: !!implicit}))});
 function showProfit(r) {
   const sale = +$("saleChaos").value, base = r.base_price ? r.base_price.chaos_value : 0;
   document.querySelectorAll("[data-profit]").forEach(el => {
@@ -2187,6 +2210,11 @@ const simTargets = () => $("simTarget").value.split(",").map(s => s.trim()).filt
 const setTargets = (list) => { $("simTarget").value = list.map(t => `${t.mod_type}:${t.max_tier}`).join(", "); renderWants2(); simSchedule(); };
 const SIM_STATE = {now: "Works on this item now", choice: "Works once you pick an option below", no: "Not possible on this item"};
 // the item's picture (from the game's image server), base values, requirements and, for jewels, which kind it is
+// the symbol in front of an implicit says where it comes from (Ember/Ichor pictures from the game's image server)
+const IMPL_MARK = {base: () => '<span class="muted">base</span>',
+  exarch: (x) => `${pic("Lesser Eldritch Ember", 18) || '<span style="color:#f0a070">●</span>'}<small>${x.tier}</small>`,
+  eater: (x) => `${pic("Lesser Eldritch Ichor", 18) || '<span style="color:#8fc4f0">●</span>'}<small>${x.tier}</small>`,
+  corrupted: () => '<span class="bad">corr.</span>'};
 // one item card for Craft and Simulator, laid out like the game's item tooltip; unknown details say so
 const AFFIX_NAME = {prefix: "Prefix", suffix: "Suffix"};
 function itemCard(v, edit = false) {
@@ -2203,9 +2231,10 @@ function itemCard(v, edit = false) {
     return have.length + open ? `<div class="sidehead">${AFFIX_NAME[affix]}es ${have.length} of ${have.length + open}</div>` + have.map(line).join("")
       + Array(open).fill(`<div class="mod open"><span class="t">${affix === "prefix" ? "P" : "S"}</span><span class="x">open ${affix}</span></div>`).join("") : "";
   };
-  const extra = [...(v.influences || []).map(i => `<span class="infl" style="color:${INFLUENCES[i]}">${sym(i)}${esc(i)}</span>`),
-    ...(v.implicits || []).map(x => `<div class="impl">${esc(x)}</div>`),
-    ...Object.entries(v.eldritch || {}).map(([k, e]) => `<div style="color:${k === "exarch" ? "#f0a070" : "#8fc4f0"}">${esc(e.text)} <span class="muted">(${esc(e.tier)}${v.dominant === k ? ", dominant" : ""})</span></div>`)];
+  const extra = (v.influences || []).map(i => `<span class="infl" style="color:${INFLUENCES[i]}">${sym(i)}${esc(i)}</span>`);
+  const impls = v.implicit_list || (v.implicits || []).map(text => ({text, source: "base", label: "Implicit"}));
+  const implRows = impls.map(x => `<div class="mod implrow ${x.source}"><span class="t" title="${esc(x.label)}">${IMPL_MARK[x.source](x)}</span>
+    <span class="x" title="${esc(x.label)}">${esc(x.text)}<span class="adv">${esc(x.label)}</span></span><span></span></div>`).join("");
   const flags = [v.corrupted && '<span class="bad">Corrupted</span>', v.synthesised && "Synthesised", v.mods.some(m => m.fractured) && '<span class="fractured">Fractured</span>'].filter(Boolean);
   return `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${esc(v.item_class || "")}${v.item_class ? " · " : ""}${esc(v.rarity)}</small></h3>
     <div class="basehead">${b.icon ? `<img src="${esc(b.icon)}" alt="${esc(v.base)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
@@ -2214,7 +2243,7 @@ function itemCard(v, edit = false) {
         ${(b.stats || []).map(([k, x]) => `<div>${esc(k)}: <b>${esc(x)}</b></div>`).join("")}
         ${v.quality ? `<div>Quality: <b>+${v.quality}%</b></div>` : ""}
         ${v.sockets ? `<div>Sockets: <b>${esc(v.sockets)}</b></div>` : v.sockets === "" && !/Ring|Amulet|Belt|Jewel|Flask|Quiver|Tincture|Charm/.test(v.item_class) ? '<div class="muted" title="Paste the item from the game (Ctrl+Alt+C) to see its sockets and quality">Sockets, quality: not known</div>' : ""}</div></div>
-    ${extra.length ? `<div class="props">${extra.join("")}</div>` : ""}${side("prefix", v.open_prefixes ?? 0)}${side("suffix", v.open_suffixes ?? 0)}
+    ${extra.length ? `<div class="props">${extra.join("")}</div>` : ""}${implRows ? `<div class="sidehead">Implicits</div>${implRows}` : ""}${side("prefix", v.open_prefixes ?? 0)}${side("suffix", v.open_suffixes ?? 0)}
     ${!v.mods.length && v.rarity !== "normal" ? '<div class="props">No modifiers yet.</div>' : ""}
     ${flags.length ? `<div class="props flags">${flags.join(" · ")}</div>` : ""}
     <label class="small muted advtoggle"><input type="checkbox" class="advbox" ${document.documentElement.dataset.moddetail ? "checked" : ""}> Modifier details (name, tier, tags) <span class="muted">· or press Alt</span></label></div>`;

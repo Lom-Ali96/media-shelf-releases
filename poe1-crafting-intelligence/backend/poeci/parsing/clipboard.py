@@ -72,6 +72,7 @@ class ParsedItem:
     exarch: str | None = None  # Searing Exarch implicit mod id (found among the implicit lines)
     eater: str | None = None   # Eater of Worlds implicit mod id
     enchants: list[str] = field(default_factory=list)
+    others: list[dict] = field(default_factory=list)  # lines that are no prefix/suffix but match another mod kind (corrupted implicit, enchant)
     mods: list[ParsedMod] = field(default_factory=list)
     advanced_format: bool = False
     warnings: list[str] = field(default_factory=list)
@@ -93,9 +94,20 @@ class ParsedItem:
             synthesised=self.synthesised,
             quality=self.quality,
             sockets=self.sockets,
+            extra_implicits=tuple(o["mod_id"] for o in self.others if o["kind"] == "corrupted"),
             exarch=self.exarch,
             eater=self.eater,
         )
+
+
+# Mod kinds that are no prefix or suffix: a copied line can come from them (source in plain words)
+OTHER_KINDS = {"corrupted": "corrupted implicit (Vaal Orb)", "enchantment": "enchantment",
+               "searing_exarch_implicit": "Searing Exarch implicit", "eater_of_worlds_implicit": "Eater of Worlds implicit"}
+
+
+def is_presence(mod: Mod) -> bool:
+    """Eldritch implicits upgraded by a unique or pinnacle boss being present when the currency is used."""
+    return "Presence" in mod.id
 
 
 # ------------------------------------------------------------------ helpers
@@ -281,7 +293,45 @@ class ItemParser:
             else:
                 self._resolve_basic(item)
             self._resolve_eldritch(item)
+            self._resolve_other(item)
         return item
+
+    def _resolve_other(self, item: ParsedItem) -> None:
+        """Lines no prefix or suffix explains, and implicit lines that are neither the base's own nor Eldritch:
+        look them up among corrupted implicits, enchantments and Eldritch implicits. A line found there is
+        not an affix, so it no longer stops the item from being analysed."""
+        base = self.gd.bases[item.base_id]
+        tags = set(base.tags) | base.influence_tags
+        pool = [m for m in self.gd.mods.values() if m.generation_type in OTHER_KINDS and m.domain == base.domain
+                and not is_presence(m) and (m.generation_type != "corrupted" or spawn_weight(m, tags) > 0)]
+
+        def found(lines: list[str]) -> dict | None:
+            hits = [m for m in pool if _match_lines(m, lines) is not None]
+            if not hits:
+                return None
+            kinds = sorted({m.generation_type for m in hits})
+            m = hits[0]
+            return {"lines": lines, "mod_id": m.id if len(kinds) == 1 else None, "kind": kinds[0] if len(kinds) == 1 else "unknown",
+                    "source": " or ".join(OTHER_KINDS[k] for k in kinds), "range": m.text}
+        known = {self.gd.mods[i].text for i in base.implicits if i in self.gd.mods}
+        eldritch = {self.gd.mods[i].text for i in (item.exarch, item.eater) if i in self.gd.mods}
+        for line in item.implicits:
+            if line not in known and not any(_match_lines(self.gd.mods[i], [line]) is not None for i in base.implicits if i in self.gd.mods) \
+                    and not any(line in t.split("\n") or _template_regex(t).match(line) for t in eldritch):
+                if (o := found([line])) is not None:
+                    item.others.append(o)
+        keep = []
+        for pm in item.mods:
+            o = found(pm.lines) if pm.status == "unmatched" and not pm.crafted else None
+            if o is not None:
+                item.others.append(o)
+            else:
+                keep.append(pm)
+        item.mods = keep
+        for o in item.others:
+            if o["kind"] == "corrupted" and not item.corrupted:
+                item.warnings.append(f"'{' / '.join(o['lines'])}' is no prefix or suffix: it matches a corrupted implicit (Vaal Orb), "
+                                     "but the copied text does not say Corrupted. Check the item in game.")
 
     def _resolve_eldritch(self, item: ParsedItem) -> None:
         """Find Searing Exarch / Eater of Worlds implicits among the implicit lines (1- or 2-line mods)."""
@@ -296,7 +346,9 @@ class ItemParser:
                 hits = [m for m in cache[domain] if _match_lines(m, chunk) is not None]
                 side = {m.generation_type for m in hits}
                 if len(side) == 1:  # one side only; identical text on both sides stays unknown
-                    best = max(hits, key=lambda m: m.id)  # same text and side: any tier variant gives the same tier number
+                    # same text and side: any tier variant gives the same tier number; the boss-presence
+                    # versions only appear with a unique or pinnacle boss nearby, so the normal one is assumed
+                    best = max(hits, key=lambda m: (not is_presence(m), m.id))
                     attr = "exarch" if best.generation_type == "searing_exarch_implicit" else "eater"
                     if getattr(item, attr) is None:
                         setattr(item, attr, best.id)

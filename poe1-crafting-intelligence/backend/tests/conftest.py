@@ -50,6 +50,10 @@ MODS = {
     "ExarchSpeedEldritchImplicit1": dict(_mod("", "searing_exarch_implicit", "ExSpeed", "ExSpeed", 1, [("default", 1000)], "5% increased Movement Speed"), stats=[]),
     "ExarchSpeedEldritchImplicit3": dict(_mod("", "searing_exarch_implicit", "ExSpeed", "ExSpeed", 1, [("default", 1000)], "7% increased Movement Speed"), stats=[]),
     "EaterLifeEldritchImplicit2": dict(_mod("", "eater_of_worlds_implicit", "EaLife", "EaLife", 1, [("default", 1000)], "+20 to maximum Life"), stats=[]),
+    # same text as ExarchSpeed tier 3, but only with a unique boss nearby: never picked or rolled by the app
+    "ExarchSpeedEldritchImplicitUniquePresence3": dict(_mod("", "searing_exarch_implicit", "ExSpeed", "ExSpeedPresence", 1, [("default", 1000)], "7% increased Movement Speed"), stats=[]),
+    # corrupted implicit (Vaal Orb): no prefix or suffix
+    "CorruptOnslaught": _mod("", "corrupted", "Onslaught", "Onslaught", 1, [("ring", 1000), ("default", 0)], "(10-15)% chance to gain Onslaught for 4 seconds on Kill", ("onslaught", 10, 15)),
     "XMasterItemGenerationCannotChangeOnePrefixes": _mod("of the Order", "suffix", "ItemGenerationCannotChangePrefixesCount", "ItemGenerationCannotChangePrefixes", 1, [("default", 0)], "1 Prefix Modifier cannot be changed", domain="crafted"),
 }
 

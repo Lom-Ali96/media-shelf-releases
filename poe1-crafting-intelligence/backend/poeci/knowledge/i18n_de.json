@@ -1748,9 +1748,62 @@
 "Methods with the best chance for the next use": "Methoden mit der besten Chance beim nächsten Einsatz",
 "Essences force their modifier, so one use is enough to know. Harvest and fossil chances are estimates from virtual tries.": "Essenzen erzwingen ihren Mod, ein Einsatz reicht also zum Wissen. Chancen für Harvest und Fossilien sind Schätzungen aus virtuellen Versuchen.",
 "No method here adds a wanted mod in one use: plan a route instead.": "Keine Methode hier fügt mit einem Einsatz einen gewünschten Mod hinzu: plane stattdessen eine Route.",
-"Requires Level": "Benötigt Stufe"
+"Requires Level": "Benötigt Stufe",
+"Implicits": "Implizite",
+"base": "Basis",
+"corr.": "verd.",
+"Implicit of the base type": "Implizit des Basistyps",
+"Corrupted implicit (Vaal Orb)": "Verderbter Implizit (Vaal Orb)",
+"Implicit": "Implizit",
+"Not a prefix or suffix:": "Kein Präfix oder Suffix:",
+"Eldritch implicit": "Eldritch-Implizit",
+"Currency tier": "Währungsstufe",
+"Add implicit": "Implizit hinzufügen",
+"Eldritch implicits cannot be added to Shaper, Elder or conqueror items": "Eldritch-Implizite gehen nicht auf Shaper-, Elder- oder Eroberer-Items",
+"choose at least one wanted prefix or suffix (Eldritch implicits alone need no route)": "Wähle mindestens ein gewünschtes Präfix oder Suffix (nur Eldritch-Implizite brauchen keine Route)",
+"Embers and Ichors give tiers 1 to 4 (Lesser to Exceptional): choose one of those": "Embers und Ichors geben Stufe 1 bis 4 (Lesser bis Exceptional): wähle eine davon"
 },
 "patterns": [
+[
+"(Searing Exarch|Eater of Worlds) implicit, (\\w+) \\(tier (\\d+) of (\\d+)\\), dominant",
+"{1}-Implizit, {2} (Stufe {3} von {4}), dominant"
+],
+[
+"(Searing Exarch|Eater of Worlds) implicit, (\\w+) \\(tier (\\d+) of (\\d+)\\)",
+"{1}-Implizit, {2} (Stufe {3} von {4})"
+],
+[
+"— matches the corrupted implicit \\(Vaal Orb\\) (.+)",
+"— passt zum verderbten Implizit (Vaal Orb) {1}"
+],
+[
+"— matches the (.+)",
+"— passt zu: {1}"
+],
+[
+"This implicit does not come from that currency tier on this base\\. Possible: (.+)\\.",
+"Dieser Implizit kommt auf dieser Basis nicht von dieser Währungsstufe. Möglich: {1}."
+],
+[
+"(Exarch|Eater) implicit: (.+)",
+"{1}-Implizit: {2}"
+],
+[
+"'(.+)' is no prefix or suffix: it matches a corrupted implicit \\(Vaal Orb\\), but the copied text does not say Corrupted\\. Check the item in game\\.",
+"'{1}' ist kein Präfix oder Suffix: Es passt zu einem verderbten Implizit (Vaal Orb), aber der kopierte Text sagt nicht Corrupted. Prüfe das Item im Spiel."
+],
+[
+"(.+ Eldritch (?:Ember|Ichor)) until the implicit '(.+)' appears \\(chance (.+) per use, about (\\d+) uses; exact, from the game's weights\\)\\. Done first: it never changes prefixes or suffixes",
+"{1}, bis der Implizit '{2}' erscheint (Chance {3} pro Nutzung, etwa {4} Nutzungen; exakt, aus den Gewichten des Spiels). Zuerst machen: ändert nie Präfixe oder Suffixe"
+],
+[
+"(.+) is no Eldritch implicit of this base",
+"{1} ist kein Eldritch-Implizit dieser Basis"
+],
+[
+"(.+) does not roll from a (.+) on this base",
+"{1} kommt auf dieser Basis nicht von einem {2}"
+],
 [
 "0%: no free prefix",
 "0 %: kein freies Präfix"

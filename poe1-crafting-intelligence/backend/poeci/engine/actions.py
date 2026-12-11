@@ -474,12 +474,19 @@ def eldritch_currency(gd, item, rng, *, side: str, tier: int, **_):
     _require(side in ELDRITCH_SIDES and tier in (1, 2, 3, 4), "side must be exarch/eater and tier 1-4")
     _require(item.rarity != "unique", "not usable on unique items")
     _require(not v.influence_tags(), "Eldritch implicits cannot be added to Shaper, Elder or conqueror items")
-    tags = v.tags()
-    pool = [m for m in gd.mods.values() if m.generation_type == ELDRITCH_SIDES[side] and m.domain == v.base.domain
-            and eldritch_tier(m.id) == tier and spawn_weight(m, tags) > 0]
+    pool = eldritch_pool(gd, item, side, tier)
     _require(bool(pool), "no Eldritch implicit of this tier can roll on this item")
-    pick = _weighted_choice(rng, pool, [spawn_weight(m, tags) for m in pool])
+    pick = _weighted_choice(rng, [m for m, _ in pool], [w for _, w in pool])
     return item.with_(**{side: pick.id})
+
+
+def eldritch_pool(gd, item, side: str, tier: int) -> list[tuple]:
+    """(mod, spawn weight) an Eldritch Ember (exarch) / Ichor (eater) of this tier can give this item.
+    The boss-presence versions are left out: they need a unique or pinnacle boss nearby."""
+    v = ItemView(gd, item)
+    tags = v.tags()
+    return [(m, w) for m in gd.mods.values() if m.generation_type == ELDRITCH_SIDES[side] and m.domain == v.base.domain
+            and eldritch_tier(m.id) == tier and "Presence" not in m.id and (w := spawn_weight(m, tags)) > 0]
 
 
 def _eldritch_side(item: ItemState) -> str:

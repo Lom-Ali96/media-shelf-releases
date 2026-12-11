@@ -212,3 +212,16 @@ def test_spreadsheet_crafts_match_the_game_data(real_gd):
             texts = [e.mod.text for e in eligible_pool(real_gd, item)]
             missing = [m for m in c["mods"] if not any(m in t for t in texts)]
             assert not missing, (c["name"], missing)
+
+
+def test_carrion_slippers_onslaught_line_is_a_corrupted_implicit(real_gd):
+    """A user's boots: 13% Onslaught on kill cannot be a boots affix; only the Vaal implicit has that range."""
+    text = ("Item Class: Boots\nRarity: Rare\nCarrion Slippers\nShagreen Boots\n--------\nItem Level: 85\n--------\n"
+            "23% increased Cooldown Recovery Rate of Travel Skills (implicit)\n6% increased Action Speed (implicit)\n--------\n"
+            "+13% chance to Suppress Spell Damage\n75% increased Evasion Rating\n+121 to maximum Life\n+36% to Lightning Resistance\n"
+            "30% increased Movement Speed\n13% chance to gain Onslaught for 4 seconds on Kill\n"
+            "+15% to Cold and Chaos Resistances (crafted)\n--------\nSearing Exarch Item\nEater of Worlds Item\n")
+    p = ItemParser(real_gd).parse(text)
+    assert [o["mod_id"] for o in p.others] == ["V2ChanceToGainOnslaughtOnKillCorrupted_"]
+    assert p.exarch and "Presence" not in p.exarch and p.eater and "Presence" not in p.eater
+    assert p.to_item_state() is not None

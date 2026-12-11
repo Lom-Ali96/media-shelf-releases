@@ -29,7 +29,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from ..knowledge.gamedata import GameData, Mod
-from .actions import ACTIONS, InvalidAction, apply, assumption
+from .actions import ACTIONS, ELDRITCH_SIDES, ELDRITCH_TIERS, InvalidAction, apply, assumption, eldritch_pool
 from .item import ItemState, ItemView, _tier_family, is_metamod, tier_index
 from .modpool import eligible_pool
 from .recipe import HARVEST, Condition, Recipe, Step, cost_of, run_once
@@ -45,6 +45,7 @@ class Want:
     mod_type: str
     max_tier: int = 99
     bench: bool = False  # finish with a bench craft instead of rolling it
+    implicit: bool = False  # an Eldritch implicit; max_tier is then the Ember/Ichor tier 1-4 (names overlap with affix types)
 
 
 @dataclass
@@ -174,6 +175,33 @@ def worst_accepted_mods(gd: GameData, item: ItemState, wants: list[Want]) -> dic
     return out
 
 
+def eldritch_types(gd: GameData, item: ItemState) -> dict[str, str]:
+    """Eldritch implicit mod type -> side (exarch / eater) for this base."""
+    return {m.type: side for side in ELDRITCH_SIDES for t in (1, 2, 3, 4) for m, _ in eldritch_pool(gd, item, side, t)}
+
+
+def eldritch_stage(gd: GameData, item: ItemState, want: Want) -> tuple[str, dict[str, float]]:
+    """A wanted Eldritch implicit: the Ember/Ichor of the wanted tier until that implicit appears.
+    Exact: each use picks one implicit of that tier by the game's spawn weights. `want.max_tier` is the
+    Ember/Ichor tier (1 Lesser ... 4 Exceptional). Explicit mods are not touched, so it can be done first."""
+    if ItemView(gd, item).influence_tags():
+        raise InvalidAction("Eldritch implicits cannot be added to Shaper, Elder or conqueror items")
+    side = eldritch_types(gd, item).get(want.mod_type)
+    tier = want.max_tier
+    if side is None:
+        raise InvalidAction(f"{want.mod_type} is no Eldritch implicit of this base")
+    if tier not in (1, 2, 3, 4):
+        raise InvalidAction("Embers and Ichors give tiers 1 to 4 (Lesser to Exceptional): choose one of those")
+    pool = eldritch_pool(gd, item, side, tier)
+    p = sum(w for m, w in pool if m.type == want.mod_type) / sum(w for _, w in pool)
+    if not p:
+        raise InvalidAction(f"{want.mod_type} does not roll from a {ELDRITCH_TIERS[tier]} {'Ember' if side == 'exarch' else 'Ichor'} on this base")
+    name = next(iter(cost_of(gd, "eldritch_currency", {"side": side, "tier": tier}, item)))
+    text = next(m.text for m, _ in pool if m.type == want.mod_type).replace("\n", " / ")
+    return (f"{name} until the implicit '{text}' appears (chance {p:.1%} per use, about {1 / p:.0f} uses; "
+            f"exact, from the game's weights). Done first: it never changes prefixes or suffixes"), {name: 1 / p}
+
+
 def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], *,
                 influences: frozenset[str] = frozenset(), seed: int = 1,
                 budget_s: float = 2.0, max_successes: int = 400) -> list[Route]:
@@ -181,6 +209,11 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
         raise InvalidAction("choose at least one wanted modifier")
     normal = ItemState(base_id, item_level, "normal", influences=influences)
     view = ItemView(gd, normal)
+    implicit_wants = [w for w in wants if w.implicit]
+    stages = [eldritch_stage(gd, normal, w) for w in implicit_wants]  # refuses influenced bases with the reason
+    wants = [w for w in wants if w not in implicit_wants]
+    if not wants:
+        raise InvalidAction("choose at least one wanted prefix or suffix (Eldritch implicits alone need no route)")
     bench_wants = [w for w in wants if w.bench]
     if len(bench_wants) > 1:
         raise InvalidAction("only one bench-crafted mod is supported (multimod is not planned yet)")
@@ -195,7 +228,10 @@ def plan_routes(gd: GameData, base_id: str, item_level: int, wants: list[Want], 
     def add(fixed: dict, result: tuple, name: str, steps: list[str], action_ids: list[str], notes=()):
         merged = Counter(fixed)
         merged.update(fixed_bench)
-        routes.append(_route(name, steps + finish, action_ids, *result, dict(merged), list(notes)))
+        for _, cost in stages:
+            merged.update(cost)
+        ids = action_ids + (["eldritch_currency"] if stages else [])
+        routes.append(_route(name, [s for s, _ in stages] + steps + finish, ids, *result, dict(merged), list(notes)))
 
     # 1. Alchemy, then Chaos spam (each Chaos reforge is independent of the last).
     rare = apply(gd, normal, "alchemy", rng)
