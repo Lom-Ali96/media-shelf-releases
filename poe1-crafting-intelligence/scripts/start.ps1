@@ -16,7 +16,10 @@ if (-not $running) {  # start the server first: it loads while the rest of this 
     $null = $p.Handle  # without this PowerShell forgets the exit code
 }
 
-# Edge ignores the window size when it is already running, so the window is put in place here.
+# Why the window used to flicker: a running Edge takes over the new window and ignores its size, so the
+# window first showed at Edge's own size and was moved afterwards. The app window now has its own Edge
+# profile (data\app-window), which starts as a separate Edge and opens at the saved size straight away.
+# Moving it below stays as a fallback, for example when the app window is already open.
 Add-Type @"
 using System; using System.Text; using System.Runtime.InteropServices;
 public static class AppWin {
@@ -37,10 +40,17 @@ public static class AppWin {
 "@
 
 function Open-AppWindow {
-    $w = $null
-    try { $w = (Invoke-RestMethod "$url/api/ui" -TimeoutSec 5).window } catch {}
-    $place = if ($w.maximized) { " --start-maximized" } elseif ($w) { " --window-position=$($w.x),$($w.y) --window-size=$($w.width),$($w.height)" } else { "" }
-    try { Start-Process msedge "--app=$url$place" -ErrorAction Stop } catch { Start-Process $url; return }
+    $ui = $null
+    try { $ui = Invoke-RestMethod "$url/api/ui" -TimeoutSec 5 } catch {}
+    $w = $ui.window
+    $place = if ($w.maximized) {  # open filling that screen's work area, so becoming maximised does not show as a jump
+        Add-Type -AssemblyName System.Windows.Forms
+        $a = [Windows.Forms.Screen]::FromPoint([Drawing.Point]::new($w.x + 50, $w.y + 50)).WorkingArea
+        " --window-position=$($a.X),$($a.Y) --window-size=$($a.Width),$($a.Height) --start-maximized"
+    } elseif ($w) { " --window-position=$($w.x),$($w.y) --window-size=$($w.width),$($w.height)" } else { "" }
+    # own profile only once the act checklist ticks were copied from the old window (they lived in its browser storage)
+    $profile = if ($null -ne $ui.acts) { " --user-data-dir=`"$(Join-Path (Get-Location) 'data\app-window')`" --no-first-run --no-default-browser-check" } else { "" }
+    try { Start-Process msedge "--app=$url$place$profile" -ErrorAction Stop } catch { Start-Process $url; return }
     if (-not $w) { return }
     for ($i = 0; $i -lt 400; $i++) {  # up to 10 seconds
         $h = [AppWin]::Find("PoE1 Companion")

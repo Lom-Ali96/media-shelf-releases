@@ -655,6 +655,7 @@ function watchWindow() {  // there is no "moved" event, so look every 2 seconds
 }
 async function loadUi() {
   try { ui = await api("/api/ui"); } catch {}
+  if (ui.acts) { acDone = {...acDone, ...ui.acts}; acInit(); } else saveUi({acts: acDone});  // first start: copy this browser's ticks over
   applyTheme();
   $("uiLang").value = ui.language || "en";
   if (ui.language === "de") setLanguage("de");
@@ -2301,9 +2302,15 @@ $("atCopy").onclick = async () => {
 const AC_KEY = "poeci-acts";
 let acDone = {};
 try { acDone = JSON.parse(localStorage.getItem(AC_KEY)) || {}; } catch {}
-const acSave = () => { try { localStorage.setItem(AC_KEY, JSON.stringify(acDone)); } catch {} };
-for (const id of ["acStart", "acBandit"]) { if (acDone[id] != null) $(id).value = acDone[id]; $(id).onchange = () => { acDone[id] = $(id).value; acSave(); renderAct(); }; }
-$("acLibrary").checked = !!acDone.acLibrary;
+// the ticks also live on the server: the app window has its own browser profile, where this browser storage starts empty
+const acSave = () => { try { localStorage.setItem(AC_KEY, JSON.stringify(acDone)); } catch {} saveUi({acts: acDone}); };
+function acInit() {
+  for (const id of ["acStart", "acBandit"]) if (acDone[id] != null) $(id).value = acDone[id];
+  $("acLibrary").checked = !!acDone.acLibrary;
+  if (typeof actRoute !== "undefined" && actRoute) renderAct();
+}
+for (const id of ["acStart", "acBandit"]) $(id).onchange = () => { acDone[id] = $(id).value; acSave(); renderAct(); };
+acInit();
 $("acLibrary").onchange = () => { acDone.acLibrary = $("acLibrary").checked; acSave(); renderAct(); };
 function renderAct() {
   const flags = new Set([$("acBandit").value, $("acStart").value && "LEAGUE_START", $("acLibrary").checked && "LIBRARY"]);

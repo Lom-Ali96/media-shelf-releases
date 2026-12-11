@@ -57,9 +57,12 @@ class Window(BaseModel):
 class UiIn(BaseModel):
     """Remembered between starts. Only the fields sent are changed."""
     page: str | None = Field(None, pattern=r"^[a-z]{2,20}$")
-    theme: Literal["dark", "light", "system"] | None = None
+    theme: Literal["dark", "light", "system", "grey", "blue"] | None = None
+    text_size: Literal["normal", "large", "larger"] | None = None
+    icon_size: Literal["normal", "large"] | None = None
     language: Literal["en", "de"] | None = None
     window: Window | None = None
+    acts: dict[str, bool | str] | None = Field(None, max_length=2000)  # act checklist ticks; kept here so a new window profile keeps them
 
 class ParseIn(BaseModel):
     text: str = Field(max_length=20_000)
