@@ -1713,9 +1713,26 @@
 "Points you have now (from the Atlas screen)": "Punkte, die du jetzt hast (vom Atlas-Bildschirm)",
 "Patch notes 3.30.0": "Patch Notes 3.30.0",
 "All 150 points ✓": "Alle 150 Punkte ✓",
-"From GGG's 3.30.0 patch notes: \"The total number of Atlas Passive Skill Points you can earn has been increased to 150\". The boss quests below give 22 of them. The notes do not list where the other 128 come from, so the app does not guess; the Atlas screen in the game shows your count.": "Aus GGGs Patch Notes 3.30.0: „The total number of Atlas Passive Skill Points you can earn has been increased to 150“. Die Boss-Quests unten geben 22 davon. Woher die anderen 128 kommen, steht dort nicht, daher rät die App nicht; der Atlas-Bildschirm im Spiel zeigt deinen Stand."
+"From GGG's 3.30.0 patch notes: \"The total number of Atlas Passive Skill Points you can earn has been increased to 150\". The boss quests below give 22 of them. The notes do not list where the other 128 come from, so the app does not guess; the Atlas screen in the game shows your count.": "Aus GGGs Patch Notes 3.30.0: „The total number of Atlas Passive Skill Points you can earn has been increased to 150“. Die Boss-Quests unten geben 22 davon. Woher die anderen 128 kommen, steht dort nicht, daher rät die App nicht; der Atlas-Bildschirm im Spiel zeigt deinen Stand.",
+"I take the keystone Unwavering Vision": "Ich nehme den Keystone Unwavering Vision",
+"Enter how many of each Thread you put into the Map Device.": "Trage ein, wie viele von jedem Thread du ins Map Device legst.",
+"Unwavering Vision allows only one Thread type per map.": "Unwavering Vision erlaubt nur eine Thread-Art pro Map.",
+"GGG's notes do not say whether types can be mixed on one map: check in the game.": "GGGs Notes sagen nicht, ob Arten auf einer Map gemischt werden können: im Spiel prüfen.",
+"Shaped Regions add free Threads of their type (not counted here).": "Shaped Regions geben freie Threads ihrer Art (hier nicht mitgezählt)."
 },
 "patterns": [
+[
+"(\\d+) Threads \\+ 2 from Unwavering Vision, (.+) chaos per map\\.",
+"{1} Threads + 2 durch Unwavering Vision, {2} Chaos pro Map."
+],
+[
+"(\\d+) Threads, (.+) chaos per map\\.",
+"{1} Threads, {2} Chaos pro Map."
+],
+[
+"At most 8 Threads per map: remove (\\d+)\\.",
+"Höchstens 8 Threads pro Map: entferne {1}."
+],
 [
 "(\\d+) of 22 quest points ticked",
 "{1} von 22 Quest-Punkten abgehakt"

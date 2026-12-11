@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Threads: what the content gives, within the game's limits.** The Threads table has a "Use" column: enter how many of each you put in the Map Device and see the Threads per map and the cost per map. Checked against GGG's 3.30.0 notes: at most 8 Threads per map; with the keystone Unwavering Vision only one Thread type, plus 2 Threads beyond the 8. The notes do not say whether types can be mixed, so mixing gets a note instead of being blocked; free Threads from Shaped Regions are mentioned but not counted.
+- **Local AI evaluated** (`docs/LOCAL_AI.md`): numbers stay rule-based; no AI is built in. An optional local model could later only propose steps from guide text, checked by the rules and labelled as an AI suggestion.
+- Fix: the recipe step editor table could make the Recipes page wider than the window; it now scrolls inside its card.
 - **Saved recipes get a status** checked against today's game data: **Viable**, **Needs review** (saved under other game data, or uses a method modelled as experimental) or **Outdated** (its base, a wanted modifier type or a step no longer exists), each with its reason. Recipes are never changed or deleted by this. New saves record the league and game data version (migration `009`). The list shows the date, league and version and sorts by newest, status, base or name.
 - **"Why" under every step** in the Route Planner, the recipe comparison and the craft guide: what that method does to the item and why it is used at that point.
 - **Modifier search** (Item Bases page): every prefix and suffix with its item level, group and the base tags it rolls on with their spawn weights, with the data source, game version and import date; with a base chosen, only what can roll there with tier, weight and chance (`GET /api/mods` now returns this; it was unused).

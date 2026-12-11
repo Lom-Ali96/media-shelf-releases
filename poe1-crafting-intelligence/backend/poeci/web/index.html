@@ -496,7 +496,7 @@
       </div>
       <p class="muted">Start from a fractured base: write <code>ModType:tier:fractured</code>. Steps can wait for or check wanted mods and these item states: <span id="rxStateHelp"></span>.</p>
       <datalist id="rxStates"></datalist>
-      <table id="rxSteps"></table>
+      <div class="scroll wide"><table id="rxSteps"></table></div>
       <div class="row" style="margin-top:8px">
         <button id="rxAdd">+ Add step</button>
         <button class="primary" id="rxSim">Simulate and compare</button>
@@ -2462,7 +2462,25 @@ function renderStrategies() {
   $("stTableTitle").textContent = bosses ? "Uber bosses and their fragments" : "What Threads give";
   $("stTable").innerHTML = `<p class="small muted">${esc(table.note)}</p><table>${bosses
     ? `<tr><th>Boss</th><th>Fragment</th><th class="num">Chaos each</th><th class="num">One try</th><th>What it tests</th></tr>${table.rows.map(([b, f, t]) => `<tr><td>${esc(b)}</td><td>${pic(f)}${esc(f)}</td>${price(f)}<td class="num">${strat.prices[f] == null ? "?" : num(strat.prices[f] * 4, 0)}</td><td class="muted">${esc(t)}</td></tr>`).join("")}`
-    : `<tr><th>Thread</th><th class="num">Chaos each</th><th>3 Threads</th><th>6 Threads</th><th>8 Threads</th></tr>${table.rows.map(([n, ...b]) => `<tr><td>${pic(n)}${esc(n)}</td>${price(n)}${b.map(x => `<td class="muted">${esc(x)}</td>`).join("")}</tr>`).join("")}`}</table>`;
+    : `<tr><th>Thread</th><th class="num">Chaos each</th><th>3 Threads</th><th>6 Threads</th><th>8 Threads</th><th>Use</th></tr>${table.rows.map(([n, ...b]) => `<tr><td>${pic(n)}${esc(n)}</td>${price(n)}${b.map(x => `<td class="muted">${esc(x)}</td>`).join("")}
+        <td><input type="number" min="0" max="8" value="${thUse[n] || 0}" data-th="${esc(n)}" style="width:60px" aria-label="${esc(n)} per map"></td></tr>`).join("")}`}</table>
+    ${bosses ? "" : `<label class="check" style="margin-top:8px"><input type="checkbox" id="thUV" ${thUV ? "checked" : ""}> I take the keystone Unwavering Vision</label><div id="thSum" class="small"></div>`}`;
+  if (bosses) return;
+  $("stTable").querySelectorAll("[data-th]").forEach(i => i.onchange = () => { thUse[i.dataset.th] = Math.max(0, Math.round(+i.value || 0)); threadSum(); });
+  $("thUV").onchange = () => { thUV = $("thUV").checked; threadSum(); };
+  threadSum();
+}
+// Threads per map, checked against GGG's 3.30.0 notes: at most 8; Unwavering Vision allows only one type and adds 2 Threads beyond the 8
+let thUse = {}, thUV = false;
+function threadSum() {
+  const used = Object.entries(thUse).filter(([, n]) => n > 0), total = used.reduce((t, [, n]) => t + n, 0);
+  const cost = used.reduce((t, [n, k]) => t + (strat.prices[n] ?? NaN) * k, 0);
+  const bad = total > 8 ? `At most 8 Threads per map: remove ${total - 8}.` : thUV && used.length > 1 ? "Unwavering Vision allows only one Thread type per map." : "";
+  $("thSum").innerHTML = !total ? '<span class="muted">Enter how many of each Thread you put into the Map Device.</span>'
+    : bad ? `<span class="bad">${bad}</span>`
+    : `${total} Threads${thUV ? " + 2 from Unwavering Vision" : ""}, ${Number.isNaN(cost) ? "price missing for one of them" : `${num(cost, 1)} chaos per map`}.`
+      + (used.length > 1 ? ' <span class="muted">GGG\'s notes do not say whether types can be mixed on one map: check in the game.</span>' : "")
+      + ' <span class="muted">Shaped Regions add free Threads of their type (not counted here).</span>';
 }
 
 // ---- saving
