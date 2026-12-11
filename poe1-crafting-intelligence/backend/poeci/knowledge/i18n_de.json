@@ -1718,9 +1718,107 @@
 "Enter how many of each Thread you put into the Map Device.": "Trage ein, wie viele von jedem Thread du ins Map Device legst.",
 "Unwavering Vision allows only one Thread type per map.": "Unwavering Vision erlaubt nur eine Thread-Art pro Map.",
 "GGG's notes do not say whether types can be mixed on one map: check in the game.": "GGGs Notes sagen nicht, ob Arten auf einer Map gemischt werden können: im Spiel prüfen.",
-"Shaped Regions add free Threads of their type (not counted here).": "Shaped Regions geben freie Threads ihrer Art (hier nicht mitgezählt)."
+"Shaped Regions add free Threads of their type (not counted here).": "Shaped Regions geben freie Threads ihrer Art (hier nicht mitgezählt).",
+"Item level:": "Itemstufe:",
+"Quality:": "Qualität:",
+"Sockets:": "Sockel:",
+"Sockets, quality: not known": "Sockel, Qualität: nicht bekannt",
+"Paste the item from the game (Ctrl+Alt+C) to see its sockets and quality": "Füge das Item aus dem Spiel ein (Strg+Alt+C), um Sockel und Qualität zu sehen",
+"Modifier details (name, tier, tags)": "Mod-Details (Name, Stufe, Tags)",
+"· or press Alt": "· oder Alt drücken",
+"Crafted (bench)": "Hergestellt (Werkbank)",
+"Can this be crafted?": "Lässt sich das herstellen?",
+"Checks item level, free prefix and suffix slots, modifier groups and corruption, and tries the methods that target these mods": "Prüft Itemstufe, freie Präfix- und Suffixplätze, Mod-Gruppen und Verderbnis und probiert die Methoden, die auf diese Mods zielen",
+"Checking… (fossils and Harvest are tried a few hundred times)": "Prüfe… (Fossilien und Harvest werden ein paar hundert Mal probiert)",
+"Possible on this item ✓": "Auf diesem Item möglich ✓",
+"Not possible as chosen:": "So gewählt nicht möglich:",
+"• The item is corrupted: crafting methods cannot change it any more.": "• Das Item ist verdorben: Crafting-Methoden können es nicht mehr ändern.",
+"Wanted": "Gewünscht",
+"On the item": "Auf dem Item",
+"Needs item level": "Braucht Itemstufe",
+"Chance per new random mod": "Chance pro neuem zufälligem Mod",
+"One tier lower": "Eine Stufe tiefer",
+"lowest tier": "niedrigste Stufe",
+"already there": "schon da",
+"✓ yes": "✓ ja",
+"no": "nein",
+"0% at this item level": "0 % auf dieser Itemstufe",
+"blocked: the item has a worse roll of this group, which has to go first": "blockiert: das Item hat einen schlechteren Wurf dieser Gruppe, der zuerst weg muss",
+"\"Chance per new random mod\" is exact (the game's weights): what one Exalted Orb, Regal Orb or Augmentation adds.": "„Chance pro neuem zufälligem Mod“ ist genau (Gewichte aus dem Spiel): was ein Exalted Orb, Regal Orb oder eine Augmentation hinzufügt.",
+"Methods with the best chance for the next use": "Methoden mit der besten Chance beim nächsten Einsatz",
+"Essences force their modifier, so one use is enough to know. Harvest and fossil chances are estimates from virtual tries.": "Essenzen erzwingen ihren Mod, ein Einsatz reicht also zum Wissen. Chancen für Harvest und Fossilien sind Schätzungen aus virtuellen Versuchen.",
+"No method here adds a wanted mod in one use: plan a route instead.": "Keine Methode hier fügt mit einem Einsatz einen gewünschten Mod hinzu: plane stattdessen eine Route.",
+"Requires Level": "Benötigt Stufe"
 },
 "patterns": [
+[
+"0%: no free prefix",
+"0 %: kein freies Präfix"
+],
+[
+"0%: no free suffix",
+"0 %: kein freies Suffix"
+],
+[
+"Prefixes (\\d+) of (\\d+)",
+"Präfixe {1} von {2}"
+],
+[
+"Suffixes (\\d+) of (\\d+)",
+"Suffixe {1} von {2}"
+],
+[
+"(Prefix|Suffix) “(.+)” · tier (\\d+) of (\\d+) · fractured",
+"{1} „{2}“ · Stufe {3} von {4} · fractured"
+],
+[
+"(Prefix|Suffix) “(.+)” · tier (\\d+) of (\\d+)",
+"{1} „{2}“ · Stufe {3} von {4}"
+],
+[
+"(Prefix|Suffix) · tier (\\d+) of (\\d+)",
+"{1} · Stufe {2} von {3}"
+],
+[
+"(.+) · (normal|magic|rare)",
+"{1} · {2}"
+],
+[
+"\\(1 in (.+)\\)",
+"(1 von {1})"
+],
+[
+"95%: (.+) – (.+), (\\d+) virtual tries",
+"95 %: {1} – {2}, {3} virtuelle Versuche"
+],
+[
+"Harvest: Reforge with (.+)",
+"Harvest: Neu würfeln mit {1}"
+],
+[
+"• (\\d+) wanted prefixes, but this item has room for (\\d+)\\.",
+"• {1} gewünschte Präfixe, aber das Item hat Platz für {2}."
+],
+[
+"• (\\d+) wanted suffixes, but this item has room for (\\d+)\\.",
+"• {1} gewünschte Suffixe, aber das Item hat Platz für {2}."
+],
+[
+"• (.+) tier (\\d+) or better needs item level (\\d+); this item is (\\d+)\\.",
+"• {1} Stufe {2} oder besser braucht Itemstufe {3}; dieses Item hat {4}."
+],
+[
+"• (.+) tier (\\d+) or better cannot roll on (.+) with these influences, even at item level 100\\.",
+"• {1} Stufe {2} oder besser kann auf {3} mit diesen Einflüssen nicht rollen, auch nicht auf Itemstufe 100."
+],
+[
+"• (.+) tier (\\d+) or better cannot roll on (.+), even at item level 100\\.",
+"• {1} Stufe {2} oder besser kann auf {3} nicht rollen, auch nicht auf Itemstufe 100."
+],
+[
+"• (.+) and (.+) are in the same modifier group: an item holds only one of them\\.",
+"• {1} und {2} sind in derselben Mod-Gruppe: ein Item trägt nur einen davon."
+],
 [
 "(\\d+) Threads \\+ 2 from Unwavering Vision, (.+) chaos per map\\.",
 "{1} Threads + 2 durch Unwavering Vision, {2} Chaos pro Map."

@@ -60,7 +60,7 @@ def stat_values(mod: Mod, shown: list[float]) -> tuple[int, ...]:
 # ---------------------------------------------------------------- item <-> JSON
 def to_json(item: ItemState) -> dict:
     return {"base_id": item.base_id, "item_level": item.item_level, "rarity": item.rarity, "influences": sorted(item.influences),
-            "corrupted": item.corrupted, "synthesised": item.synthesised, "exarch": item.exarch, "eater": item.eater,
+            "corrupted": item.corrupted, "synthesised": item.synthesised, "quality": item.quality, "sockets": item.sockets, "exarch": item.exarch, "eater": item.eater,
             "explicits": [{"mod_id": m.mod_id, "values": m.values, "fractured": m.fractured, "crafted": m.crafted} for m in item.explicits]}
 
 
@@ -80,10 +80,13 @@ def from_json(gd: GameData, d: dict) -> ItemState:
     for side in ("exarch", "eater"):
         if d.get(side) and d[side] not in gd.mods:
             raise InvalidAction(f"unknown Eldritch implicit {d[side]!r}")
+    sockets = str(d.get("sockets") or "")
+    if not re.fullmatch(r"[RGBWAD]([- ][RGBWAD]){0,5}|", sockets):
+        raise InvalidAction("sockets must look like R-G-B W")
     item = ItemState(base.id, int(d.get("item_level") or 84), d.get("rarity") or "normal",
                      tuple(ModInstance(m["mod_id"], tuple(map(int, m.get("values") or ())), bool(m.get("fractured")), bool(m.get("crafted"))) for m in mods),
                      frozenset(d.get("influences") or ()), bool(d.get("corrupted")), bool(d.get("synthesised")),
-                     exarch=d.get("exarch"), eater=d.get("eater"))
+                     quality=max(0, min(30, int(d.get("quality") or 0))), sockets=sockets, exarch=d.get("exarch"), eater=d.get("eater"))
     view = ItemView(gd, item)
     if any(view.count(g) > view.max_affixes(g) for g in ("prefix", "suffix")):
         raise InvalidAction("too many modifiers for this rarity")
@@ -150,7 +153,8 @@ def describe(gd: GameData, item: ItemState, wants: list[ModRequirement] = ()) ->
     req = dict(zip(("level", "strength", "dexterity", "intelligence"), b.requirements))
     return {"base": b.name, "item_class": b.item_class, "rarity": item.rarity, "item_level": item.item_level,
             "base_info": {"icon": b.icon, "stats": [list(x) for x in b.stats], "requirements": {k: v for k, v in req.items() if v}, "jewel": b.jewel},
-            "influences": sorted(item.influences), "corrupted": item.corrupted, "mods": mods,
+            "influences": sorted(item.influences), "corrupted": item.corrupted, "synthesised": item.synthesised,
+            "quality": item.quality, "sockets": item.sockets, "mods": mods,
             "implicits": [gd.mods[i].text for i in view.base.implicits if i in gd.mods],
             "eldritch": {s: {"text": gd.mods[mid].text, "tier": ELDRITCH_TIERS.get(eldritch_tier(mid), "?")}
                          for s, mid in (("exarch", item.exarch), ("eater", item.eater)) if mid},

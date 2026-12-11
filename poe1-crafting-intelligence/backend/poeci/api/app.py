@@ -563,6 +563,79 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
             out[a["id"]] = {"p": hits / n, "exact": False, "low": lo, "high": hi, "tries": n}
         return {"have": now_hits, "of": len(wants), "chances": out}
 
+    @app.post("/api/craft/target")
+    def craft_target(body: ChancesIn):
+        """Can the wanted mods be on this item at all, the chance of each per new random modifier, and which
+        methods with a choice (essences, Harvest tags, fossils) raise it. Only game data and virtual tries."""
+        g = gd()
+        try:
+            item = workbench.from_json(g, body.item)
+        except InvalidAction as e:
+            raise HTTPException(422, str(e))
+        wants = [ModRequirement(w.mod_type, w.max_tier) for w in body.wants]
+        view, problems, rows = ItemView(g, item), [], []
+        tags = view.tags()
+        rare = item if item.rarity == "rare" else item.with_(rarity="rare", explicits=tuple(m for m in item.explicits if m.fractured))
+        full = [e.mod for e in eligible_pool(g, ItemState(item.base_id, 100, "rare", influences=item.influences))]
+        if item.corrupted:
+            problems.append("The item is corrupted: crafting methods cannot change it any more.")
+        groups: dict[str, str] = {}
+        for w in wants:
+            family = [m for m in full if m.type == w.mod_type]
+            ok = [m for m in family if tier_index(g, view.base, m, tags)[0] <= w.max_tier]
+            if not ok:
+                problems.append(f"{w.mod_type} tier {w.max_tier} or better cannot roll on {view.base.name}"
+                                + (" with these influences" if item.influences else "") + ", even at item level 100.")
+                continue
+            for grp in ok[0].groups:
+                if grp in groups and groups[grp] != w.mod_type:
+                    problems.append(f"{groups[grp]} and {w.mod_type} are in the same modifier group: an item holds only one of them.")
+                groups[grp] = w.mod_type
+            lower = ModRequirement(w.mod_type, w.max_tier + 1) if w.max_tier < tier_index(g, view.base, family[0], tags)[1] else None
+            met = Target([w]).met_by(g, item)
+            # a worse tier of the same group already on the item blocks new rolls of it until it is gone
+            blocker = next((m.text for mi, m in view.mods() if not met and set(m.groups) & set(ok[0].groups)), None)
+            rows.append({"mod_type": w.mod_type, "max_tier": w.max_tier, "affix": ok[0].generation_type, "text": ok[0].text,
+                         "have": met, "blocked_by": blocker, "need_ilvl": min(m.required_level for m in ok),
+                         "p_next": exact_next_mod_probability(g, rare, Target([w])),
+                         "p_next_lower_tier": exact_next_mod_probability(g, rare, Target([lower])) if lower else None})
+        rv = ItemView(g, rare)
+        for side in ("prefix", "suffix"):
+            wanted = sum(r["affix"] == side for r in rows)
+            room = rv.max_affixes(side) - sum(1 for mi, m in rv.mods() if mi.fractured and m.generation_type == side
+                                              and not any(Target([w]).met_by(g, item) and w.mod_type == m.type for w in wants))
+            if wanted > room:
+                problems.append(f"{wanted} wanted {side}es, but this item has room for {room}.")
+        for r in rows:
+            if r["need_ilvl"] > item.item_level:
+                problems.append(f"{r['mod_type']} tier {r['max_tier']} or better needs item level {r['need_ilvl']}; this item is {item.item_level}.")
+        # methods that need a choice: their chance is not on the method buttons
+        have = lambda it: sum(Target([w]).met_by(g, it) for w in wants)  # noqa: E731
+        now_hits, rng, methods = have(item), random.Random(0), []
+        want_tags = {t for m in full for w in wants if m.type == w.mod_type for t in m.implicit_tags}
+        states = {a["id"]: a for a in workbench.action_states(g, item)} if not item.corrupted and now_hits < len(wants) else {}
+        for aid, n in (("essence", 1), ("harvest_reforge", 200), ("fossil", 100)):
+            for o in (states.get(aid) or {}).get("options", []):
+                if aid == "harvest_reforge" and o["params"]["tag"] not in want_tags:
+                    continue
+                if aid == "essence":  # it forces one modifier: that one has to be wanted, luck in the rest does not count
+                    forced = g.mods.get(g.essences_by_name[o["params"]["essence_name"]][1]["mods"].get(view.base.item_class))
+                    hits = int(bool(forced) and any(forced.type == w.mod_type and not Target([w]).met_by(g, item)
+                                                    and tier_index(g, view.base, forced, tags)[0] <= w.max_tier for w in wants))
+                elif apply_action(g, item, aid, rng, **o["params"]).corrupted:
+                    continue  # e.g. Bloodstained Fossil: a corrupted item cannot be crafted further
+                else:
+                    hits = sum(have(apply_action(g, item, aid, rng, **o["params"])) > now_hits for _ in range(n))
+                if not hits:
+                    continue
+                lo, hi = wilson_interval(hits, n)
+                methods.append({"action": aid, "params": o["params"], "cost": o["cost"],
+                                "label": f"Harvest: Reforge with {o['label']}" if aid == "harvest_reforge" else o["label"],
+                                "p": hits / n, "exact": aid == "essence", "low": lo, "high": hi, "tries": n})
+        methods.sort(key=lambda m: -m["p"])
+        return {"possible": not problems, "problems": problems, "wants": rows, "methods": methods[:10],
+                "note": "Essences force their modifier, so one use is enough to know. Harvest and fossil chances are estimates from virtual tries."}
+
     @app.get("/api/item-info")
     def item_info():
         """Name -> the game's own description (currency, essences, fossils, oils, ...), shown when hovering a picture."""

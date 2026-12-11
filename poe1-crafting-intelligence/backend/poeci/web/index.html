@@ -171,6 +171,12 @@
   .mod.hit, .wanted-row { background: #1a2a17; }
   .mod button { padding: 0 6px; font-size: 13px; color: var(--muted); margin-left: 3px; }
   .mod.open { color: #85785f; }
+  .mod .adv { display: none; margin-top: 3px; font-size: 12px; color: var(--muted); } :root[data-moddetail] .mod .adv { display: block; }
+  .sidehead { padding: 4px 10px; font-size: 12px; color: var(--muted); background: #120e0a; border-bottom: 1px solid #241c14; letter-spacing: .02em; }
+  .item .infl { display: inline-flex; align-items: center; gap: 4px; margin: 0 6px; } .item .impl { color: #8fb8ff; }
+  .item .flags { font-weight: 600; } .item label.advtoggle { flex-direction: row; gap: 6px; align-items: center; padding: 6px 10px; margin: 0; }
+  /* the card is always the game's dark tooltip, also in the light theme */
+  .item, .item .basehead { color: #e6dccb; } .item .muted, .item .props, .item .sidehead, .item .advtoggle { color: #a3967f; }
   tr.onitem td { background: #241d10; }
   /* atlas tree */
   .atlas { width: 100%; height: 62vh; min-height: 360px; background: #090807; border: 1px solid var(--line); border-radius: 4px; touch-action: none; cursor: grab; display: block; }
@@ -286,7 +292,9 @@
             <button class="primary" id="poolToPlan">Plan the cheapest route</button>
             <button id="poolToRecipe">Use in Recipes</button>
             <button id="poolClear">Clear</button>
+            <button id="tgGo" title="Checks item level, free prefix and suffix slots, modifier groups and corruption, and tries the methods that target these mods">Can this be crafted?</button>
           </div>
+          <div id="tgOut" class="small"></div>
         </div>
         <div class="card">
           <h2>3. What can roll</h2>
@@ -1045,15 +1053,9 @@ const use = (action, params, label) => craftCall({do: "action", action, params, 
 const modKey = (m) => m.mod_id + "|" + m.text + m.fractured;
 async function renderCraft() {
   const s = now(), v = s.view;
-  const line = (m) => `<div class="mod ${m.wanted ? "hit" : ""}"><span class="t ${m.affix}" title="${m.affix}${m.name ? `: ${esc(m.name)}` : ""}">${m.affix === "prefix" ? "P" : "S"} ${m.crafted ? "bench" : m.tier ? "T" + m.tier : "–"}</span>
-    <span class="x ${m.crafted ? "crafted" : m.fractured ? "fractured" : m.affix}" title="range: ${esc(m.range)}">${esc(m.text)}${m.fractured ? " (fractured)" : ""}</span>
-    <span>${m.crafted ? "" : `<button data-edit="fracture" data-i="${m.index}" title="${m.fractured ? "Remove the fractured mark" : "Mark as fractured (for a base you own)"}" aria-label="Fractured on or off">◆</button>`}<button data-edit="remove" data-i="${m.index}" title="Take this modifier off by hand" aria-label="Remove modifier">✕</button></span></div>`;
-  const side = (affix, open) => v.mods.filter(m => m.affix === affix).map(line).join("") + Array(open).fill(`<div class="mod open"><span class="t">${affix === "prefix" ? "P" : "S"}</span><span class="x">open ${affix}</span></div>`).join("");
-  const props = [...v.influences.map(i => `<span style="color:${INFLUENCES[i]};display:inline-flex;align-items:center;gap:4px;margin:0 6px">${sym(i)}${i}</span>`), ...v.implicits.map(x => `<div>${esc(x)}</div>`),
-    ...Object.entries(v.eldritch).map(([k, e]) => `<div style="color:${k === "exarch" ? "#f0a070" : "#8fc4f0"}">${esc(e.text)} <span class="muted">(${esc(e.tier)}${v.dominant === k ? ", dominant" : ""})</span></div>`)];
-  $("ckItem").innerHTML = `<span class="virtual">Virtual item: a simulation, it cannot change your items in the game</span><div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}${v.corrupted ? ", corrupted" : ""}, item level ${v.item_level}</small></h3>
-    ${baseHead(v)}${props.length ? `<div class="props">${props.join("")}</div>` : ""}${side("prefix", v.open_prefixes)}${side("suffix", v.open_suffixes)}
-    ${v.rarity === "normal" ? '<div class="props">No modifiers yet. Start with an Orb of Alchemy, an Orb of Transmutation or an essence.</div>' : ""}</div>`;
+  $("ckItem").innerHTML = `<span class="virtual">Virtual item: a simulation, it cannot change your items in the game</span>${itemCard(v, true)}
+    ${v.rarity === "normal" ? '<div class="small muted">No modifiers yet. Start with an Orb of Alchemy, an Orb of Transmutation or an essence.</div>' : ""}`;
+  $("tgOut").innerHTML = "";  // the target check was for the item before this change
   $("ckItem").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => craftCall({do: b.dataset.edit, index: +b.dataset.i}, {label: "Changed by hand"}));
   const old = new Set((s.before?.mods || []).map(modKey)), cur = new Set(v.mods.map(modKey));
   const added = v.mods.filter(m => !old.has(modKey(m))), gone = (s.before?.mods || []).filter(m => !cur.has(modKey(m)));
@@ -1223,6 +1225,7 @@ function renderReqs() {
   $("ckRepeat").disabled = at.disabled = !n;
   if (!n) $("ckRepeat").checked = false;
   $("poolReqCard").style.display = poolReqs.length ? "" : "none";
+  $("tgOut").innerHTML = "";
   $("poolReqs").innerHTML = poolReqs.map((r, i) => `<span class="pill ${r.affix === "prefix" ? "prefix" : "suffix"}" style="padding:4px 8px">${i + 1}. ${esc(modPattern(r.text))} <span class="muted">T${r.max_tier} or better</span>
     <button data-rm="${i}" aria-label="Remove" style="margin-left:6px;padding:0 6px">✕</button></span>`).join(" ");
   $("poolReqs").querySelectorAll("[data-rm]").forEach(a => a.onclick = () => { poolReqs.splice(+a.dataset.rm, 1); reqsChanged(); });
@@ -1230,6 +1233,32 @@ function renderReqs() {
 $("poolFilter").oninput = renderPool;
 $("poolNow").onchange = renderPool;
 $("poolClear").onclick = () => { poolReqs = []; reqsChanged(); };
+// is the wanted combination possible on this item, and what raises the chance (game data and virtual tries only)
+const oneIn = (p, full) => p > 0 ? `${pct(p)} <span class="muted">(1 in ${num(1 / p, 0)})</span>` : full ? `<span class="muted">0%: no free ${full}</span>` : '<span class="muted">0% at this item level</span>';
+$("tgGo").onclick = async () => {
+  const s = now();
+  $("tgOut").innerHTML = '<span class="muted">Checking… (fossils and Harvest are tried a few hundred times)</span>';
+  try {
+    const r = await api("/api/craft/target", {method: "POST", body: JSON.stringify({item: s.item, wants: wantList()})});
+    const best = Object.entries(ckChances.data?.chances || {}).filter(([, x]) => x.p > 0)
+      .map(([id, x]) => ({action: id, params: {}, label: actionsList.find(a => a.id === id)?.name || id, ...x}));
+    const full = (w) => s.view.rarity === "rare" && !s.view[w.affix === "prefix" ? "open_prefixes" : "open_suffixes"] ? w.affix : "";
+    const methods = [...r.methods, ...best].sort((a, b) => b.p - a.p).slice(0, 8);
+    $("tgOut").innerHTML = `<p class="${r.possible ? "good" : "bad"}" style="margin:8px 0 4px"><b>${r.possible ? "Possible on this item ✓" : "Not possible as chosen:"}</b></p>
+      ${r.problems.map(x => `<div class="bad">• ${esc(x)}</div>`).join("")}
+      <div class="scroll wide"><table style="margin-top:6px"><tr><th>Wanted</th><th>On the item</th><th class="num">Needs item level</th><th class="num">Chance per new random mod</th><th class="num">One tier lower</th></tr>
+      ${r.wants.map(w => `<tr><td class="${w.affix}">${esc(modPattern(w.text))} <span class="muted">T${w.max_tier}+</span></td><td>${w.have ? '<span class="good">✓ yes</span>' : "no"}</td>
+        <td class="num ${w.need_ilvl > s.view.item_level ? "bad" : ""}">${w.need_ilvl}</td>${w.have ? '<td class="num muted" colspan="2">already there</td>' : w.blocked_by
+          ? `<td class="num warn" colspan="2" title="${esc(w.blocked_by)}">blocked: the item has a worse roll of this group, which has to go first</td>`
+          : `<td class="num">${oneIn(w.p_next, full(w))}</td><td class="num">${w.p_next_lower_tier == null ? '<span class="muted">lowest tier</span>' : oneIn(w.p_next_lower_tier, full(w))}</td>`}</tr>`).join("")}</table></div>
+      <p class="muted" style="margin:6px 0 2px">"Chance per new random mod" is exact (the game's weights): what one Exalted Orb, Regal Orb or Augmentation adds.</p>
+      ${methods.length ? `<b>Methods with the best chance for the next use</b><table>${methods.map((m, i) => `<tr><td>${pic(m.label, 20)}${esc(m.label)}</td>
+        <td class="num">${pct(m.p)} ${m.exact ? '<span class="muted">exact</span>' : `<span class="muted" title="95%: ${pct(m.low)} – ${pct(m.high)}, ${m.tries} virtual tries">≈</span>`}</td>
+        <td><button data-tg="${i}">Use</button></td></tr>`).join("")}</table><p class="muted" style="margin:4px 0">${esc(r.note)}</p>`
+        : r.possible ? '<p class="muted">No method here adds a wanted mod in one use: plan a route instead.</p>' : ""}`;
+    $("tgOut").querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { const m = methods[+b.dataset.tg]; use(m.action, m.params, m.label); });
+  } catch (e) { $("tgOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
 $("poolToPlan").onclick = () => {
   $("planBase").value = now().view.base; $("planIlvl").value = now().view.item_level; $("planInfl").value = now().view.influences.join(", ");
   planWants = poolReqs.map(r => ({mod_type: r.mod_type, text: r.text, max_tier: r.max_tier, bench: false, on: true}));
@@ -2158,21 +2187,43 @@ const simTargets = () => $("simTarget").value.split(",").map(s => s.trim()).filt
 const setTargets = (list) => { $("simTarget").value = list.map(t => `${t.mod_type}:${t.max_tier}`).join(", "); renderWants2(); simSchedule(); };
 const SIM_STATE = {now: "Works on this item now", choice: "Works once you pick an option below", no: "Not possible on this item"};
 // the item's picture (from the game's image server), base values, requirements and, for jewels, which kind it is
-function baseHead(v) {
-  const b = v.base_info;
-  if (!b) return "";
-  const req = Object.entries(b.requirements).map(([k, n]) => `${k === "level" ? "Level" : k.slice(0, 3).replace(/^./, c => c.toUpperCase())} ${n}`).join(", ");
-  return `<div class="basehead">${b.icon ? `<img src="${esc(b.icon)}" alt="${esc(v.base)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
-    <div>${b.jewel ? `<span class="jewel j-${b.jewel.colour}">${esc(b.jewel.kind)}</span>` : ""}
-      ${b.stats.map(([k, x]) => `<div>${esc(k)}: <b>${esc(x)}</b></div>`).join("")}
-      ${req ? `<div class="muted">Requires ${esc(req)}</div>` : ""}</div></div>`;
+// one item card for Craft and Simulator, laid out like the game's item tooltip; unknown details say so
+const AFFIX_NAME = {prefix: "Prefix", suffix: "Suffix"};
+function itemCard(v, edit = false) {
+  const b = v.base_info || {}, req = Object.entries(b.requirements || {}).map(([k, n]) => `${k === "level" ? "Level" : k.slice(0, 3).replace(/^./, c => c.toUpperCase())} <b>${n}</b>`).join(", ");
+  const line = (m) => {
+    const what = m.crafted ? "Crafted (bench)" : `${AFFIX_NAME[m.affix]}${m.name ? ` “${m.name}”` : ""}${m.tier ? ` · tier ${m.tier} of ${m.tiers}` : ""}`;
+    return `<div class="mod ${m.wanted ? "hit" : ""}"><span class="t ${m.affix}">${m.affix === "prefix" ? "P" : "S"} ${m.crafted ? "bench" : m.tier ? "T" + m.tier : "–"}</span>
+    <span class="x ${m.crafted ? "crafted" : m.fractured ? "fractured" : m.affix}" title="${esc(`${what}${m.fractured ? " · fractured" : ""}\nRange: ${m.range || "–"}${m.tags?.length ? "\nTags: " + m.tags.join(", ") : ""}`)}">${esc(m.text)}${m.fractured ? " (fractured)" : ""}
+      <span class="adv">${esc(what)}${m.fractured ? " · fractured" : ""} ${(m.tags || []).map(tagChip).join(" ")}</span></span>
+    <span>${edit && !m.crafted ? `<button data-edit="fracture" data-i="${m.index}" title="${m.fractured ? "Remove the fractured mark" : "Mark as fractured (for a base you own)"}" aria-label="Fractured on or off">◆</button>` : ""}${edit ? `<button data-edit="remove" data-i="${m.index}" title="Take this modifier off by hand" aria-label="Remove modifier">✕</button>` : ""}</span></div>`;
+  };
+  const side = (affix, open) => {
+    const have = v.mods.filter(m => m.affix === affix);
+    return have.length + open ? `<div class="sidehead">${AFFIX_NAME[affix]}es ${have.length} of ${have.length + open}</div>` + have.map(line).join("")
+      + Array(open).fill(`<div class="mod open"><span class="t">${affix === "prefix" ? "P" : "S"}</span><span class="x">open ${affix}</span></div>`).join("") : "";
+  };
+  const extra = [...(v.influences || []).map(i => `<span class="infl" style="color:${INFLUENCES[i]}">${sym(i)}${esc(i)}</span>`),
+    ...(v.implicits || []).map(x => `<div class="impl">${esc(x)}</div>`),
+    ...Object.entries(v.eldritch || {}).map(([k, e]) => `<div style="color:${k === "exarch" ? "#f0a070" : "#8fc4f0"}">${esc(e.text)} <span class="muted">(${esc(e.tier)}${v.dominant === k ? ", dominant" : ""})</span></div>`)];
+  const flags = [v.corrupted && '<span class="bad">Corrupted</span>', v.synthesised && "Synthesised", v.mods.some(m => m.fractured) && '<span class="fractured">Fractured</span>'].filter(Boolean);
+  return `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${esc(v.item_class || "")}${v.item_class ? " · " : ""}${esc(v.rarity)}</small></h3>
+    <div class="basehead">${b.icon ? `<img src="${esc(b.icon)}" alt="${esc(v.base)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      <div>${b.jewel ? `<span class="jewel j-${b.jewel.colour}">${esc(b.jewel.kind)}</span>` : ""}
+        <div>Item level: <b>${v.item_level}</b></div>${req ? `<div class="muted">Requires ${req}</div>` : ""}
+        ${(b.stats || []).map(([k, x]) => `<div>${esc(k)}: <b>${esc(x)}</b></div>`).join("")}
+        ${v.quality ? `<div>Quality: <b>+${v.quality}%</b></div>` : ""}
+        ${v.sockets ? `<div>Sockets: <b>${esc(v.sockets)}</b></div>` : v.sockets === "" && !/Ring|Amulet|Belt|Jewel|Flask|Quiver|Tincture|Charm/.test(v.item_class) ? '<div class="muted" title="Paste the item from the game (Ctrl+Alt+C) to see its sockets and quality">Sockets, quality: not known</div>' : ""}</div></div>
+    ${extra.length ? `<div class="props">${extra.join("")}</div>` : ""}${side("prefix", v.open_prefixes ?? 0)}${side("suffix", v.open_suffixes ?? 0)}
+    ${!v.mods.length && v.rarity !== "normal" ? '<div class="props">No modifiers yet.</div>' : ""}
+    ${flags.length ? `<div class="props flags">${flags.join(" · ")}</div>` : ""}
+    <label class="small muted advtoggle"><input type="checkbox" class="advbox" ${document.documentElement.dataset.moddetail ? "checked" : ""}> Modifier details (name, tier, tags) <span class="muted">· or press Alt</span></label></div>`;
 }
-function simItemCard(v) {
-  const mods = v.mods.map(m => `<div class="mod"><span class="t">${m.affix === "prefix" ? "P" : "S"}${m.tier ? " T" + m.tier : ""}</span><span class="x ${m.crafted ? "crafted" : ""}">${esc(m.text)}</span><span></span></div>`).join("");
-  return `<div class="item ${v.rarity}"><h3>${esc(v.base)}<small>${v.rarity}, item level ${v.item_level}</small></h3>
-    ${baseHead(v)}${v.implicits.length ? `<div class="props">${v.implicits.map(esc).join("<br>")}</div>` : ""}${mods || '<div class="props">No modifiers yet.</div>'}
-    ${v.rarity === "normal" ? "" : `<div class="props">Open: ${v.open_prefixes} prefix, ${v.open_suffixes} suffix</div>`}</div>`;
-}
+const setModDetail = (on) => { if (on) document.documentElement.dataset.moddetail = "1"; else delete document.documentElement.dataset.moddetail; document.querySelectorAll(".advbox").forEach(x => x.checked = on); };
+document.addEventListener("change", (e) => { if (e.target.classList?.contains("advbox")) setModDetail(e.target.checked); });
+document.addEventListener("keydown", (e) => {  // Alt switches the details, like holding Alt for advanced mod text in the game
+  if (e.key === "Alt" && !e.repeat && ($("craft").classList.contains("active") || $("sim").classList.contains("active"))) { e.preventDefault(); setModDetail(!document.documentElement.dataset.moddetail); }
+});
 async function simRefreshStart() {
   const body = simStartBody(), key = JSON.stringify(body);
   if (key === simStartKey) return;
@@ -2180,7 +2231,7 @@ async function simRefreshStart() {
   if ($("simFromItem").checked ? !body.item_text.trim() : !body.base) { $("simItem").innerHTML = ""; return simMethods(); }
   try { simView = await api("/api/simulate/actions", {method: "POST", body: JSON.stringify(body)}); }
   catch (e) { $("simItem").innerHTML = `<p class="bad">${esc(e.message)}</p>`; return simMethods(); }
-  $("simItem").innerHTML = simItemCard(simView);
+  $("simItem").innerHTML = itemCard(simView);
   simMethods();
   const poolKey = `${simView.base}|${simView.item_level}|${simView.influences}`;
   if (poolKey !== simPoolKey) {
@@ -2265,7 +2316,7 @@ async function simRun(force = false) {
     const wants = r.target_text.map(t => `<b>${esc(t.text.split("\n").join(" / "))}</b> (T${t.max_tier} or better)`).join(" and ");
     $("simOut").innerHTML = `
       ${r.rules_verified_for_current_data ? "" : '<p class="bad">Crafting rules have not been reviewed for this patch. Treat results as unverified.</p>'}
-      <div class="simgrid"><div><h3>Start item</h3>${simItemCard(r.start)}</div>
+      <div class="simgrid"><div><h3>Start item</h3>${itemCard(r.start)}</div>
       <div><h3>Steps simulated</h3><ol>
         <li>Start with the start item shown here.</li>
         <li>Craft with <b>${esc(name)}</b>${r.price_per_attempt ? ` (each try: ${num(r.price_per_attempt.chaos_value)} c)` : ""}.</li>

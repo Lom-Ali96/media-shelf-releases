@@ -170,3 +170,29 @@ def test_next_use_chances_are_exact_or_marked_as_estimate(gd, conn):
     chaos = r["chances"]["chaos"]
     assert not chaos["exact"] and chaos["low"] <= chaos["p"] <= chaos["high"] and chaos["tries"] == 200
     assert c.post("/api/craft/chances", json={"item": item, "wants": []}).status_code == 422
+
+
+def test_target_check_says_what_blocks_and_what_raises_the_chance(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    item = c.post("/api/simulate/actions", json={"base": "Test Ring", "item_level": 50}).json()["item"]
+    r = c.post("/api/craft/target", json={"item": item, "wants": [{"mod_type": "IncreasedLife", "max_tier": 1},
+                                                                    {"mod_type": "FireResistance", "max_tier": 2}]}).json()
+    life = r["wants"][0]
+    assert not r["possible"] and life["need_ilvl"] == 70 and life["p_next"] == 0 < life["p_next_lower_tier"]
+    assert any("needs item level 70" in p for p in r["problems"])
+    essence = [m for m in r["methods"] if m["action"] == "essence"]
+    assert [m["label"] for m in essence] == ["Deafening Essence of Test"] and essence[0]["p"] == 1  # it forces the wanted life mod
+    four = [{"mod_type": t, "max_tier": 9} for t in ("FireResistance", "ColdResistance", "Strength", "CritShaper")]
+    r = c.post("/api/craft/target", json={"item": item, "wants": four}).json()
+    assert any("cannot roll" in p for p in r["problems"])  # the Shaper mod needs a Shaper item
+    r = c.post("/api/craft/target", json={"item": {**item, "influences": ["shaper"], "item_level": 84}, "wants": four}).json()
+    assert r["problems"] == ["4 wanted suffixes, but this item has room for 3."]
+
+
+def test_pasted_item_keeps_quality_and_sockets(gd, conn):
+    c = TestClient(create_app(gd, conn))
+    text = "Item Class: Rings\nRarity: Rare\nDoom Loop\nTest Ring\n--------\nQuality: +12% (augmented)\nSockets: R-G B\n--------\nItem Level: 84\n--------\n+43% to Fire Resistance"
+    v = c.post("/api/craft", json={"item_text": text, "wants": []}).json()["view"]
+    assert v["quality"] == 12 and v["sockets"] == "R-G B"
+    bad = {**c.post("/api/craft", json={"item_text": text, "wants": []}).json()["item"], "sockets": "X-X"}
+    assert c.post("/api/craft/chances", json={"item": bad, "wants": [{"mod_type": "FireResistance", "max_tier": 9}]}).status_code == 422

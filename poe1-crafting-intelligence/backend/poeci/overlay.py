@@ -68,6 +68,9 @@ class Overlay:
         for text, var in (("Watch the screen", self.watching), ("Sound", self.sound)):
             tk.Checkbutton(bar, text=text, variable=var, bg=BG, fg=MUTED, selectcolor=BG, activebackground=BG, activeforeground=FG,
                            font=("Segoe UI", 8)).pack(side="left")
+        self.help = self._instructions()
+        tk.Button(bar, text="Help", command=self.toggle_help, bg=BG, fg=MUTED, activebackground=BG, activeforeground=FG,
+                  relief="flat", font=("Segoe UI", 8, "underline"), cursor="hand2").pack(side="right")
         self.reading, self.last_read, self.confirmed, self.hits = False, None, {}, set()
         self.seq = self._sequence()  # what was copied before the start is not read
         self.shown_goal, self.offline = None, 0
@@ -76,6 +79,33 @@ class Overlay:
         self.watch()
         self.poll()
         self.look()
+
+    INSTRUCTIONS = (  # what the user does; this window itself never presses keys or clicks in the game
+        ("Ctrl+Alt+C", "Hover an item in the game and press these keys: the game copies the item, this window checks it."),
+        ("Route Planner", "In the app, open Route Planner or Recipes and click 'Show in overlay' to choose the rolls to check."),
+        ("✓ ↓ ✗", "Wanted roll is there · there but a lower tier · missing. ⚒ = add it at the crafting bench."),
+        ("Watch the screen", "Optional: reads the item text around the mouse every 2 s while the game is active. Off by default."),
+        ("Sound", "A short sound when a new wanted roll shows up, and when the app has finished analysing a copied item."),
+        ("App", "Every copied item is also saved and analysed in the app (base, item level, mods, routes)."),
+    )
+
+    def _instructions(self) -> tk.Frame:
+        box = tk.Frame(self.root, bg=BG, highlightthickness=1, highlightbackground="#4a3f30")
+        tk.Label(box, text="Instructions", bg=BG, fg=FG, font=("Segoe UI", 9, "bold")).pack(pady=(4, 2))
+        for key, text in self.INSTRUCTIONS:
+            row = tk.Frame(box, bg=BG)
+            row.pack(fill="x", padx=6, pady=1)
+            tk.Label(row, text=key, bg="#3a3226", fg="#e8c07a", font=("Segoe UI", 8, "bold"), padx=4, width=14).pack(side="left", anchor="n")
+            tk.Label(row, text=text, bg=BG, fg=FG, font=("Segoe UI", 8), wraplength=230, justify="left", anchor="w").pack(side="left", fill="x", padx=(6, 0))
+        tk.Label(box, text="It never sends keys or clicks to the game and never reads its memory.", bg=BG, fg=MUTED,
+                 font=("Segoe UI", 7), wraplength=330, justify="left").pack(padx=6, pady=(2, 5), anchor="w")
+        return box
+
+    def toggle_help(self) -> None:
+        if self.help.winfo_ismapped():
+            self.help.pack_forget()
+        else:
+            self.help.pack(fill="x", padx=6, pady=(0, 6))
 
     def _label(self, colour: str, size: int, style: str = "normal", parent=None) -> tk.Label:
         lb = tk.Label(parent or self.root, bg=BG, fg=colour, font=("Segoe UI", size, style), justify="left", anchor="w", wraplength=340)

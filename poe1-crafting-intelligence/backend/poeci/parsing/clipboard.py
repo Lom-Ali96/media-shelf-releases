@@ -66,6 +66,8 @@ class ParsedItem:
     influences: list[str] = field(default_factory=list)
     corrupted: bool = False
     synthesised: bool = False
+    quality: int = 0
+    sockets: str = ""
     implicits: list[str] = field(default_factory=list)
     exarch: str | None = None  # Searing Exarch implicit mod id (found among the implicit lines)
     eater: str | None = None   # Eater of Worlds implicit mod id
@@ -89,6 +91,8 @@ class ParsedItem:
             influences=frozenset(self.influences),
             corrupted=self.corrupted,
             synthesised=self.synthesised,
+            quality=self.quality,
+            sockets=self.sockets,
             exarch=self.exarch,
             eater=self.eater,
         )
@@ -219,6 +223,10 @@ class ItemParser:
                 if raw.startswith("Item Level:"):
                     item.item_level = int(raw.split(":", 1)[1].strip())
                     continue
+                if q := re.match(r"Quality(?: \([^)]*\))?: \+(\d+)%", raw):  # "Quality: +20% (augmented)", "Quality (Attack Modifiers): +12%"
+                    item.quality = int(q.group(1))
+                elif raw.startswith("Sockets:"):
+                    item.sockets = raw.split(":", 1)[1].strip()
                 if raw in INFLUENCE_LINES:
                     item.influences.append(INFLUENCE_LINES[raw])
                     continue

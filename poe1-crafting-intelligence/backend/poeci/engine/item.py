@@ -27,6 +27,7 @@ class ItemState:
     corrupted: bool = False
     synthesised: bool = False
     quality: int = 0
+    sockets: str = ""  # as the copied item shows them ("R-G-B W"); "" = not known. The crafting methods here never change them.
     exarch: str | None = None  # Searing Exarch implicit (mod id), from Eldritch Embers
     eater: str | None = None   # Eater of Worlds implicit (mod id), from Eldritch Ichors
     guarded: frozenset[str] = frozenset()  # mod ids a partial lock protects during one action (set by actions.apply)
