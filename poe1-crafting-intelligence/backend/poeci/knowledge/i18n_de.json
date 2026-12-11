@@ -1579,9 +1579,81 @@
 "= estimate from 200 virtual tries.": "= Schätzung aus 200 virtuellen Versuchen.",
 "exact": "genau",
 "new": "neu",
-"Not reached within": "Nicht erreicht innerhalb"
+"Not reached within": "Nicht erreicht innerhalb",
+"Build Import": "Build-Import",
+"Import a build (Path of Building)": "Build importieren (Path of Building)",
+"In Path of Building: Import/Export Build → Generate → Copy. On a poe.ninja character page, use its Path of Building export. Paste the code here. All item sets are read, so leveling gear and later gear stay apart.": "In Path of Building: Import/Export Build → Generate → Copy. Auf einer poe.ninja-Charakterseite den Path-of-Building-Export nehmen. Den Code hier einfügen. Alle Item-Sets werden gelesen, Leveling- und spätere Ausrüstung bleiben getrennt.",
+"Import build": "Build importieren",
+"1. Check the build": "1. Build prüfen",
+"2. Check the items, then make plans": "2. Items prüfen, dann Pläne erstellen",
+"Remove items you don't want to craft, fix item levels and tiers, and choose a stage where the build does not say it. Uniques are not crafted.": "Entferne Items, die du nicht craften willst, korrigiere Item-Level und Tiers und wähle eine Stufe, wo der Build keine nennt. Uniques werden nicht gecraftet.",
+"Make crafting plans for all items": "Crafting-Pläne für alle Items erstellen",
+"Project name": "Projektname",
+"Save craft project": "Craft-Projekt speichern",
+"Saving keeps the original build code with the project. Plans are made fresh when you open it again, because prices change.": "Beim Speichern bleibt der Original-Build-Code beim Projekt. Pläne werden beim erneuten Öffnen neu erstellt, weil sich Preise ändern.",
+"Passive trees": "Passivbäume",
+"Skill sets": "Skill-Sets",
+"Item set": "Item-Set",
+"Stage named in it": "Darin genannte Stufe",
+"Items": "Items",
+"Give all its items the stage": "Allen seinen Items die Stufe geben",
+"not named": "nicht genannt",
+"(active in PoB)": "(in PoB aktiv)",
+"choose…": "wählen …",
+"Leveling": "Leveling",
+"Early maps": "Frühe Maps",
+"Endgame": "Endgame",
+"Stage not set": "Stufe nicht gesetzt",
+"The build does not say which stage these are for: choose one for each item, or for a whole item set above.": "Der Build sagt nicht, für welche Stufe diese sind: wähle eine pro Item oder oben für ein ganzes Item-Set.",
+"Remove item": "Item entfernen",
+"Stage": "Stufe",
+"assumed: made in Path of Building, enter the real one": "angenommen: in Path of Building erstellt, gib das echte ein",
+"Unique: bought or farmed, not crafted.": "Unique: gekauft oder gefarmt, nicht gecraftet.",
+"Base not recognised.": "Basis nicht erkannt.",
+"No modifiers to craft.": "Keine Mods zu craften.",
+"tier unclear": "Tier unklar",
+"worst tier you accept": "schlechtestes Tier, das du akzeptierst",
+"Remove this modifier": "Diesen Mod entfernen",
+"Make plan": "Plan erstellen",
+"Plan again": "Neu planen",
+"Open in Route Planner": "Im Routenplaner öffnen",
+"Materials": "Material",
+"(average until done):": "(im Schnitt bis fertig):",
+"(at least):": "(mindestens):",
+"No route found for these modifiers.": "Keine Route für diese Mods gefunden.",
+"Saved craft projects:": "Gespeicherte Craft-Projekte:",
+"Some items have no stage yet.": "Einige Items haben noch keine Stufe.",
+"not in the code": "nicht im Code",
+"chances come from simulated tries; costs use this league's prices; the base item is not included.": "Chancen aus simulierten Versuchen; Kosten mit den Preisen dieser Liga; das Basis-Item ist nicht enthalten.",
+"chances come from simulated tries; no prices: choose a league in Settings; the base item is not included.": "Chancen aus simulierten Versuchen; keine Preise: wähle eine Liga in den Einstellungen; das Basis-Item ist nicht enthalten.",
+"Delete this craft project? This cannot be undone.": "Dieses Craft-Projekt löschen? Das kann nicht rückgängig gemacht werden.",
+"Add as craft idea": "Als Craft-Idee hinzufügen"
 },
 "patterns": [
+[
+"✓ (\\d+) items in (\\d+) item sets\\.",
+"✓ {1} Items in {2} Item-Sets."
+],
+[
+"Planning item (\\d+) of (\\d+)…",
+"Plane Item {1} von {2} …"
+],
+[
+"✓ (\\d+) plans ready\\.",
+"✓ {1} Pläne fertig."
+],
+[
+"Best of (\\d+) routes",
+"Beste von {1} Routen"
+],
+[
+"Not identified, left out: (.+)",
+"Nicht erkannt, weggelassen: {1}"
+],
+[
+"\\((\\d+) items\\)",
+"({1} Items)"
+],
 [
 "Try (\\d+)",
 "Versuch {1}"

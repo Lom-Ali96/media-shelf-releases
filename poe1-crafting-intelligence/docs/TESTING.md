@@ -16,7 +16,7 @@ Run all tests:
 | `test_realdata.py` (`realdata`) | Reference facts on the real 3.30 data: Virile = T1 life on rings, pools sum to 1 on 6 bases, influence widens pools, real advanced item parses, Royale mods never roll |
 | `test_planner.py` | Route planner: Wald cost, bench finish, essence/fossil selection (blocking fossils never offered), impossible targets give a minimum, bad input, API |
 | `test_trade_roi.py` | Trade link building (worst-tier minimums, "reduced" sign, eDPS filter), stat-list cache per game version, ROI board, analyzer bench list and "find similar" |
-| `test_pob.py` | Path of Building codes: decoding, `{range}`/`{crafted}`/implicits, active item set, assumed item level, refused inputs (links, garbage, broken XML, decompression bomb) |
+| `test_pob.py` | Path of Building codes: decoding, `{range}`/`{crafted}`/implicits, all item sets and stages (only clear words count), wants with real tiers, craft projects keep the code, assumed item level, refused inputs (links, garbage, broken XML, decompression bomb) |
 | `test_realdata.py::test_mod_pools_match_craft_of_exile` | The 30 Craft of Exile reference cases (skipped until `data/craftofexile_poec_data.json` exists) |
 | `test_overlay.py` | Overlay verdicts, next-step advice, goal and check API, saved items from the game and their analysis status. The window itself was tried by hand with a fake clipboard |
 | `test_recipe.py` | Harvest/beast actions, recipe engine (until, check, goto, restart, validation), costs, Harvest and lock routes in the planner |
@@ -39,7 +39,7 @@ Run all tests:
 
 **Promotion rule:** a mechanic moves to `implemented_verified` only after at least 3 reference cases agree with an independent source (Craft of Exile or a logged in-game test) within the Monte Carlo confidence interval. Those cases are then added as tests.
 
-M1 result: **31 passed** (including the real-data tests). Now: **130 passed** (incl. every guide recipe checked against the real data).
+M1 result: **31 passed** (including the real-data tests). Now: **137 passed** (incl. every guide recipe checked against the real data).
 
 ### Cross-check with Craft of Exile
 

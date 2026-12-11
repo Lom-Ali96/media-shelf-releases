@@ -67,6 +67,12 @@ class ParseIn(BaseModel):
 class PobIn(BaseModel):
     code: str = Field(max_length=2_000_000)
 
+class BuildIn(BaseModel):
+    id: int | None = None
+    name: str = Field(min_length=1, max_length=120)
+    code: str = Field("", max_length=2_000_000)  # the original build, kept with the project (not changed on update)
+    items: list[dict] = Field(max_length=300)
+
 class Requirement(BaseModel):
     mod_type: str
     max_tier: int = 99
@@ -687,20 +693,68 @@ def create_app(game_data: GameData | None = None, conn=None, overlay: bool = Fal
 
     @app.post("/api/pob")
     def pob_import(body: PobIn):
-        """Equipped items from a Path of Building code, each converted to Ctrl+C text and parsed."""
+        """A Path of Building build: character, item sets with stages, and each item with the wanted mods
+        for a crafting plan (from the mods identified in its text; unclear ones are listed, not guessed)."""
         g = gd()
         try:
-            entries = pob.items(body.code)
+            out = pob.build(body.code)
         except pob.PobError as e:
             raise HTTPException(422, str(e))
         parser = ItemParser(g)
-        for e in entries:
-            if "text" in e:
-                p = parser.parse(e["text"])
-                e.update(name=p.name, base=p.base_name, rarity=p.rarity, item_level=p.item_level,
-                         mods=len(p.mods), matched=sum(m.status == "matched" for m in p.mods),
-                         ambiguous=sum(m.status == "ambiguous" for m in p.mods), warnings=p.warnings)
-        return {"items": entries, "assumed_item_level": pob.ASSUMED_ITEM_LEVEL}
+        for e in out["items"]:
+            if "text" not in e:
+                continue
+            p = parser.parse(e["text"])
+            b = g.bases.get(p.base_id or "")  # tiers depend on the base's tags, not on the other mods
+            tags = ItemView(g, ItemState(b.id, p.item_level or 1, influences=frozenset(p.influences))).tags() if b else None
+            wants, left_out = [], []
+            for m in p.mods:
+                types = {g.mods[m.mod_id].type} if m.status == "matched" else {g.mods[c].type for c in m.candidates if c in g.mods}
+                if len(types) != 1:
+                    left_out.append(" / ".join(m.lines))
+                elif all(w["mod_type"] not in types for w in wants):  # a hybrid mod can be read twice
+                    # an unclear tier is not guessed: any tier is accepted until you set one
+                    wants.append({"mod_type": types.pop(), "max_tier": (m.tier or (b and tier_index(g, b, g.mods[m.mod_id], tags)[0]) or 99) if m.status == "matched" else 99,
+                                  "bench": m.crafted, "text": " / ".join(m.lines), "tier_unclear": m.status != "matched"})
+            e.update(name=p.name, base=p.base_name, rarity=p.rarity, item_level=p.item_level, influences=p.influences,
+                     wants=wants, left_out=left_out, warnings=p.warnings)
+        return {**out, "assumed_item_level": pob.ASSUMED_ITEM_LEVEL}
+
+    @app.post("/api/builds")
+    def save_build(body: BuildIn):
+        """A craft project: the original build code plus the reviewed items (stages, edits, removals)."""
+        now_ = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        items = json.dumps(body.items)
+        if body.id:
+            cur = st.conn.execute("UPDATE build_projects SET name=?, items=?, updated_at=? WHERE id=?", (body.name, items, now_, body.id))
+            if not cur.rowcount:
+                raise HTTPException(404, "this craft project no longer exists")
+            pid = body.id
+        else:
+            if not body.code.strip():
+                raise HTTPException(422, "the original build code is missing")
+            pid = st.conn.execute("INSERT INTO build_projects(name, code, items, created_at, updated_at) VALUES (?,?,?,?,?)",
+                                  (body.name, body.code, items, now_, now_)).lastrowid
+        st.conn.commit()
+        return {"id": pid}
+
+    @app.get("/api/builds")
+    def list_builds():
+        return [{"id": r["id"], "name": r["name"], "items": len(json.loads(r["items"])), "updated_at": r["updated_at"]}
+                for r in st.conn.execute("SELECT * FROM build_projects ORDER BY updated_at DESC, id DESC")]
+
+    @app.get("/api/builds/{pid}")
+    def get_build(pid: int):
+        r = st.conn.execute("SELECT * FROM build_projects WHERE id=?", (pid,)).fetchone()
+        if r is None:
+            raise HTTPException(404, "this craft project no longer exists")
+        return {**dict(r), "items": json.loads(r["items"])}
+
+    @app.delete("/api/builds/{pid}")
+    def delete_build(pid: int):
+        st.conn.execute("DELETE FROM build_projects WHERE id=?", (pid,))
+        st.conn.commit()
+        return {"deleted": pid}
 
     # ------------------------------------------------------------ simulation
     def sim_start(body: SimStartIn) -> ItemState:

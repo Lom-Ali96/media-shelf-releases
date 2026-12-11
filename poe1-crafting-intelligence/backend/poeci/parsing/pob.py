@@ -97,8 +97,27 @@ def to_clipboard(pob_text: str) -> str:
     return f"\n{SEP}\n".join("\n".join(s) for s in sections) + "\n"
 
 
-def items(code: str) -> list[dict]:
-    """Equipped items of the active item set (slot, PoB text, Ctrl+C text)."""
+STAGES = ("Leveling", "Early maps", "Endgame")
+# Only clear words in an item set's title set a stage; anything else is left for the user to assign.
+_STAGE_WORDS = [
+    ("Leveling", re.compile(r"\blevel+ing\b|\bcampaign\b|\bacts?\s*\d", re.I)),
+    ("Early maps", re.compile(r"\bearly\b|\bstarter\b|\bleague ?start|\bbudget\b", re.I)),
+    ("Endgame", re.compile(r"\bend ?game\b|\blate\b|\bbis\b|\bbest in slot\b|\bfinal\b|\bmirror", re.I)),
+]
+_LEVEL = re.compile(r"\b(?:level|lvl|lv)\.?\s*(\d{1,3})", re.I)
+
+
+def stage_of(title: str) -> tuple[str | None, int | None]:
+    """(stage, character level) named in an item set or tree title; None where the title does not say."""
+    hits = [name for name, rx in _STAGE_WORDS if rx.search(title)]
+    m = _LEVEL.search(title)
+    return (hits[0] if len(hits) == 1 else None), (int(m.group(1)) if m and 1 <= int(m.group(1)) <= 100 else None)
+
+
+def build(code: str) -> dict:
+    """Everything a craft plan needs from a build: character, all item sets with their stage, and each
+    equipped item once, listing the sets it is used in. An item's stage is only filled in when all its
+    sets name the same stage."""
     try:
         root = ET.fromstring(decode(code))
     except ET.ParseError as e:
@@ -106,22 +125,41 @@ def items(code: str) -> list[dict]:
     node = root.find("Items")
     if node is None:
         raise PobError("no items in this build")
+    b = root.find("Build")
+    names = [b.get(k) for k in ("ascendClassName", "className")] if b is not None else []
+    char = {"class": next((x for x in names if x and x != "None"), None),
+            "level": int(b.get("level")) if b is not None and (b.get("level") or "").isdigit() else None,
+            "tree_specs": [t for s in root.iter("Spec") if (t := (s.get("title") or "").strip())],
+            "skill_sets": [t for s in root.iter("SkillSet") if (t := (s.get("title") or "").strip())]}
     by_id = {it.get("id"): (it.text or "") for it in node.findall("Item")}
-    sets = {s.get("id"): s for s in node.findall("ItemSet")}
-    active = sets.get(node.get("activeItemSet"))
-    if active is None:  # explicit check: an Element with no children is falsy
-        active = next(iter(sets.values()), node)
-    out, seen = [], set()
-    for slot in active.findall("Slot"):
-        iid = slot.get("itemId")
-        if iid in (None, "0") or iid not in by_id or iid in seen:
-            continue
-        seen.add(iid)
-        text = by_id[iid]
-        entry = {"slot": slot.get("name"), "pob_text": text.strip(), "item_level_assumed": "Item Level:" not in text}
-        try:
-            entry["text"] = to_clipboard(text)
-        except PobError as e:
-            entry["error"] = str(e)
-        out.append(entry)
-    return out
+    sets, items = [], {}
+    for n, st in enumerate(node.findall("ItemSet"), 1):
+        title = (st.get("title") or "").strip()
+        stage, level = stage_of(title)
+        used = []
+        for slot in st.findall("Slot"):
+            iid = slot.get("itemId")
+            if iid in (None, "0") or iid not in by_id:
+                continue
+            used.append(iid)
+            e = items.get(iid)
+            if e is None:
+                text = by_id[iid]
+                e = items[iid] = {"id": iid, "slot": slot.get("name"), "sets": [], "pob_text": text.strip(),
+                                  "item_level_assumed": "Item Level:" not in text}
+                try:
+                    e["text"] = to_clipboard(text)
+                except PobError as err:
+                    e["error"] = str(err)
+            if st.get("id") not in e["sets"]:
+                e["sets"].append(st.get("id"))
+        if used:
+            sets.append({"id": st.get("id"), "title": title or f"Item set {n}", "stage": stage, "level": level,
+                         "active": st.get("id") == node.get("activeItemSet"), "items": len(set(used))})
+    if not items:
+        raise PobError("no equipped items in this build")
+    stage_by_set = {s["id"]: s["stage"] for s in sets}
+    for e in items.values():
+        found = {stage_by_set[i] for i in e["sets"]}
+        e["stage"] = found.pop() if len(found) == 1 and None not in found else None
+    return {"character": char, "sets": sets, "items": list(items.values()), "stages": list(STAGES)}

@@ -29,9 +29,11 @@ XML = f"""<PathOfBuilding><Items activeItemSet="2">
 Unused
 Test Ring
 Implicits: 0</Item>
-<ItemSet id="1"><Slot name="Ring 1" itemId="3"/></ItemSet>
-<ItemSet id="2"><Slot name="Ring 1" itemId="1"/><Slot name="Ring 2" itemId="2"/><Slot name="Amulet" itemId="0"/></ItemSet>
-</Items></PathOfBuilding>"""
+<ItemSet id="1" title="Leveling (acts 1-5)"><Slot name="Ring 1" itemId="3"/><Slot name="Ring 2" itemId="2"/></ItemSet>
+<ItemSet id="2" title="Level 90 endgame"><Slot name="Ring 1" itemId="1"/><Slot name="Ring 2" itemId="2"/><Slot name="Amulet" itemId="0"/></ItemSet>
+<ItemSet id="3" title="Swap"><Slot name="Ring 1" itemId="1"/></ItemSet>
+</Items><Build level="92" className="Witch" ascendClassName="Necromancer"/>
+<Tree><Spec title="Level 30"/><Spec title="Endgame"/></Tree></PathOfBuilding>"""
 
 
 def code(xml: str) -> str:
@@ -48,12 +50,25 @@ def test_to_clipboard_resolves_ranges_tags_and_implicits():
     assert "Unique ID" not in text
 
 
-def test_items_uses_active_set_and_flags_assumed_item_level():
-    items = pob.items(code(XML))
-    assert [e["slot"] for e in items] == ["Ring 1", "Ring 2"]  # set 2 only, empty slot skipped
-    assert items[0]["item_level_assumed"] is False
-    assert items[1]["item_level_assumed"] is True
-    assert f"Item Level: {pob.ASSUMED_ITEM_LEVEL}" in items[1]["text"]
+def test_build_keeps_item_sets_and_only_names_clear_stages():
+    b = pob.build(code(XML))
+    assert b["character"] == {"class": "Necromancer", "level": 92, "tree_specs": ["Level 30", "Endgame"], "skill_sets": []}
+    assert [(s["title"], s["stage"], s["level"], s["active"]) for s in b["sets"]] == [
+        ("Leveling (acts 1-5)", "Leveling", None, False), ("Level 90 endgame", "Endgame", 90, True), ("Swap", None, None, False)]
+    by_id = {e["id"]: e for e in b["items"]}
+    assert set(by_id) == {"1", "2", "3"}  # each item once, empty slot skipped
+    assert by_id["3"]["stage"] == "Leveling" and by_id["3"]["sets"] == ["1"]
+    assert by_id["2"]["stage"] is None and by_id["2"]["sets"] == ["1", "2"]  # used in two stages: you choose
+    assert by_id["1"]["stage"] is None  # one of its sets (Swap) names no stage: not guessed
+    assert by_id["1"]["item_level_assumed"] is False and by_id["2"]["item_level_assumed"] is True
+    assert f"Item Level: {pob.ASSUMED_ITEM_LEVEL}" in by_id["2"]["text"]
+
+
+@pytest.mark.parametrize("title, stage, level", [
+    ("Campaign", "Leveling", None), ("lvl 68 early maps", "Early maps", 68), ("BiS", "Endgame", None),
+    ("Level 45", None, 45), ("Maps", None, None), ("early endgame", None, None), ("Set 2", None, None)])
+def test_stage_comes_only_from_clear_words(title, stage, level):
+    assert pob.stage_of(title) == (stage, level)
 
 
 @pytest.mark.parametrize("bad, msg", [
@@ -64,7 +79,7 @@ def test_items_uses_active_set_and_flags_assumed_item_level():
 ])
 def test_bad_codes_are_refused(bad, msg):
     with pytest.raises(pob.PobError, match=msg):
-        pob.items(bad)
+        pob.build(bad)
 
 
 def test_decompression_bomb_is_refused(monkeypatch):
@@ -73,9 +88,20 @@ def test_decompression_bomb_is_refused(monkeypatch):
         pob.decode(code("<a>" + "x" * 5000 + "</a>"))
 
 
-def test_pob_api(gd, conn):
+def test_pob_api_gives_wants_and_projects_keep_the_code(gd, conn):
     c = TestClient(create_app(gd, conn))
     r = c.post("/api/pob", json={"code": code(XML)}).json()
-    ring = r["items"][0]
-    assert ring["base"] == "Test Ring" and ring["mods"] == 3 and ring["matched"] == 3
+    ring = next(e for e in r["items"] if e["id"] == "1")
+    assert ring["base"] == "Test Ring" and not ring["left_out"]
+    assert {w["mod_type"] for w in ring["wants"]} >= {"IncreasedLife", "FireResistance", "ColdResistance"}
+    assert next(w for w in ring["wants"] if w["mod_type"] == "ColdResistance")["bench"] is True
     assert c.post("/api/pob", json={"code": "garbage"}).status_code == 422
+    pid = c.post("/api/builds", json={"name": "My witch", "code": code(XML), "items": r["items"][:2]}).json()["id"]
+    edited = r["items"][:1]
+    assert c.post("/api/builds", json={"id": pid, "name": "My witch 2", "code": "ignored", "items": edited}).status_code == 200
+    saved = c.get(f"/api/builds/{pid}").json()
+    assert saved["code"] == code(XML) and saved["name"] == "My witch 2" and saved["items"] == edited
+    assert c.get("/api/builds").json()[0]["items"] == 1
+    assert c.post("/api/builds", json={"name": "x", "items": []}).status_code == 422  # no build code
+    c.delete(f"/api/builds/{pid}")
+    assert c.get(f"/api/builds/{pid}").status_code == 404

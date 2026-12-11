@@ -30,7 +30,7 @@ backend/poeci/
 │   ├── simulate.py            targets, exact one-step probability, Monte Carlo, Wilson CIs
 │   └── planner.py             route planner: standard methods ranked by expected cost
 ├── parsing/     clipboard.py  Ctrl+C / Ctrl+Alt+C item parser
-│                pob.py        Path of Building code -> equipped items as Ctrl+C text
+│                pob.py        Path of Building code -> item sets, stages, items as Ctrl+C text
 │                screen.py     item text read from the screen (Windows OCR) -> mods, or Ctrl+C-like text
 ├── market/      poeninja.py   Market Engine (adapter, cache, overrides, price lookup)
 ├── updates/     versions.py   Update Engine (patch gate, version checks)

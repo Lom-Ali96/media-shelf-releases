@@ -103,10 +103,12 @@
   .scroll.wide { max-height: 70vh; overflow-x: auto; }
   .divider { grid-column: 1 / -1; margin: 8px 0 2px; padding-top: 6px; border-top: 1px solid var(--line2); color: var(--bad); font-size: 13px; }
   .cur .why { color: var(--bad); font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+  .stepcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 8px 0 12px; }
   .step { display: grid; gap: 5px; align-content: start; } .step.done .item { box-shadow: 0 0 0 2px var(--good); }
   .virtual { display: inline-block; margin-bottom: 8px; padding: 2px 8px; border: 1px dashed var(--magic); border-radius: 4px; color: var(--magic); font-size: 12.5px; }
   .cur .p { font-variant-numeric: tabular-nums; color: var(--good); }
+  .bditems { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+  .bditem .mod { grid-template-columns: 52px 1fr auto; }
   .simgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px 22px; }
   .simgrid h3 { margin: 10px 0 6px; } label.inline { display: inline-flex; flex-direction: row; gap: 6px; align-items: center; }
   button.big { font-size: 17px; padding: 9px 28px; } button.link { background: none; border: 0; padding: 0 2px; color: inherit; }
@@ -158,6 +160,7 @@
     <button data-s="craft">Craft</button>
     <button data-s="strat">Strategies</button>
     <button data-s="analyzer">Item Analyzer</button>
+    <button data-s="build">Build Import</button>
     <button data-s="plan">Route Planner</button>
     <button data-s="ideas">Craft Ideas</button>
     <button data-s="recipes">Recipes</button>
@@ -329,12 +332,26 @@
       </div>
       <div class="card"><h2>Result</h2><div id="parseOut" class="small muted">Nothing analysed yet.</div></div>
     </div>
+  </section>
+
+  <section id="build">
     <div class="card">
-      <h2>Import a character (Path of Building code)</h2>
-      <div class="small muted">In Path of Building: Import/Export Build → Generate → Copy. On a poe.ninja character page, use its Path of Building export and copy the code. Paste it here.</div>
+      <h2>Import a build (Path of Building)</h2>
+      <div class="small muted">In Path of Building: Import/Export Build → Generate → Copy. On a poe.ninja character page, use its Path of Building export. Paste the code here. All item sets are read, so leveling gear and later gear stay apart.</div>
       <textarea id="pobCode" style="min-height:70px" placeholder="eNrtfWl3..."></textarea>
-      <div class="row" style="margin-top:8px"><button class="primary" id="pobGo">Import items</button></div>
-      <div id="pobOut" class="small muted"></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="pobGo">Import build</button><span id="pobOut" class="small"></span></div>
+      <div id="bdSaved" class="small" style="margin-top:8px"></div>
+    </div>
+    <div id="bdReview" style="display:none">
+      <div class="card"><h2>1. Check the build</h2><div id="bdInfo" class="small"></div></div>
+      <div class="card">
+        <h2>2. Check the items, then make plans</h2>
+        <p class="small muted">Remove items you don't want to craft, fix item levels and tiers, and choose a stage where the build does not say it. Uniques are not crafted.</p>
+        <div id="bdItems"></div>
+        <div class="row" style="margin-top:10px"><button class="primary big" id="bdPlanAll">Make crafting plans for all items</button><span id="bdPlanMsg" class="small"></span></div>
+        <div class="row" style="margin-top:10px"><label>Project name <input id="bdName" size="28"></label><button id="bdSave">Save craft project</button><span id="bdSaveMsg" class="small"></span></div>
+        <p class="small muted">Saving keeps the original build code with the project. Plans are made fresh when you open it again, because prices change.</p>
+      </div>
     </div>
   </section>
 
@@ -1088,20 +1105,117 @@ $("parseGo").onclick = async () => {
   } catch (e) { $("parseOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 };
 
-$("pobGo").onclick = async () => {
+// ---- Build import: a Path of Building build becomes a craft project, item by item and stage by stage
+let bd = null;  // {id, name, code, character, sets, stages, items}
+$("pobGo").onclick = () => openBuild($("pobCode").value);
+async function openBuild(code, saved) {
   $("pobOut").textContent = "Reading build…";
   try {
-    const r = await api("/api/pob", {method: "POST", body: JSON.stringify({code: $("pobCode").value})});
-    $("pobOut").innerHTML = `<table><tr><th>Slot</th><th>Item</th><th>Rarity</th><th>Item level</th><th>Mods identified</th><th></th></tr>` +
-      r.items.map((e, i) => `<tr><td>${esc(e.slot)}</td><td>${esc(e.name ?? "")} <span class="muted">${esc(e.base ?? "")}</span></td><td>${esc(e.rarity ?? "")}</td>
-        <td>${e.item_level ?? "–"}${e.item_level_assumed ? ' <span class="warn" title="made in Path of Building: no item level, assumed">(assumed)</span>' : ""}</td>
-        <td>${e.error ? `<span class="bad">${esc(e.error)}</span>` : e.rarity === "Unique" ? '<span class="muted">unique: not analysed</span>' : `${e.matched}/${e.mods}${e.ambiguous ? ` <span class="warn">(${e.ambiguous} ambiguous)</span>` : ""}`}</td>
-        <td>${e.text && e.rarity !== "Unique" ? `<button data-pob="${i}">Analyze</button> <button data-pobidea="${i}">Add as idea</button>` : ""}</td></tr>`).join("") + "</table>" +
-      '<p class="muted">PoB stores rolled values, not tiers: a value that fits two tiers is shown as ambiguous. Copy the real item with Ctrl+Alt+C for exact tiers.</p>';
-    $("pobOut").querySelectorAll("[data-pob]").forEach(b => b.onclick = () => { $("itemText").value = r.items[+b.dataset.pob].text; $("parseGo").click(); window.scrollTo(0, 0); });
-    $("pobOut").querySelectorAll("[data-pobidea]").forEach(b => b.onclick = () => collectIdea(r.items[+b.dataset.pobidea].text, "", "c", "pob", b));
+    const r = await api("/api/pob", {method: "POST", body: JSON.stringify({code})});
+    bd = {...r, code, id: saved?.id ?? null, name: saved?.name ?? [r.character.class || "Build", r.character.level ? `level ${r.character.level}` : ""].join(" ").trim()};
+    if (saved) bd.items = saved.items;
+    $("pobOut").innerHTML = `<span class="good">✓ ${bd.items.length} items in ${bd.sets.length} item sets.</span>`;
+    $("bdName").value = bd.name; $("bdSaveMsg").textContent = ""; $("bdPlanMsg").textContent = "";
+    $("bdReview").style.display = ""; renderBuild();
   } catch (e) { $("pobOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+const setTitle = (id) => bd.sets.find(s => s.id === id)?.title ?? id;
+const stageOpts = (cur) => `<option value="">choose…</option>` + bd.stages.map(x => `<option value="${esc(x)}" ${cur === x ? "selected" : ""}>${esc(x)}</option>`).join("");
+function renderBuild() {
+  const c = bd.character;
+  $("bdInfo").innerHTML = kv("Character", esc([c.class, c.level ? `level ${c.level}` : ""].filter(Boolean).join(", ") || "not in the code")) +
+    (c.tree_specs.length ? kv("Passive trees", esc(c.tree_specs.join(" · "))) : "") + (c.skill_sets.length ? kv("Skill sets", esc(c.skill_sets.join(" · "))) : "") +
+    `<table style="margin-top:8px"><tr><th>Item set</th><th>Stage named in it</th><th>Level</th><th>Items</th><th>Give all its items the stage</th></tr>` +
+    bd.sets.map(s => `<tr><td>${esc(s.title)}${s.active ? ' <span class="muted">(active in PoB)</span>' : ""}</td><td>${s.stage ? esc(s.stage) : '<span class="warn">not named</span>'}</td>
+      <td>${s.level ?? "–"}</td><td>${s.items}</td><td><select data-setstage="${esc(s.id)}">${stageOpts("")}</select></td></tr>`).join("") + "</table>";
+  $("bdInfo").querySelectorAll("[data-setstage]").forEach(el => el.onchange = () => {
+    if (!el.value) return;
+    bd.items.forEach(it => { if (it.sets.includes(el.dataset.setstage)) it.stage = el.value; });
+    renderBuild();
+  });
+  const groups = [...bd.stages, null].map(st => [st, bd.items.filter(it => (it.stage || null) === st)]).filter(([, l]) => l.length);
+  $("bdItems").innerHTML = groups.map(([st, list]) => `<h3>${esc(st ?? "Stage not set")} <span class="muted small">(${list.length})</span></h3>
+    ${st ? "" : '<p class="small warn">The build does not say which stage these are for: choose one for each item, or for a whole item set above.</p>'}
+    <div class="bditems">${list.map(it => bdItem(it, bd.items.indexOf(it))).join("")}</div>`).join("") || '<p class="muted">No items left.</p>';
+  $("bdItems").querySelectorAll("[data-f]").forEach(el => el.onchange = () => {
+    const it = bd.items[+el.dataset.i], f = el.dataset.f;
+    if (f === "stage") it.stage = el.value || null;
+    if (f === "item_level") { it.item_level = Math.min(100, Math.max(1, Math.round(+el.value) || 1)); it.item_level_assumed = false; it.plan = null; }
+    if (f === "tier") { const w = it.wants[+el.dataset.w]; w.max_tier = Math.min(99, Math.max(1, Math.round(+el.value) || 99)); w.tier_unclear = false; it.plan = null; }
+    renderBuild();
+  });
+  $("bdItems").querySelectorAll("[data-rmwant]").forEach(b => b.onclick = () => { const it = bd.items[+b.dataset.i]; it.wants.splice(+b.dataset.rmwant, 1); it.plan = null; renderBuild(); });
+  $("bdItems").querySelectorAll("[data-rmitem]").forEach(b => b.onclick = () => { bd.items.splice(+b.dataset.rmitem, 1); renderBuild(); });
+  $("bdItems").querySelectorAll("[data-idea]").forEach(b => b.onclick = () => collectIdea(bd.items[+b.dataset.idea].text, "", "c", "pob", b));
+  $("bdItems").querySelectorAll("[data-plan]").forEach(b => b.onclick = () => planItem(bd.items[+b.dataset.plan]));
+  $("bdItems").querySelectorAll("[data-planner]").forEach(b => b.onclick = () => {
+    const it = bd.items[+b.dataset.planner];
+    $("planBase").value = it.base; $("planIlvl").value = it.item_level ?? 84; $("planInfl").value = (it.influences || []).join(", ");
+    planWants = it.wants.map(w => ({...w, on: true})); renderWants(); showTab("plan");
+  });
+}
+const craftable = (it) => it.base && !it.error && it.rarity !== "Unique" && it.wants?.length;
+function bdItem(it, i) {
+  const why = it.error ? `<span class="bad">${esc(it.error)}</span>` : it.rarity === "Unique" ? '<span class="muted">Unique: bought or farmed, not crafted.</span>'
+    : !it.base ? '<span class="bad">Base not recognised.</span>' : !it.wants?.length ? '<span class="muted">No modifiers to craft.</span>' : "";
+  const mods = it.wants?.map((w, j) => `<div class="mod"><span class="t">${w.bench ? "bench" : "T≤"}</span><span class="x">${esc(w.text)}</span>
+      <span>${w.bench ? "" : `<input type="number" min="1" max="99" style="width:52px" data-f="tier" data-i="${i}" data-w="${j}" value="${w.max_tier}" title="worst tier you accept" aria-label="worst tier you accept">`}${w.tier_unclear ? ' <span class="warn" title="the value fits more than one tier">tier unclear</span>' : ""}
+      <button data-rmwant="${j}" data-i="${i}" aria-label="Remove this modifier">✕</button></span></div>`).join("") ?? "";
+  return `<div class="card bditem" style="background:var(--panel2)">
+    <div class="row" style="justify-content:space-between"><b>${esc(it.slot)}: ${esc(it.name || it.base || "?")}</b><button data-rmitem="${i}">Remove item</button></div>
+    <div class="small muted">${esc(it.base ?? "")}${it.rarity ? ", " + esc(it.rarity) : ""}${it.influences?.length ? ", " + esc(it.influences.join(", ")) : ""} · item sets: ${esc(it.sets.map(setTitle).join(", "))}</div>
+    <div class="row small" style="margin:6px 0"><label>Stage <select data-f="stage" data-i="${i}">${stageOpts(it.stage)}</select></label>
+      ${craftable(it) ? `<label>Item level <input type="number" min="1" max="100" style="width:64px" data-f="item_level" data-i="${i}" value="${it.item_level ?? 84}"></label>${it.item_level_assumed ? '<span class="warn">assumed: made in Path of Building, enter the real one</span>' : ""}` : ""}</div>
+    ${why || `<div class="small">${mods}${it.left_out?.length ? `<div class="warn">Not identified, left out: ${esc(it.left_out.join("; "))}</div>` : ""}</div>
+      <div class="row" style="margin-top:6px"><button data-plan="${i}">${it.plan ? "Plan again" : "Make plan"}</button><button class="link" data-planner="${i}">Open in Route Planner</button><button class="link" data-idea="${i}">Add as craft idea</button></div>
+      <div class="small">${it.plan ? bdPlan(it.plan) : ""}</div>`}
+  </div>`;
+}
+function bdPlan(p) {
+  if (p.error) return `<span class="bad">${esc(p.error)}</span>`;
+  const d = p.routes[0];
+  if (!d) return '<span class="muted">No route found for these modifiers.</span>';
+  const mats = Object.entries(d.expected_units || d.at_least_units || {}).map(([n, v]) => `${num(v, v < 10 ? 1 : 0)} × ${esc(n)}`).join(", ");
+  return routeCard(`Best of ${p.routes.length} routes`, d, p.divine_chaos) +
+    `<div><b>Materials</b> (${d.successes ? "average until done" : "at least"}): ${mats || "–"}</div>
+     <div class="muted"><span class="pill part">Estimate</span> chances come from simulated tries; ${p.league ? "costs use this league's prices" : "no prices: choose a league in Settings"}; the base item is not included.</div>`;
+}
+async function planItem(it) {
+  if (!craftable(it)) return;
+  try {
+    it.plan = await api("/api/plan", {method: "POST", body: JSON.stringify({base: it.base, item_level: it.item_level ?? 84, influences: it.influences || [],
+      wants: it.wants.map(({mod_type, max_tier, bench}) => ({mod_type, max_tier, bench})), budget_s: 0.6})});
+  } catch (e) { it.plan = {error: e.message}; }
+  if (bd.items.includes(it)) renderBuild();
+}
+$("bdPlanAll").onclick = async () => {
+  const todo = bd.items.filter(craftable), b = $("bdPlanAll");
+  b.disabled = true;
+  for (const [k, it] of todo.entries()) { $("bdPlanMsg").textContent = `Planning item ${k + 1} of ${todo.length}…`; await planItem(it); }
+  b.disabled = false;
+  $("bdPlanMsg").innerHTML = `<span class="good">✓ ${todo.length} plans ready.</span>` + (bd.items.some(it => !it.stage) ? ' <span class="warn">Some items have no stage yet.</span>' : "");
 };
+$("bdSave").onclick = async () => {
+  try {
+    const r = await api("/api/builds", {method: "POST", body: JSON.stringify({id: bd.id, name: $("bdName").value.trim() || bd.name, code: bd.code,
+      items: bd.items.map(({plan, ...it}) => it)})});
+    bd.id = r.id; $("bdSaveMsg").innerHTML = '<span class="good">Saved ✓</span>'; loadBuilds();
+  } catch (e) { $("bdSaveMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+async function loadBuilds() {
+  try {
+    const l = await api("/api/builds");
+    $("bdSaved").innerHTML = l.length ? "<b>Saved craft projects:</b> " + l.map(p => `<span class="pill" style="padding:3px 8px">${esc(p.name)} <span class="muted">(${p.items} items)</span>
+      <button class="link" data-open="${p.id}">Open</button> <button class="link" data-del="${p.id}" aria-label="Delete">✕</button></span>`).join(" ") : "";
+    $("bdSaved").querySelectorAll("[data-open]").forEach(b => b.onclick = async () => { const p = await api(`/api/builds/${b.dataset.open}`); $("pobCode").value = p.code; openBuild(p.code, p); });
+    $("bdSaved").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      const ask = "Delete this craft project? This cannot be undone.";
+      if (!confirm((de && deText(ask)) || ask)) return;
+      await api(`/api/builds/${b.dataset.del}`, {method: "DELETE"}); if (bd?.id === +b.dataset.del) bd.id = null; loadBuilds();
+    });
+  } catch {}
+}
+loadBuilds();
 
 let lastParsed = null, planWants = [];
 function renderWants() {
@@ -1793,7 +1907,7 @@ async function simRun(force = false) {
         <li>Otherwise use it again. Simulated ${num(r.runs, 0)} times, at most ${num(r.max_attempts, 0)} tries each.</li></ol>
       <h3>Example run: the item after each try</h3>
         ${r.example.at(-1)?.done ? "" : `<p class="muted">Not reached within ${r.example.length} tries in this example; the numbers below count all runs.</p>`}</div></div>
-      <div class="steps">${r.example.map(e => `<div class="step ${e.done ? "done" : ""}">
+      <div class="stepcards">${r.example.map(e => `<div class="step ${e.done ? "done" : ""}">
         <div class="small"><b>Try ${e.try}</b> · used ${esc(Object.entries(e.used).map(([n, v]) => `${num(v, 0)} × ${n}`).join(", ") || "–")}</div>
         <div class="item ${e.rarity}">${e.mods.map(m => `<div class="mod ${m.wanted ? "hit" : ""}"><span class="t">${m.affix === "prefix" ? "P" : "S"}${m.tier ? " T" + m.tier : ""}</span><span class="x">${esc(m.text.split("\n").join(" / "))}</span><span class="small ${m.new ? "good" : "muted"}">${m.new ? "new" : ""}</span></div>`).join("") || '<div class="props">No modifiers.</div>'}</div>
         ${e.removed.length ? `<div class="small bad">${e.removed.map(t => `− ${esc(t.split("\n").join(" / "))}`).join("<br>")}</div>` : ""}

@@ -14,6 +14,7 @@ Game data is **not** stored in SQL. Each patch is an immutable JSON snapshot und
 | `price_overrides` | Your manual prices; these take priority over fetched ones |
 | `inventory` | Currency and materials per league (UI comes in Phase 10) |
 | `saved_recipes` | (`003_saved_recipes.sql`) Recipes from Reddit/guides/notes: base, wanted mods, edited steps, source link and text; since `005_recipe_guide.sql` also ticked steps (`progress`), own `notes` and attached `sources` (links, screenshot names) |
+| `build_projects` | (`007`) Craft projects from the Build Import: name, the original Path of Building code, the reviewed items as JSON |
 | `saved_ideas` | (`003`) Collected craft ideas (from the Item Analyzer or PoB import), price seen, cheapest planned route and cost |
 | `saved_plans` | (`002_saved_plans.sql`) Crafts saved from the Route Planner: wanted mods, your sale price, cheapest route and its expected cost when saved (ROI board) |
 
